@@ -1,6 +1,7 @@
 // CLASSIC: the tweet as a card on a soft background.
 
 // Tokens (--set key=value). Sizes in u = 1% of the page width.
+#let k-font = tok("font", "Inter")   // Inter, or a font from assets/fonts/local/ (e.g. Chirp)
 #let k-scale = tok("scale", 1)        // text size ×
 #let k-margin = tok("margin", 6)      // space around the card
 #let k-padding = tok("padding", 6)    // space inside the card
@@ -16,7 +17,7 @@
 #let grey = if dark { rgb("#71767b") } else { rgb("#536471") }
 
 #set page(width: W, height: H, margin: k-margin * u, fill: k-bg)
-#set text(font: ("Inter", "Apple Color Emoji"), fill: ink, lang: data.lang, hyphenate: false)
+#set text(font: (k-font, "Inter", "Apple Color Emoji"), fill: ink, lang: data.lang, hyphenate: false)
 #set par(leading: 0.5em, justify: false)
 
 #align(center + horizon, fit(block(width: 100%, fill: k-card, radius: k-radius * u, inset: k-padding * u, {

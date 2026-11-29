@@ -36,7 +36,7 @@ function renderGallery() {
     const k = tokensFor(name);
     return `<figure data-style="${name}" class="${name === state.selected ? "on" : ""}">
         <figcaption class="label">${name}</figcaption>
-        <div class="page" style="width:${state.viewWidth}px;aspect-ratio:${f.w}/${f.h};background:${style.bg(k, ctx)}">${style.render(t, k, ctx)}</div>
+        <div class="page" style="width:${state.viewWidth}px;aspect-ratio:${f.w}/${f.h};background:${style.bg(k, ctx)}${k.font ? `;font-family:'${k.font}','Inter','Apple Color Emoji',sans-serif` : ""}">${style.render(t, k, ctx)}</div>
       </figure>`;
   }).join("");
   gallery.querySelectorAll("figure").forEach((fig) => fig.addEventListener("click", () => select(fig.dataset.style)));
@@ -94,7 +94,8 @@ function renderLine() {
     .filter((tok) => tok.type !== "color" || tok.key in changed)
     .map((tok) => {
       const v = k[tok.key];
-      return `${tok.key}=${typeof v === "boolean" ? (v ? "on" : "off") : v}`;
+      const text = typeof v === "boolean" ? (v ? "on" : "off") : String(v);
+      return `${tok.key}=${text.includes(" ") ? `'${text}'` : text}`;   // quote names like "GT America"
     });
   const sample = (window.SAMPLES || [])[state.sample];
   const link = sample ? sample.url : "<enlace>";

@@ -14,16 +14,19 @@ pub(super) struct TemplateData<'a> {
     theme: Theme,
     lang: Lang,
     page: PageView,
+    /// Local-only font families from `assets/fonts/local/` (e.g. Chirp).
+    user_fonts: Vec<String>,
     tokens: &'a serde_json::Map<String, serde_json::Value>,
 }
 
 impl<'a> TemplateData<'a> {
-    pub(super) fn new(tweets: &'a [Tweet], opts: &'a Options) -> Self {
+    pub(super) fn new(tweets: &'a [Tweet], opts: &'a Options, user_fonts: Vec<String>) -> Self {
         Self {
             tweets: tweets.iter().map(|t| TweetView::new(t, opts.lang)).collect(),
             theme: opts.theme,
             lang: opts.lang,
             page: PageView { width: opts.canvas.width_pt, height: opts.canvas.height_pt },
+            user_fonts,
             tokens: &opts.tokens,
         }
     }

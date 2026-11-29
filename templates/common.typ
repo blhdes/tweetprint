@@ -1,5 +1,5 @@
 // Shared by every style. Rust sends all the data as JSON in `sys.inputs.data`
-// (see src/render.rs → TemplateData). This file is pasted above each style.
+// (see src/render/view.rs → TemplateData). This file is pasted above each style.
 
 #let data = json(bytes(sys.inputs.data))
 #let tweets = data.tweets
@@ -33,6 +33,10 @@
   let v = data.tokens.at(key, default: none)
   if v == none { default } else { rgb(v) }
 }
+
+// A local-only font from `assets/fonts/local/` (src/fonts.rs), or the
+// fallback when it isn't there.
+#let font-or(name, fallback) = if name in data.user_fonts { name } else { fallback }
 
 // X's official badge (assets/badges), only when X says the account is verified.
 #let verified(t) = t.author.at("verified", default: none)

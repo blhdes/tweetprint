@@ -2,8 +2,9 @@
 //! `workshop/index.html`, the page where the styles are tuned by eye.
 //!
 //! It writes `samples.js` (the same data the templates get), copies the
-//! images into `media/` and writes `fonts.css`. None of them go in git:
-//! the first two are other people's tweets, the last one is generated.
+//! images into `media/` and writes `fonts.css` (the app's fonts plus the ones
+//! in `assets/fonts/local/`). None of them go in git: the first two are other
+//! people's tweets, the last one is generated and may hold your own fonts.
 
 use std::fs;
 use std::path::Path;
@@ -12,6 +13,7 @@ use anyhow::{Context, Result};
 use base64::Engine;
 use reqwest::blocking::Client;
 
+use crate::fonts::{self, FontFile};
 use crate::labels::Lang;
 use crate::render;
 use crate::store::Library;
@@ -40,9 +42,13 @@ pub fn prepare(library: &Library, client: &Client, links: &[String], dir: &Path,
         }
     }
 
-    write_fonts_css(dir)?;
+    let fonts = fonts::load()?;
+    write_fonts_css(dir, &fonts)?;
     let data = serde_json::to_string_pretty(&render::tweet_views(&tweets, lang))?;
-    let js = format!("// Written by `tweetprint workshop`. Not in git: these are other people's tweets.\nwindow.SAMPLES = {data};\n");
+    let user_fonts = serde_json::to_string(&fonts::added_families(&fonts))?;
+    let js = format!(
+        "// Written by `tweetprint workshop`. Not in git: these are other people's tweets.\nwindow.SAMPLES = {data};\nwindow.USER_FONTS = {user_fonts};\n"
+    );
     let out = dir.join("samples.js");
     fs::write(&out, js).with_context(|| format!("couldn't write {}", out.display()))?;
     println!("✓ {} tweets ready in {}. Open {}", tweets.len(), out.display(), dir.join("index.html").display());
@@ -51,12 +57,14 @@ pub fn prepare(library: &Library, client: &Client, links: &[String], dir: &Path,
 
 /// Browsers won't load font files from a page opened by double-click, so the
 /// fonts go inside the CSS itself.
-fn write_fonts_css(dir: &Path) -> Result<()> {
-    let mut css = String::from("/* Written by `tweetprint workshop`: the app's fonts, embedded. */\n");
-    for (family, weight, file) in render::FONTS {
-        let data = base64::engine::general_purpose::STANDARD.encode(file);
+fn write_fonts_css(dir: &Path, fonts: &[FontFile]) -> Result<()> {
+    let mut css = String::from("/* Written by `tweetprint workshop`: the app's fonts, embedded. Not in git. */\n");
+    for font in fonts {
+        let data = base64::engine::general_purpose::STANDARD.encode(&font.data);
+        let (mime, format) = if font.is_otf() { ("font/otf", "opentype") } else { ("font/ttf", "truetype") };
         css.push_str(&format!(
-            "@font-face {{ font-family: \"{family}\"; font-weight: {weight}; src: url(data:font/ttf;base64,{data}) format(\"truetype\"); }}\n"
+            "@font-face {{ font-family: \"{}\"; font-weight: {}; src: url(data:{mime};base64,{data}) format(\"{format}\"); }}\n",
+            font.family, font.weight
         ));
     }
     fs::write(dir.join("fonts.css"), css).context("couldn't write fonts.css")

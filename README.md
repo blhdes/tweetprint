@@ -16,6 +16,7 @@ tp export 123 --style poster --format pdf                                  # pó
 tp export 123 --style poster --paper a3                                    # PNG A3 a 300 dpi
 tp export 123 --size story --theme dark --lang en -o story.png             # historia de Instagram
 tp export 123 --style x --set zoom=1.5 dividers=on                         # estilo X con ajustes del taller
+tp export 123 --style poster --set font=Chirp                              # otra fuente (ver «Fuentes solo locales»)
 ```
 
 | Opción | Valores |
@@ -29,6 +30,13 @@ tp export 123 --style x --set zoom=1.5 dividers=on                         # est
 | `--set` | ajustes de diseño `clave=valor` (los nombres están arriba de cada `templates/*.typ`; el taller los escribe por ti) |
 | `--refresh` | vuelve a descargar el tweet aunque ya esté guardado |
 | `--library` | carpeta de la biblioteca (por defecto `~/Library/Application Support/tweetprint`, o `TWEETPRINT_HOME`) |
+
+## Fuentes solo locales
+
+Puedes usar otras fuentes poniendo sus archivos `.ttf` u `.otf` en `assets/fonts/local/`. Esa carpeta está en `.gitignore` y se lee al exportar, así que nunca van a git ni dentro de la app: úsalas solo si su licencia te lo permite.
+
+- Cualquier estilo menos `mono` las usa con `--set font=<familia>` (el taller muestra un selector «Fuente»).
+- El estilo `x` usa Chirp, la tipografía de X, si está en esa carpeta; si no, Inter.
 
 ## Taller de estilos
 
@@ -54,10 +62,11 @@ enlace → fetch/ (X syndication → FxTwitter de respaldo) → store.rs (copia 
 - **`src/store.rs`**: la biblioteca local. Cada tweet queda en `tweets/<id>/` con su avatar y fotos, así sigue funcionando aunque lo borren de X.
 - **`src/render/`**: monta la plantilla con Typst y exporta (`mod.rs`). `options.rs` tiene los estilos, temas y formatos; `view.rs`, los datos que recibe la plantilla.
 - **`src/labels.rs`**: fechas y números legibles ("3 mar. 2014", "1,9 M").
+- **`src/fonts.rs`**: las fuentes de la app más las de `assets/fonts/local/`.
 - **`src/canvas.rs`**: tamaños de página (píxeles para redes, papel para imprimir).
 - **`src/workshop.rs`**: prepara los datos del taller (`workshop/index.html`). La página usa `common.js` (ayudas, como `common.typ`), `styles.js` (un bloque por estilo) y `app.js` (controles y la línea para pegar).
 - **`templates/`**: un archivo `.typ` por estilo, con sus ajustes (`tok(...)`) arriba. `common.typ` tiene lo compartido. Las medidas van en `u` (1 % del ancho de página), así un estilo se ve igual en un PNG y en un A3.
-- **`assets/fonts/`**: Inter 4.1 y JetBrains Mono 2.304 (licencia OFL, de sus repos oficiales). Los emojis salen de la fuente del Mac. X usa su propia tipografía, Chirp, que es privada: el estilo `x` usa Inter.
+- **`assets/fonts/`**: Inter 4.1 y JetBrains Mono 2.304 (licencia OFL, de sus repos oficiales). Los emojis salen de la fuente del Mac. X usa su propia tipografía, Chirp, que no tiene licencia pública: la app no la incluye (ver «Fuentes solo locales»).
 - **`assets/badges/`**: insignias de verificación oficiales (azul, dorada, gris) de Wikimedia Commons. Ver `SOURCE.md`: solo se muestran si X dice que la cuenta está verificada.
 
 ## Tests

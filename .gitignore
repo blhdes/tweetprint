@@ -9,3 +9,6 @@
 /workshop/samples.js
 /workshop/media/
 /workshop/fonts.css
+# Local-only fonts (e.g. Chirp, no public license): never in git. Only the README is tracked.
+/assets/fonts/local/*
+!/assets/fonts/local/README.md

@@ -3,6 +3,7 @@
 // from size and weight, no lines.
 
 // Tokens (--set key=value). Sizes in u = 1% of the page width.
+#let k-font = tok("font", "Inter")   // Inter, or a font from assets/fonts/local/ (e.g. Chirp)
 #let k-scale = tok("scale", 1)            // text size ×
 #let k-margin = tok("margin", 10)
 #let k-weight = tok("weight", 500)        // 400 · 500 · 600 · 700
@@ -19,7 +20,7 @@
 #let place-text = if k-position == "center" { horizon } else if k-position == "bottom" { bottom } else { top }
 
 #set page(width: W, height: H, margin: k-margin * u, fill: k-bg)
-#set text(font: ("Inter", "Apple Color Emoji"), fill: k-ink, lang: data.lang, hyphenate: false)
+#set text(font: (k-font, "Inter", "Apple Color Emoji"), fill: k-ink, lang: data.lang, hyphenate: false)
 
 #grid(rows: (auto, 1fr, auto), row-gutter: 8 * u,
   if k-labels {

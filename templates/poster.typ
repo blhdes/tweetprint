@@ -2,6 +2,7 @@
 // Hierarchy from size and weight only; white space does the separating.
 
 // Tokens (--set key=value). Sizes in u = 1% of the page width.
+#let k-font = tok("font", "Inter")   // Inter, or a font from assets/fonts/local/ (e.g. Chirp)
 #let k-scale = tok("scale", 1)          // text size ×
 #let k-margin = tok("margin", 9)
 #let k-weight = tok("weight", 600)      // 400 regular · 500 medium · 600 semibold · 700 bold
@@ -16,7 +17,7 @@
 #let t = tweets.at(0)
 
 #set page(width: W, height: H, margin: k-margin * u, fill: k-bg)
-#set text(font: ("Inter", "Apple Color Emoji"), fill: k-ink, lang: data.lang, hyphenate: false)
+#set text(font: (k-font, "Inter", "Apple Color Emoji"), fill: k-ink, lang: data.lang, hyphenate: false)
 
 #grid(rows: (1fr, auto), row-gutter: 8 * u,
   align(left + horizon, fit({

@@ -1,9 +1,11 @@
 // X: like the post page on x.com. Layout, sizes and colors measured from
 // X's web on 29/11/2026 (see the vault note "recursos-oficiales").
-// X's own typeface (Chirp) is private, so this uses Inter.
+// X's own typeface is Chirp. It's used when it's in `assets/fonts/local/`
+// (local only, never in git: see the README there); otherwise Inter.
 // Sizes are in X's CSS pixels: `px` maps X's 566 px text column to the page.
 
 // Tokens (--set key=value)
+#let k-font = tok("font", font-or("Chirp", "Inter"))
 #let k-zoom = tok("zoom", 1)              // 1 = same line breaks as x.com
 #let k-margin = tok("margin", 8)          // space around the post, in u
 #let k-avatar = tok("avatar", true)
@@ -27,7 +29,7 @@
 }
 
 #set page(width: W, height: H, margin: k-margin * u, fill: if dark { black } else { white })
-#set text(font: ("Inter", "Apple Color Emoji"), fill: fg, size: 15 * px, lang: data.lang, hyphenate: false)
+#set text(font: (k-font, "Inter", "Apple Color Emoji"), fill: fg, size: 15 * px, lang: data.lang, hyphenate: false)
 
 #let count(n, word) = box[#text(weight: "bold", fill: fg, n) #text(fill: fg2, word)]
 #let rule = if k-dividers { line(length: 100%, stroke: px + divider) }

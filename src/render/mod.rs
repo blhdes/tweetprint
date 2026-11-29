@@ -13,21 +13,10 @@ use typst::foundations::{Bytes, Dict, IntoValue};
 use typst_as_lib::{TypstEngine, typst_kit_options::TypstKitFontOptions};
 use typst_layout::PagedDocument;
 
+use crate::fonts;
 use crate::tweet::Tweet;
 pub use options::{Format, Options, Style, Theme};
 pub use view::tweet_views;
-
-/// Inter and JetBrains Mono are built into the app so exports look the same
-/// on every computer. Emoji fall back to the Mac's own fonts.
-/// (family, weight, file) — the workshop page uses the same list.
-pub static FONTS: [(&str, u16, &[u8]); 6] = [
-    ("Inter", 400, include_bytes!("../../assets/fonts/Inter-Regular.ttf")),
-    ("Inter", 500, include_bytes!("../../assets/fonts/Inter-Medium.ttf")),
-    ("Inter", 600, include_bytes!("../../assets/fonts/Inter-SemiBold.ttf")),
-    ("Inter", 700, include_bytes!("../../assets/fonts/Inter-Bold.ttf")),
-    ("JetBrains Mono", 400, include_bytes!("../../assets/fonts/JetBrainsMono-Regular.ttf")),
-    ("JetBrains Mono", 700, include_bytes!("../../assets/fonts/JetBrainsMono-Bold.ttf")),
-];
 
 /// X's official badges (see assets/badges/SOURCE.md).
 static BADGES: [(&str, &[u8]); 3] = [
@@ -40,7 +29,8 @@ const COMMON: &str = include_str!("../../templates/common.typ");
 
 /// Returns the finished file's bytes.
 pub fn render(library_root: &Path, tweets: &[Tweet], opts: &Options) -> Result<Vec<u8>> {
-    let data = view::TemplateData::new(tweets, opts);
+    let fonts = fonts::load()?;
+    let data = view::TemplateData::new(tweets, opts, fonts::added_families(&fonts));
     let mut badges = Dict::new();
     for (name, svg) in BADGES {
         badges.insert(name.into(), Bytes::new(svg.to_vec()).into_value());
@@ -51,7 +41,7 @@ pub fn render(library_root: &Path, tweets: &[Tweet], opts: &Options) -> Result<V
 
     let engine = TypstEngine::builder()
         .main_file(format!("{COMMON}\n{}", opts.style.template()))
-        .fonts(FONTS.map(|(_, _, file)| file))
+        .fonts(fonts.into_iter().map(|f| f.data))
         .search_fonts_with(TypstKitFontOptions::default().include_system_fonts(true))
         // Lets templates load the saved avatars and photos.
         .with_file_system_resolver(library_root)

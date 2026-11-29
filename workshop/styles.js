@@ -6,11 +6,15 @@ const range = (key, label, def, min, max, step) => ({ key, label, type: "range",
 const toggle = (key, label, def) => ({ key, label, type: "toggle", def });
 const choice = (key, label, def, options) => ({ key, label, type: "select", def, options });
 const color = (key, label, def) => ({ key, label, type: "color", def });   // def(theme) → hex
+// Inter, plus the fonts in assets/fonts/local/ (window.USER_FONTS, from samples.js).
+const USER_FONTS = window.USER_FONTS || [];
+const font = (def) => choice("font", "Fuente", USER_FONTS.includes(def) ? def : "Inter", ["Inter", ...USER_FONTS]);
 
 const STYLES = {
   classic: {
     title: "Classic · tarjeta sobre fondo suave",
     tokens: [
+      font("Inter"),
       range("scale", "Tamaño del texto ×", 1, 0.6, 1.6, 0.05),
       range("margin", "Margen exterior (u)", 6, 0, 20, 0.5),
       range("padding", "Relleno de la tarjeta (u)", 6, 2, 14, 0.5),
@@ -40,6 +44,7 @@ const STYLES = {
   poster: {
     title: "Poster · para la pared",
     tokens: [
+      font("Inter"),
       range("scale", "Tamaño del texto ×", 1, 0.6, 1.6, 0.05),
       range("margin", "Margen (u)", 9, 2, 20, 0.5),
       choice("weight", "Peso", 600, [400, 500, 600, 700]),
@@ -66,6 +71,7 @@ const STYLES = {
   x: {
     title: "X · como la página de un post en x.com",
     tokens: [
+      font("Chirp"),
       range("zoom", "Zoom (1 = mismos saltos de línea que x.com)", 1, 0.6, 2.5, 0.05),
       range("margin", "Margen (u)", 8, 0, 20, 0.5),
       toggle("avatar", "Avatar", true), toggle("badge", "Verificado", true),
@@ -101,6 +107,7 @@ const STYLES = {
   editorial: {
     title: "Editorial · página de revista",
     tokens: [
+      font("Inter"),
       range("scale", "Tamaño del texto ×", 1, 0.6, 1.6, 0.05),
       range("margin", "Margen (u)", 10, 2, 20, 0.5),
       choice("weight", "Peso", 500, [400, 500, 600, 700]),

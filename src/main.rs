@@ -6,6 +6,7 @@
 mod canvas;
 mod commands;
 mod fetch;
+mod fonts;
 mod labels;
 mod render;
 mod store;
