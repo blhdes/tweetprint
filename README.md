@@ -45,16 +45,17 @@ Toca un estilo, mueve los controles y copia la línea del final: es un comando `
 
 ```
 enlace → fetch/ (X syndication → FxTwitter de respaldo) → store.rs (copia local: JSON + imágenes)
-       → render.rs (plantilla Typst + datos) → PDF / PNG / SVG
+       → render/ (plantilla Typst + datos) → PDF / PNG / SVG
 ```
 
+- **`src/main.rs`**: los comandos de la consola y sus opciones. Lo que hace cada uno está en **`src/commands.rs`**.
 - **`src/tweet.rs`**: qué es un tweet y cómo sacar el ID de un enlace.
-- **`src/fetch/`**: descarga los datos. Primero el endpoint de los tweets incrustados de X; si falla (o es un post largo), FxTwitter. `segments.rs` separa enlaces, @menciones y #hashtags.
+- **`src/fetch/`**: descarga los datos. Primero el endpoint de los tweets incrustados de X; si falla (o es un post largo), FxTwitter. `segments.rs` separa enlaces, @menciones y #hashtags; `token.rs` calcula el código que pide el endpoint de X.
 - **`src/store.rs`**: la biblioteca local. Cada tweet queda en `tweets/<id>/` con su avatar y fotos, así sigue funcionando aunque lo borren de X.
-- **`src/render.rs`**: monta la plantilla con Typst y exporta.
+- **`src/render/`**: monta la plantilla con Typst y exporta (`mod.rs`). `options.rs` tiene los estilos, temas y formatos; `view.rs`, los datos que recibe la plantilla.
 - **`src/labels.rs`**: fechas y números legibles ("3 mar. 2014", "1,9 M").
 - **`src/canvas.rs`**: tamaños de página (píxeles para redes, papel para imprimir).
-- **`src/workshop.rs`**: prepara los datos del taller (`workshop/index.html`).
+- **`src/workshop.rs`**: prepara los datos del taller (`workshop/index.html`). La página usa `common.js` (ayudas, como `common.typ`), `styles.js` (un bloque por estilo) y `app.js` (controles y la línea para pegar).
 - **`templates/`**: un archivo `.typ` por estilo, con sus ajustes (`tok(...)`) arriba. `common.typ` tiene lo compartido. Las medidas van en `u` (1 % del ancho de página), así un estilo se ve igual en un PNG y en un A3.
 - **`assets/fonts/`**: Inter 4.1 y JetBrains Mono 2.304 (licencia OFL, de sus repos oficiales). Los emojis salen de la fuente del Mac. X usa su propia tipografía, Chirp, que es privada: el estilo `x` usa Inter.
 - **`assets/badges/`**: insignias de verificación oficiales (azul, dorada, gris) de Wikimedia Commons. Ver `SOURCE.md`: solo se muestran si X dice que la cuenta está verificada.

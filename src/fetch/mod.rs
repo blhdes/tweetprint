@@ -5,6 +5,7 @@
 mod fxtwitter;
 pub mod segments;
 mod syndication;
+mod token;
 
 use std::time::Duration;
 
