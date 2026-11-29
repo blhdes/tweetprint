@@ -5,3 +5,7 @@
 /*.pdf
 /*.svg
 .DS_Store
+# Workshop samples (other people's tweets) and generated fonts
+/workshop/samples.js
+/workshop/media/
+/workshop/fonts.css

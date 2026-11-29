@@ -15,18 +15,31 @@ tp export https://x.com/usuario/status/123                                 # PNG
 tp export 123 --style poster --format pdf                                  # póster A4 para imprimir
 tp export 123 --style poster --paper a3                                    # PNG A3 a 300 dpi
 tp export 123 --size story --theme dark --lang en -o story.png             # historia de Instagram
+tp export 123 --style x --set zoom=1.5 dividers=on                         # estilo X con ajustes del taller
 ```
 
 | Opción | Valores |
 |---|---|
-| `--style` | `classic` (tarjeta tipo X) · `poster` (tipografía grande, para la pared) |
+| `--style` | `classic` (tarjeta sobre fondo suave) · `poster` (tipografía grande, para la pared) · `x` (como la página de un post en x.com) · `editorial` (página de revista) · `mono` (monoespaciada, como una hoja impresa) |
 | `--format` / `-f` | `png` (por defecto) · `pdf` · `svg` |
 | `--size` | `portrait` 1080×1350 · `square` 1080×1080 · `story` 1080×1920 · `ANCHOxALTO` |
 | `--paper` | `a5` · `a4` · `a3` (gana a `--size`; los PDF usan A4 si no lo pones) |
 | `--theme` | `light` · `dark` |
 | `--lang` | `es` · `en` (fechas y "Me gusta") |
+| `--set` | ajustes de diseño `clave=valor` (los nombres están arriba de cada `templates/*.typ`; el taller los escribe por ti) |
 | `--refresh` | vuelve a descargar el tweet aunque ya esté guardado |
 | `--library` | carpeta de la biblioteca (por defecto `~/Library/Application Support/tweetprint`, o `TWEETPRINT_HOME`) |
+
+## Taller de estilos
+
+Una página para ajustar los estilos a ojo, con los 5 estilos uno al lado del otro, tema claro u oscuro y cada formato.
+
+```sh
+tp workshop https://x.com/usuario/status/123 https://x.com/otro/status/456   # prepara los tweets de muestra
+open workshop/index.html
+```
+
+Toca un estilo, mueve los controles y copia la línea del final: es un comando `tweetprint export … --set …` con todos los valores. Las vistas son HTML que imita las plantillas de Typst (mismas medidas en `u`), así que el archivo final sale prácticamente igual.
 
 ## Cómo funciona
 
@@ -40,8 +53,11 @@ enlace → fetch/ (X syndication → FxTwitter de respaldo) → store.rs (copia 
 - **`src/store.rs`**: la biblioteca local. Cada tweet queda en `tweets/<id>/` con su avatar y fotos, así sigue funcionando aunque lo borren de X.
 - **`src/render.rs`**: monta la plantilla con Typst y exporta.
 - **`src/labels.rs`**: fechas y números legibles ("3 mar. 2014", "1,9 M").
-- **`templates/`**: un archivo `.typ` por estilo. `common.typ` tiene lo compartido. Las medidas van en `u` (1 % del ancho de página), así un estilo se ve igual en un PNG y en un A3.
-- **`assets/fonts/`**: Inter 4.1 (licencia OFL, oficial de rsms/inter). Los emojis salen de la fuente del Mac.
+- **`src/canvas.rs`**: tamaños de página (píxeles para redes, papel para imprimir).
+- **`src/workshop.rs`**: prepara los datos del taller (`workshop/index.html`).
+- **`templates/`**: un archivo `.typ` por estilo, con sus ajustes (`tok(...)`) arriba. `common.typ` tiene lo compartido. Las medidas van en `u` (1 % del ancho de página), así un estilo se ve igual en un PNG y en un A3.
+- **`assets/fonts/`**: Inter 4.1 y JetBrains Mono 2.304 (licencia OFL, de sus repos oficiales). Los emojis salen de la fuente del Mac. X usa su propia tipografía, Chirp, que es privada: el estilo `x` usa Inter.
+- **`assets/badges/`**: insignias de verificación oficiales (azul, dorada, gris) de Wikimedia Commons. Ver `SOURCE.md`: solo se muestran si X dice que la cuenta está verificada.
 
 ## Tests
 
@@ -54,4 +70,5 @@ cargo test
 - Cuentas privadas y tweets borrados: no se pueden descargar (los ya guardados siguen funcionando).
 - Tweets citados (quote tweets): aún no se dibujan.
 - Vídeos: se usa el fotograma de portada.
-- La insignia de verificado y el logo de X no se dibujan: si algún estilo los lleva, hay que usar los archivos oficiales del brand toolkit de X.
+- El logo de X no se dibuja: si algún estilo lo lleva, hay que usar el archivo oficial del brand toolkit de X.
+- Los iconos de la barra de acciones de X (responder, repost, me gusta…) no se dibujan: el estilo `x` muestra los contadores en texto.

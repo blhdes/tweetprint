@@ -7,7 +7,7 @@ use reqwest::blocking::Client;
 use serde::Deserialize;
 
 use super::segments::{Span, build_segments};
-use crate::tweet::{Author, Media, MediaKind, SegmentKind, Tweet};
+use crate::tweet::{Author, Media, MediaKind, SegmentKind, Tweet, Verified};
 
 const ENDPOINT: &str = "https://cdn.syndication.twimg.com/tweet-result";
 
@@ -139,6 +139,12 @@ struct SynUser {
     name: String,
     screen_name: String,
     profile_image_url_https: Option<String>,
+    #[serde(default)]
+    is_blue_verified: bool,
+    /// Old-style ("legacy") verification.
+    #[serde(default)]
+    verified: bool,
+    verified_type: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -177,11 +183,17 @@ impl SynTweet {
                 handle,
                 avatar_url: self.user.profile_image_url_https.map(|u| bigger_avatar(&u)),
                 avatar_file: None,
+                verified: (self.user.is_blue_verified || self.user.verified || self.user.verified_type.is_some())
+                    .then(|| Verified::from_x_type(self.user.verified_type.as_deref())),
             },
             segments,
             created_at: self.created_at,
             likes: self.favorite_count,
             replies: self.conversation_count,
+            retweets: None,
+            quotes: None,
+            bookmarks: None,
+            views: None,
             media: self.media_details.into_iter().map(SynMedia::into_media).collect(),
             lang: self.lang,
             source: "syndication".into(),

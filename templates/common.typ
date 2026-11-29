@@ -15,12 +15,34 @@
 // Fixed line edges (Inter's cap height) so a line with an emoji isn't
 // taller than the others.
 #set text(top-edge: 0.73em, bottom-edge: "baseline")
+// No automatic space between blocks: every gap is an explicit v(…), so the
+// workshop (workshop/index.html) can copy the layout exactly.
+#set block(spacing: 0pt)
+#set par(spacing: 0pt)
 
 #let ink = if dark { white } else { black }
 #let paper = if dark { black } else { white }
 #let muted = if dark { luma(62%) } else { luma(40%) }
 
 #let likes-word = if es { "Me gusta" } else { "Likes" }
+
+// Design values. Each style lists its own at the top with a default;
+// `--set key=value` (what the workshop writes) overrides them.
+#let tok(key, default) = data.tokens.at(key, default: default)
+#let tok-color(key, default) = {
+  let v = data.tokens.at(key, default: none)
+  if v == none { default } else { rgb(v) }
+}
+
+// X's official badge (assets/badges), only when X says the account is verified.
+#let verified(t) = t.author.at("verified", default: none)
+#let badge(t, height: 1.15em) = {
+  if verified(t) == none { return none }
+  h(0.22em)
+  box(baseline: 0.2em, image(sys.inputs.badges.at(verified(t)), format: "svg", height: height))
+}
+// The author's name, with the badge after it if `show-badge`.
+#let name-line(t, show-badge) = { t.author.name; if show-badge { badge(t) } }
 
 // Plain text keeps its line breaks.
 #let with-breaks(s) = {
@@ -51,21 +73,21 @@
 
 // One photo keeps its shape (capped so tall ones don't eat the page);
 // two to four go in a grid like on X.
-#let photos(t, radius: 0pt, gap: 1pt, max-ratio: 1.25) = {
+#let photos(t, radius: 0pt, gap: 1pt, max-ratio: 1.25, stroke: none) = {
   let media = t.media.filter(m => m.file != none)
   if media.len() == 0 { return none }
   if media.len() == 1 {
     let m = media.at(0)
     return layout(size => {
       let ratio = if m.width != none and m.height != none { m.height / m.width } else { 0.75 }
-      block(clip: true, radius: radius,
+      block(clip: true, radius: radius, stroke: stroke,
         image("/" + m.file, width: size.width, height: size.width * calc.min(ratio, max-ratio), fit: "cover"))
     })
   }
   layout(size => {
     let cell = (size.width - gap) / 2
     let cell-h = if media.len() == 2 { cell * 1.2 } else { cell * 0.62 }
-    block(clip: true, radius: radius,
+    block(clip: true, radius: radius, stroke: stroke,
       grid(columns: (1fr, 1fr), gutter: gap,
         ..media.slice(0, calc.min(4, media.len())).map(m =>
           image("/" + m.file, width: 100%, height: cell-h, fit: "cover"))))

@@ -32,6 +32,21 @@ pub fn date(when: DateTime<Utc>, lang: Lang) -> String {
     }
 }
 
+/// The date exactly as X writes it under a post: "4:06 a. m. · 3 mar. 2014".
+pub fn date_x(when: DateTime<Utc>, lang: Lang) -> String {
+    use chrono::{Datelike, Timelike};
+    let t = when.with_timezone(&Local);
+    let (pm, hour) = t.hour12();
+    let month = t.month0() as usize;
+    match lang {
+        Lang::Es => {
+            let ampm = if pm { "p. m." } else { "a. m." };
+            format!("{hour}:{:02} {ampm} · {} {} {}", t.minute(), t.day(), MONTHS_ES[month], t.year())
+        }
+        Lang::En => date(when, Lang::En),
+    }
+}
+
 /// Short counts: 12.345 → "12,3 mil" / "12.3K"; 1.889.639 → "1,9 M" / "1.9M".
 pub fn count(n: u64, lang: Lang) -> String {
     let (value, es_unit, en_unit) = match n {

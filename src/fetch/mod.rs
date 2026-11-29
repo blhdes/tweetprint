@@ -21,14 +21,23 @@ pub fn http_client() -> Result<Client> {
         .context("couldn't set up the HTTP client")
 }
 
+/// X's endpoint gives the text with link positions; FxTwitter adds the
+/// counts X leaves out (reposts, quotes, bookmarks, views).
 pub fn fetch_tweet(client: &Client, id: &str) -> Result<Tweet> {
+    let backup = fxtwitter::fetch(client, id);
     match syndication::fetch(client, id) {
-        Ok(Some(tweet)) => return Ok(tweet),
+        Ok(Some(mut tweet)) => {
+            match &backup {
+                Ok(extra) => tweet.fill_gaps_from(extra),
+                Err(e) => eprintln!("  couldn't get the extra counts for {id} ({e:#}); exporting without them"),
+            }
+            return Ok(tweet);
+        }
         Ok(None) => {}
-        // Not fatal: say what happened and try the backup.
-        Err(e) => eprintln!("  X endpoint failed for {id} ({e:#}), trying FxTwitter…"),
+        // Not fatal: say what happened and use the backup.
+        Err(e) => eprintln!("  X endpoint failed for {id} ({e:#}), using FxTwitter…"),
     }
-    fxtwitter::fetch(client, id).with_context(|| format!("couldn't get tweet {id} from any source"))
+    backup.with_context(|| format!("couldn't get tweet {id} from any source"))
 }
 
 /// Downloads an image (avatar or photo) and returns its bytes.

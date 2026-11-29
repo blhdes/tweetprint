@@ -1,18 +1,21 @@
 //! tweetprint: save tweets and export them as print-ready PDF, PNG or SVG.
 
+mod canvas;
 mod fetch;
 mod labels;
 mod render;
 mod store;
 mod tweet;
+mod workshop;
 
 use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
 
+use canvas::{Canvas, Paper};
 use labels::Lang;
-use render::{Canvas, Format, Options, Paper, Style, Theme};
+use render::{Format, Options, Style, Theme};
 use store::Library;
 
 #[derive(Parser)]
@@ -40,6 +43,17 @@ enum Command {
     Export(ExportArgs),
     /// Show the saved tweets.
     List,
+    /// Get sample tweets ready for the style workshop (workshop/index.html).
+    Workshop {
+        /// Tweet links or IDs to use as samples.
+        #[arg(required = true)]
+        links: Vec<String>,
+        /// Folder with the workshop page.
+        #[arg(long, default_value = "workshop")]
+        dir: PathBuf,
+        #[arg(long, value_enum, default_value_t = Lang::Es)]
+        lang: Lang,
+    },
 }
 
 #[derive(Args)]
@@ -61,6 +75,10 @@ struct ExportArgs {
     /// Language for dates and labels.
     #[arg(long, value_enum, default_value_t = Lang::Es)]
     lang: Lang,
+    /// Design tweaks, e.g. `--set scale=1.1 --set avatar=off` (the workshop
+    /// writes these for you). Several can go after one --set.
+    #[arg(long = "set", value_name = "KEY=VALUE", num_args = 1..)]
+    set: Vec<String>,
     /// Output file (default: <handle>-<id>-<style>.<ext> in the current folder).
     #[arg(long, short)]
     out: Option<PathBuf>,
@@ -76,6 +94,7 @@ fn main() -> Result<()> {
         Command::Add { links, refresh } => add(&library, &links, refresh),
         Command::Export(args) => export(&library, args),
         Command::List => list(&library),
+        Command::Workshop { links, dir, lang } => workshop::prepare(&library, &fetch::http_client()?, &links, &dir, lang),
     }
 }
 
@@ -111,12 +130,16 @@ fn export(library: &Library, args: ExportArgs) -> Result<()> {
     let canvas = match (args.paper, args.format) {
         (Some(paper), _) => Canvas::paper(paper),
         (None, Format::Pdf) => Canvas::paper(Paper::A4),
-        (None, _) => {
-            let (w, h) = parse_size(&args.size)?;
-            Canvas::pixels(w, h)
-        }
+        (None, _) => Canvas::from_size(&args.size)?,
     };
-    let options = Options { style: args.style, theme: args.theme, format: args.format, canvas, lang: args.lang };
+    let options = Options {
+        style: args.style,
+        theme: args.theme,
+        format: args.format,
+        canvas,
+        lang: args.lang,
+        tokens: parse_tokens(&args.set)?,
+    };
     let bytes = render::render(library.root(), std::slice::from_ref(&tweet), &options)?;
 
     let out = args.out.unwrap_or_else(|| {
@@ -143,19 +166,23 @@ fn list(library: &Library) -> Result<()> {
     Ok(())
 }
 
-fn parse_size(size: &str) -> Result<(u32, u32)> {
-    let preset = match size {
-        "portrait" => Some((1080, 1350)),
-        "square" => Some((1080, 1080)),
-        "story" => Some((1080, 1920)),
-        _ => None,
-    };
-    if let Some(wh) = preset {
-        return Ok(wh);
+/// Turns `key=value` pairs into typed values for the templates:
+/// numbers stay numbers, on/off become true/false, the rest is text.
+fn parse_tokens(pairs: &[String]) -> Result<serde_json::Map<String, serde_json::Value>> {
+    let mut tokens = serde_json::Map::new();
+    for pair in pairs {
+        let (key, raw) = pair.split_once('=').with_context(|| format!("--set needs KEY=VALUE, got '{pair}'"))?;
+        let value = match raw {
+            "on" | "true" | "yes" => serde_json::Value::Bool(true),
+            "off" | "false" | "no" => serde_json::Value::Bool(false),
+            _ => match raw.parse::<f64>() {
+                Ok(n) => serde_json::json!(n),
+                Err(_) => serde_json::Value::String(raw.to_string()),
+            },
+        };
+        tokens.insert(key.trim().to_string(), value);
     }
-    let (w, h) = size.split_once(['x', '×']).with_context(|| format!("unknown size '{size}'"))?;
-    let px = |s: &str| s.trim().parse::<u32>().with_context(|| format!("'{s}' isn't a number of pixels"));
-    Ok((px(w)?, px(h)?))
+    Ok(tokens)
 }
 
 /// First line of the text, cut to 60 characters.
@@ -163,4 +190,20 @@ fn preview(text: &str) -> String {
     let line = text.lines().next().unwrap_or("");
     let short: String = line.chars().take(60).collect();
     if short.chars().count() < line.chars().count() { format!("{short}…") } else { short }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_values_get_their_types() {
+        let pairs = ["scale=1.2", "avatar=off", "position=top", "bg=#ffffff"].map(String::from);
+        let t = parse_tokens(&pairs).unwrap();
+        assert_eq!(t["scale"], serde_json::json!(1.2));
+        assert_eq!(t["avatar"], serde_json::json!(false));
+        assert_eq!(t["position"], serde_json::json!("top"));
+        assert_eq!(t["bg"], serde_json::json!("#ffffff"));
+        assert!(parse_tokens(&["oops".to_string()]).is_err());
+    }
 }

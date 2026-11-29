@@ -15,6 +15,15 @@ pub struct Tweet {
     pub created_at: DateTime<Utc>,
     pub likes: Option<u64>,
     pub replies: Option<u64>,
+    #[serde(default)]
+    pub retweets: Option<u64>,
+    #[serde(default)]
+    pub quotes: Option<u64>,
+    #[serde(default)]
+    pub bookmarks: Option<u64>,
+    /// Only tweets from late 2022 on have a view count.
+    #[serde(default)]
+    pub views: Option<u64>,
     pub media: Vec<Media>,
     pub lang: Option<String>,
     /// Which service the data came from ("syndication" or "fxtwitter").
@@ -30,6 +39,33 @@ pub struct Author {
     pub avatar_url: Option<String>,
     /// Local copy of the avatar, relative to the library folder.
     pub avatar_file: Option<String>,
+    /// The account's real verification on X, if any. Only ever filled from
+    /// X's data: the app never lets you mark an account as verified.
+    #[serde(default)]
+    pub verified: Option<Verified>,
+}
+
+/// Which badge X shows next to the name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Verified {
+    /// Blue check (people, paid or legacy).
+    Blue,
+    /// Gold check (companies and organizations).
+    Business,
+    /// Grey check (governments and officials).
+    Government,
+}
+
+impl Verified {
+    /// Reads X's own wording ("Business", "government", "individual"…).
+    pub fn from_x_type(kind: Option<&str>) -> Self {
+        match kind.map(str::to_ascii_lowercase).as_deref() {
+            Some("business") => Verified::Business,
+            Some("government") => Verified::Government,
+            _ => Verified::Blue,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,6 +113,26 @@ impl Tweet {
     pub fn plain_text(&self) -> String {
         self.segments.iter().map(|s| s.text.as_str()).collect()
     }
+
+    /// Fills in counts and verification that `other` (same tweet, another
+    /// source) knows and this one doesn't.
+    pub fn fill_gaps_from(&mut self, other: &Tweet) {
+        let fill = |mine: &mut Option<u64>, theirs: Option<u64>| {
+            if mine.is_none() {
+                *mine = theirs;
+            }
+        };
+        fill(&mut self.likes, other.likes);
+        fill(&mut self.replies, other.replies);
+        fill(&mut self.retweets, other.retweets);
+        fill(&mut self.quotes, other.quotes);
+        fill(&mut self.bookmarks, other.bookmarks);
+        fill(&mut self.views, other.views);
+        // The backup source tells business/government apart more reliably.
+        if other.author.verified.is_some() {
+            self.author.verified = other.author.verified;
+        }
+    }
 }
 
 /// Finds the tweet ID in a link, or accepts a bare ID.
@@ -121,6 +177,14 @@ mod tests {
         for (link, id) in cases {
             assert_eq!(parse_tweet_id(link).as_deref(), Some(id), "link: {link}");
         }
+    }
+
+    #[test]
+    fn reads_x_verification_types() {
+        assert_eq!(Verified::from_x_type(Some("Business")), Verified::Business);
+        assert_eq!(Verified::from_x_type(Some("government")), Verified::Government);
+        assert_eq!(Verified::from_x_type(Some("individual")), Verified::Blue);
+        assert_eq!(Verified::from_x_type(None), Verified::Blue);
     }
 
     #[test]

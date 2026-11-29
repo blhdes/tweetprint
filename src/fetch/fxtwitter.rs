@@ -7,7 +7,7 @@ use reqwest::blocking::Client;
 use serde::Deserialize;
 
 use super::syndication::bigger_avatar;
-use crate::tweet::{Author, Media, MediaKind, Segment, SegmentKind, Tweet};
+use crate::tweet::{Author, Media, MediaKind, Segment, SegmentKind, Tweet, Verified};
 
 pub fn fetch(client: &Client, id: &str) -> Result<Tweet> {
     let reply: FxReply = client
@@ -38,6 +38,10 @@ struct FxTweet {
     created_timestamp: i64,
     likes: Option<u64>,
     replies: Option<u64>,
+    retweets: Option<u64>,
+    quotes: Option<u64>,
+    bookmarks: Option<u64>,
+    views: Option<u64>,
     lang: Option<String>,
     media: Option<FxMediaList>,
 }
@@ -47,6 +51,14 @@ struct FxAuthor {
     name: String,
     screen_name: String,
     avatar_url: Option<String>,
+    verification: Option<FxVerification>,
+}
+
+#[derive(Deserialize)]
+struct FxVerification {
+    verified: bool,
+    #[serde(rename = "type")]
+    kind: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -76,6 +88,11 @@ impl FxTweet {
                 handle: self.author.screen_name,
                 avatar_url: self.author.avatar_url.map(|u| bigger_avatar(&u)),
                 avatar_file: None,
+                verified: self
+                    .author
+                    .verification
+                    .filter(|v| v.verified)
+                    .map(|v| Verified::from_x_type(v.kind.as_deref())),
             },
             // FxTwitter already cleans the text; we don't get link positions,
             // so it stays as one plain piece.
@@ -83,6 +100,10 @@ impl FxTweet {
             created_at: DateTime::from_timestamp(self.created_timestamp, 0).unwrap_or_else(Utc::now),
             likes: self.likes,
             replies: self.replies,
+            retweets: self.retweets,
+            quotes: self.quotes,
+            bookmarks: self.bookmarks,
+            views: self.views,
             media: media.into_iter().filter_map(FxMedia::into_media).collect(),
             lang: self.lang,
             source: "fxtwitter".into(),
