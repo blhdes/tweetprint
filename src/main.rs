@@ -1,0 +1,166 @@
+//! tweetprint: save tweets and export them as print-ready PDF, PNG or SVG.
+
+mod fetch;
+mod labels;
+mod render;
+mod store;
+mod tweet;
+
+use std::path::PathBuf;
+
+use anyhow::{Context, Result, bail};
+use clap::{Args, Parser, Subcommand};
+
+use labels::Lang;
+use render::{Canvas, Format, Options, Paper, Style, Theme};
+use store::Library;
+
+#[derive(Parser)]
+#[command(name = "tweetprint", version, about = "Save tweets and export them as print-ready PDF, PNG or SVG.")]
+struct Cli {
+    /// Library folder (default: ~/Library/Application Support/tweetprint).
+    #[arg(long, global = true)]
+    library: Option<PathBuf>,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Save tweets (text, avatar and photos) to the local library.
+    Add {
+        /// Tweet links or IDs.
+        #[arg(required = true)]
+        links: Vec<String>,
+        /// Download again even if already saved.
+        #[arg(long)]
+        refresh: bool,
+    },
+    /// Export one tweet as PNG, PDF or SVG (saves it to the library too).
+    Export(ExportArgs),
+    /// Show the saved tweets.
+    List,
+}
+
+#[derive(Args)]
+struct ExportArgs {
+    /// Tweet link or ID.
+    link: String,
+    #[arg(long, value_enum, default_value_t = Style::Classic)]
+    style: Style,
+    #[arg(long, short, value_enum, default_value_t = Format::Png)]
+    format: Format,
+    /// Pixel size: portrait (1080x1350), square (1080x1080), story (1080x1920) or WIDTHxHEIGHT.
+    #[arg(long, default_value = "portrait")]
+    size: String,
+    /// Paper size for printing. Wins over --size. PDFs use A4 when not set.
+    #[arg(long, value_enum)]
+    paper: Option<Paper>,
+    #[arg(long, value_enum, default_value_t = Theme::Light)]
+    theme: Theme,
+    /// Language for dates and labels.
+    #[arg(long, value_enum, default_value_t = Lang::Es)]
+    lang: Lang,
+    /// Output file (default: <handle>-<id>-<style>.<ext> in the current folder).
+    #[arg(long, short)]
+    out: Option<PathBuf>,
+    /// Download the tweet again even if already saved.
+    #[arg(long)]
+    refresh: bool,
+}
+
+fn main() -> Result<()> {
+    let cli = Cli::parse();
+    let library = Library::open(cli.library)?;
+    match cli.command {
+        Command::Add { links, refresh } => add(&library, &links, refresh),
+        Command::Export(args) => export(&library, args),
+        Command::List => list(&library),
+    }
+}
+
+fn add(library: &Library, links: &[String], refresh: bool) -> Result<()> {
+    let client = fetch::http_client()?;
+    let mut failed = 0;
+    for link in links {
+        let Some(id) = tweet::parse_tweet_id(link) else {
+            eprintln!("✗ not a tweet link: {link}");
+            failed += 1;
+            continue;
+        };
+        match library.get_or_fetch(&client, &id, refresh) {
+            Ok((t, true)) => println!("✓ saved   @{}: {}", t.author.handle, preview(&t.plain_text())),
+            Ok((t, false)) => println!("· already @{}: {}", t.author.handle, preview(&t.plain_text())),
+            Err(e) => {
+                eprintln!("✗ {link}: {e:#}");
+                failed += 1;
+            }
+        }
+    }
+    if failed > 0 {
+        bail!("{failed} of {} links failed", links.len());
+    }
+    Ok(())
+}
+
+fn export(library: &Library, args: ExportArgs) -> Result<()> {
+    let id = tweet::parse_tweet_id(&args.link).with_context(|| format!("not a tweet link: {}", args.link))?;
+    let client = fetch::http_client()?;
+    let (tweet, _) = library.get_or_fetch(&client, &id, args.refresh)?;
+
+    let canvas = match (args.paper, args.format) {
+        (Some(paper), _) => Canvas::paper(paper),
+        (None, Format::Pdf) => Canvas::paper(Paper::A4),
+        (None, _) => {
+            let (w, h) = parse_size(&args.size)?;
+            Canvas::pixels(w, h)
+        }
+    };
+    let options = Options { style: args.style, theme: args.theme, format: args.format, canvas, lang: args.lang };
+    let bytes = render::render(library.root(), std::slice::from_ref(&tweet), &options)?;
+
+    let out = args.out.unwrap_or_else(|| {
+        PathBuf::from(format!("{}-{}-{}.{}", tweet.author.handle, tweet.id, args.style.name(), args.format.extension()))
+    });
+    std::fs::write(&out, bytes).with_context(|| format!("couldn't write {}", out.display()))?;
+
+    let (w, h) = canvas.pixel_size();
+    let size = if args.format == Format::Png { format!("{w}×{h} px") } else { format!("{:.0}×{:.0} pt", canvas.width_pt, canvas.height_pt) };
+    println!("✓ {} ({size})", out.display());
+    Ok(())
+}
+
+fn list(library: &Library) -> Result<()> {
+    let tweets = library.list()?;
+    if tweets.is_empty() {
+        println!("The library is empty. Add a tweet with: tweetprint add <link>");
+        return Ok(());
+    }
+    for t in &tweets {
+        println!("{:<20} @{:<16} {}  {}", t.id, t.author.handle, t.created_at.format("%Y-%m-%d"), preview(&t.plain_text()));
+    }
+    println!("\n{} tweets in {}", tweets.len(), library.root().display());
+    Ok(())
+}
+
+fn parse_size(size: &str) -> Result<(u32, u32)> {
+    let preset = match size {
+        "portrait" => Some((1080, 1350)),
+        "square" => Some((1080, 1080)),
+        "story" => Some((1080, 1920)),
+        _ => None,
+    };
+    if let Some(wh) = preset {
+        return Ok(wh);
+    }
+    let (w, h) = size.split_once(['x', '×']).with_context(|| format!("unknown size '{size}'"))?;
+    let px = |s: &str| s.trim().parse::<u32>().with_context(|| format!("'{s}' isn't a number of pixels"));
+    Ok((px(w)?, px(h)?))
+}
+
+/// First line of the text, cut to 60 characters.
+fn preview(text: &str) -> String {
+    let line = text.lines().next().unwrap_or("");
+    let short: String = line.chars().take(60).collect();
+    if short.chars().count() < line.chars().count() { format!("{short}…") } else { short }
+}

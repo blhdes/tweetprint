@@ -1,0 +1,7 @@
+/target
+# Exports and test renders (they contain other people's tweets and photos)
+/samples
+/*.png
+/*.pdf
+/*.svg
+.DS_Store
