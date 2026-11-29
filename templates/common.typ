@@ -4,7 +4,6 @@
 #let data = json(bytes(sys.inputs.data))
 #let tweets = data.tweets
 #let dark = data.theme == "dark"
-#let es = data.lang == "es"
 
 #let W = data.page.width * 1pt
 #let H = data.page.height * 1pt
@@ -15,6 +14,9 @@
 // Fixed line edges (Inter's cap height) so a line with an emoji isn't
 // taller than the others.
 #set text(top-edge: 0.73em, bottom-edge: "baseline")
+// No extra space between Japanese/Chinese and Latin letters or digits
+// ("250万", "2014年3月3日"), like x.com and the workshop.
+#set text(cjk-latin-spacing: none)
 // No automatic space between blocks: every gap is an explicit v(…), so the
 // workshop (workshop/index.html) can copy the layout exactly.
 #set block(spacing: 0pt)
@@ -24,7 +26,10 @@
 #let paper = if dark { black } else { white }
 #let muted = if dark { luma(62%) } else { luma(40%) }
 
-#let likes-word = if es { "Me gusta" } else { "Likes" }
+// Words next to the counts, in the export's language (src/labels/words.rs):
+// `words.likes` = "Me gusta", `words-lower.likes` = "me gusta".
+#let words = data.words
+#let words-lower = data.words_lower
 
 // Design values. Each style lists its own at the top with a default;
 // `--set key=value` (what the workshop writes) overrides them.

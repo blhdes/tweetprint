@@ -16,7 +16,7 @@ use typst_layout::PagedDocument;
 use crate::fonts;
 use crate::tweet::Tweet;
 pub use options::{Format, Options, Style, Theme};
-pub use view::tweet_views;
+pub use view::{labels_by_lang, tweet_views};
 
 /// X's official badges (see assets/badges/SOURCE.md).
 static BADGES: [(&str, &[u8]); 3] = [

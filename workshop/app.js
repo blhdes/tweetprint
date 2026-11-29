@@ -7,8 +7,14 @@ const FORMATS = {
   story: { w: 1080, h: 1920, flag: "--size story" },
   a4: { w: 210, h: 297, flag: "--paper a4 --format pdf" },
 };
-const state = { sample: 0, theme: "light", format: "portrait", viewWidth: 390, selected: "classic", values: {} };
+const state = { sample: 0, lang: "en", theme: "light", format: "portrait", viewWidth: 390, selected: "classic", values: {} };
 const $ = (id) => document.getElementById(id);
+
+// Languages: the ones of Culla (labels written by `tweetprint workshop`).
+const LANG_NAMES = { en: "English", es: "Español", de: "Deutsch", fr: "Français", it: "Italiano", ja: "日本語", "pt-BR": "Português (Brasil)", "zh-Hans": "简体中文" };
+const labels = () => (window.LABELS || {})[state.lang] || { words: {}, words_lower: {}, tweets: [] };
+// A sample tweet with its dates and counts in the chosen language.
+const sampleAt = (i) => ({ ...(window.SAMPLES || [])[i], ...labels().tweets[i] });
 
 function defaults(name, dark) {
   const out = {};
@@ -28,10 +34,10 @@ function renderGallery() {
     gallery.innerHTML = `<p class="empty">No hay tweets de muestra. Ejecuta <code>tweetprint workshop &lt;enlaces&gt;</code> en la carpeta del proyecto y recarga.</p>`;
     return;
   }
-  const t = samples[state.sample];
+  const t = sampleAt(state.sample);
   const f = FORMATS[state.format];
   const dark = state.theme === "dark";
-  const ctx = { dark, es: true, p: palette(dark) };
+  const ctx = { dark, words: labels().words, wordsLower: labels().words_lower, p: palette(dark) };
   gallery.innerHTML = Object.entries(STYLES).map(([name, style]) => {
     const k = tokensFor(name);
     return `<figure data-style="${name}" class="${name === state.selected ? "on" : ""}">
@@ -99,7 +105,7 @@ function renderLine() {
     });
   const sample = (window.SAMPLES || [])[state.sample];
   const link = sample ? sample.url : "<enlace>";
-  $("line").textContent = `tweetprint export ${link} --style ${name} --theme ${state.theme} ${FORMATS[state.format].flag} --set ${parts.join(" ")}`;
+  $("line").textContent = `tweetprint export ${link} --style ${name} --theme ${state.theme}${state.lang === "en" ? "" : ` --lang ${state.lang}`} ${FORMATS[state.format].flag} --set ${parts.join(" ")}`;
 }
 
 function select(name) { state.selected = name; renderAll(); }
@@ -111,6 +117,10 @@ function renderAll() { renderGallery(); renderWorkshop(); }
   $("sample").insertAdjacentHTML("beforeend", `<option value="${i}">@${esc(t.author.handle)} · ${esc(text)}</option>`);
 });
 $("sample").addEventListener("input", (e) => { state.sample = Number(e.target.value); renderAll(); });
+Object.keys(LANG_NAMES).filter((code) => code in (window.LABELS || { en: 0 })).forEach((code) => {
+  $("lang").insertAdjacentHTML("beforeend", `<option value="${code}">${LANG_NAMES[code] || code}</option>`);
+});
+$("lang").addEventListener("input", (e) => { state.lang = e.target.value; renderAll(); });
 $("theme").addEventListener("input", (e) => { state.theme = e.target.value; renderAll(); });
 $("format").addEventListener("input", (e) => { state.format = e.target.value; renderAll(); });
 $("viewWidth").addEventListener("input", (e) => { state.viewWidth = Number(e.target.value); renderAll(); });

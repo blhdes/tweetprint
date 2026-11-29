@@ -14,7 +14,7 @@ tp list                                                                    # ver
 tp export https://x.com/usuario/status/123                                 # PNG 1080×1350, estilo classic
 tp export 123 --style poster --format pdf                                  # póster A4 para imprimir
 tp export 123 --style poster --paper a3                                    # PNG A3 a 300 dpi
-tp export 123 --size story --theme dark --lang en -o story.png             # historia de Instagram
+tp export 123 --size story --theme dark --lang es -o story.png             # historia de Instagram, en español
 tp export 123 --style x --set zoom=1.5 dividers=on                         # estilo X con ajustes del taller
 tp export 123 --style poster --set font=Chirp                              # otra fuente (ver «Fuentes solo locales»)
 ```
@@ -26,7 +26,7 @@ tp export 123 --style poster --set font=Chirp                              # otr
 | `--size` | `portrait` 1080×1350 · `square` 1080×1080 · `story` 1080×1920 · `ANCHOxALTO` |
 | `--paper` | `a5` · `a4` · `a3` (gana a `--size`; los PDF usan A4 si no lo pones) |
 | `--theme` | `light` · `dark` |
-| `--lang` | `es` · `en` (fechas y "Me gusta") |
+| `--lang` | `en` (por defecto) · `es` · `de` · `fr` · `it` · `ja` · `pt-BR` · `zh-Hans`: fechas, cifras y sus palabras ("Likes", "Me gusta"…), como las escribe x.com en cada idioma |
 | `--set` | ajustes de diseño `clave=valor` (los nombres están arriba de cada `templates/*.typ`; el taller los escribe por ti) |
 | `--refresh` | vuelve a descargar el tweet aunque ya esté guardado |
 | `--library` | carpeta de la biblioteca (por defecto `~/Library/Application Support/tweetprint`, o `TWEETPRINT_HOME`) |
@@ -47,7 +47,7 @@ tp workshop https://x.com/usuario/status/123 https://x.com/otro/status/456   # p
 open workshop/index.html
 ```
 
-Toca un estilo, mueve los controles y copia la línea del final: es un comando `tweetprint export … --set …` con todos los valores. Las vistas son HTML que imita las plantillas de Typst (mismas medidas en `u`), así que el archivo final sale prácticamente igual.
+Arriba eliges el tweet, el idioma, el tema y el formato. Toca un estilo, mueve los controles y copia la línea del final: es un comando `tweetprint export … --set …` con todos los valores. Las vistas son HTML que imita las plantillas de Typst (mismas medidas en `u`), así que el archivo final sale prácticamente igual.
 
 ## Cómo funciona
 
@@ -61,7 +61,7 @@ enlace → fetch/ (X syndication → FxTwitter de respaldo) → store.rs (copia 
 - **`src/fetch/`**: descarga los datos. Primero el endpoint de los tweets incrustados de X; si falla (o es un post largo), FxTwitter. `segments.rs` separa enlaces, @menciones y #hashtags; `token.rs` calcula el código que pide el endpoint de X.
 - **`src/store.rs`**: la biblioteca local. Cada tweet queda en `tweets/<id>/` con su avatar y fotos, así sigue funcionando aunque lo borren de X.
 - **`src/render/`**: monta la plantilla con Typst y exporta (`mod.rs`). `options.rs` tiene los estilos, temas y formatos; `view.rs`, los datos que recibe la plantilla.
-- **`src/labels.rs`**: fechas y números legibles ("3 mar. 2014", "1,9 M").
+- **`src/labels/`**: fechas, cifras y palabras en cada idioma ("3 mar 2014", "1,8 M", "Me gusta"), copiadas de cómo las escribe x.com. `dates.rs`, `numbers.rs` y `words.rs`.
 - **`src/fonts.rs`**: las fuentes de la app más las de `assets/fonts/local/`.
 - **`src/canvas.rs`**: tamaños de página (píxeles para redes, papel para imprimir).
 - **`src/workshop.rs`**: prepara los datos del taller (`workshop/index.html`). La página usa `common.js` (ayudas, como `common.typ`), `styles.js` (un bloque por estilo) y `app.js` (controles y la línea para pegar).

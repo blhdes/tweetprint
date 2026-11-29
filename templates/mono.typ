@@ -21,8 +21,7 @@
 
 #let stats = {
   let c = t.counts
-  let words = if es { (likes: "me gusta", retweets: "reposts", quotes: "citas") } else { (likes: "likes", retweets: "reposts", quotes: "quotes") }
-  ((c.likes, words.likes), (c.retweets, words.retweets), (c.quotes, words.quotes))
+  ((c.likes, words-lower.likes), (c.retweets, words-lower.retweets), (c.quotes, words-lower.quotes))
     .filter(p => p.at(0) != none)
     .map(p => cased(p.at(0) + " " + p.at(1)))
     .join("  ·  ")

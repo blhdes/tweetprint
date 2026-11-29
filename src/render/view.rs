@@ -4,7 +4,7 @@
 use serde::Serialize;
 
 use super::{Options, Theme};
-use crate::labels::{self, Lang};
+use crate::labels::{self, Lang, Words};
 use crate::tweet::Tweet;
 
 /// Everything the template receives, as JSON in `sys.inputs.data`.
@@ -12,7 +12,12 @@ use crate::tweet::Tweet;
 pub(super) struct TemplateData<'a> {
     tweets: Vec<TweetView<'a>>,
     theme: Theme,
-    lang: Lang,
+    /// Typst's language code ("pt", not "pt-BR").
+    lang: &'static str,
+    /// "Reposts", "Me gusta"… as X's stats row writes them.
+    words: Words,
+    /// The same words for running text ("me gusta").
+    words_lower: Words,
     page: PageView,
     /// Local-only font families from `assets/fonts/local/` (e.g. Chirp).
     user_fonts: Vec<String>,
@@ -24,7 +29,9 @@ impl<'a> TemplateData<'a> {
         Self {
             tweets: tweets.iter().map(|t| TweetView::new(t, opts.lang)).collect(),
             theme: opts.theme,
-            lang: opts.lang,
+            lang: opts.lang.typst(),
+            words: Words::of(opts.lang),
+            words_lower: Words::lower(opts.lang),
             page: PageView { width: opts.canvas.width_pt, height: opts.canvas.height_pt },
             user_fonts,
             tokens: &opts.tokens,
@@ -86,4 +93,22 @@ impl<'a> TweetView<'a> {
 pub fn tweet_views(tweets: &[Tweet], lang: Lang) -> serde_json::Value {
     let views: Vec<_> = tweets.iter().map(|t| TweetView::new(t, lang)).collect();
     serde_json::json!(views)
+}
+
+/// The labels in every language, for the workshop's language menu:
+/// `{"es": {words, words_lower, tweets: [{date_label, date_x_label, counts}…]}…}`.
+pub fn labels_by_lang(tweets: &[Tweet]) -> serde_json::Value {
+    let mut out = serde_json::Map::new();
+    for lang in Lang::ALL {
+        let labels: Vec<_> = tweets
+            .iter()
+            .map(|t| {
+                let v = TweetView::new(t, lang);
+                serde_json::json!({ "date_label": v.date_label, "date_x_label": v.date_x_label, "counts": v.counts })
+            })
+            .collect();
+        let entry = serde_json::json!({ "words": Words::of(lang), "words_lower": Words::lower(lang), "tweets": labels });
+        out.insert(lang.code().to_string(), entry);
+    }
+    serde_json::Value::Object(out)
 }

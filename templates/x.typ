@@ -22,11 +22,6 @@
 #let media-border = if dark { white.transparentize(96%) } else { black.transparentize(96%) }
 
 #let px = (W - 2 * k-margin * u) / 566 * k-zoom
-#let words = if es {
-  (views: "Visualizaciones", retweets: "Reposts", quotes: "Citas", likes: "Me gusta", bookmarks: "Elementos guardados")
-} else {
-  (views: "Views", retweets: "Reposts", quotes: "Quotes", likes: "Likes", bookmarks: "Bookmarks")
-}
 
 #set page(width: W, height: H, margin: k-margin * u, fill: if dark { black } else { white })
 #set text(font: (k-font, "Inter", "Apple Color Emoji"), fill: fg, size: 15 * px, lang: data.lang, hyphenate: false)

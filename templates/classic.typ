@@ -42,6 +42,6 @@
   v(7 * u)
   text(fill: grey, size: 3.2 * u, {
     t.date_label
-    if k-stats and t.counts.likes != none [ #h(2 * u) *#text(fill: ink, t.counts.likes)* #likes-word]
+    if k-stats and t.counts.likes != none [ #h(2 * u) *#text(fill: ink, t.counts.likes)* #words.likes]
   })
 })))

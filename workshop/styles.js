@@ -30,7 +30,7 @@ const STYLES = {
           <div class="one" style="font-weight:700;font-size:${cq(3.8)}">${esc(t.author.name)}${badge(t, k.badge)}</div>
           <div class="one" style="color:${grey};font-size:${cq(3.5)}">@${esc(t.author.handle)}</div></div>`;
       const head = k.avatar ? `<div style="display:flex;align-items:center;gap:${cq(3)}">${avatar(t, cq(11))}${who}</div>` : who;
-      const likes = k.stats && t.counts.likes ? `&nbsp;&nbsp;&nbsp;<b style="color:${c.p.ink}">${esc(t.counts.likes)}</b> ${c.es ? "Me gusta" : "Likes"}` : "";
+      const likes = k.stats && t.counts.likes ? `&nbsp;&nbsp;&nbsp;<b style="color:${c.p.ink}">${esc(t.counts.likes)}</b> ${esc(c.words.likes)}` : "";
       const card = `<div style="background:${k.card};border-radius:${cq(k.radius)};padding:${cq(k.padding)};color:${c.p.ink};text-align:left">
           ${head}${gap(cq(8))}
           ${para(`font-size:${cq(k.scale * sizeFor(t.char_count, [6, 5.2, 4.6, 4.1, 3.6]))}`, ".5em", richText(t.segments, k.accent))}
@@ -82,8 +82,7 @@ const STYLES = {
       const divider = c.dark ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.06)";
       const mediaBorder = c.dark ? "rgba(255,255,255,.04)" : "rgba(0,0,0,.04)";
       const px = (n) => cq(n * (100 - 2 * k.margin) / 566 * k.zoom);
-      const w = c.es ? { views: "Visualizaciones", retweets: "Reposts", quotes: "Citas", likes: "Me gusta", bookmarks: "Elementos guardados" }
-                     : { views: "Views", retweets: "Reposts", quotes: "Quotes", likes: "Likes", bookmarks: "Bookmarks" };
+      const w = c.words;
       const count = (n, word) => `<span style="white-space:nowrap"><b style="color:${fg}">${esc(n)}</b> ${word}</span>`;
       const who = `<div class="stack" style="gap:${px(9)}"><div class="one" style="font-weight:700">${esc(t.author.name)}${badge(t, k.badge)}</div>
           <div class="one" style="color:${fg2}">@${esc(t.author.handle)}</div></div>`;
@@ -144,7 +143,7 @@ const STYLES = {
     ],
     render(t, k, c) {
       const cased = (s) => k.case === "upper" ? s.toUpperCase() : s;
-      const w = c.es ? ["me gusta", "reposts", "citas"] : ["likes", "reposts", "quotes"];
+      const w = [c.wordsLower.likes, c.wordsLower.retweets, c.wordsLower.quotes];
       const cs = t.counts;
       const stats = [[cs.likes, w[0]], [cs.retweets, w[1]], [cs.quotes, w[2]]].filter((p) => p[0]).map((p) => cased(`${p[0]} ${p[1]}`)).join("  ·  ");
       const head = `<div class="stack" style="gap:${cq(1.8)}"><div class="one" style="font-weight:700">${esc(cased(t.author.name))}${badge(t, k.badge)}</div>

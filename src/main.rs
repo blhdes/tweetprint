@@ -56,8 +56,6 @@ enum Command {
         /// Folder with the workshop page.
         #[arg(long, default_value = "workshop")]
         dir: PathBuf,
-        #[arg(long, value_enum, default_value_t = Lang::Es)]
-        lang: Lang,
     },
 }
 
@@ -77,8 +75,8 @@ struct ExportArgs {
     paper: Option<Paper>,
     #[arg(long, value_enum, default_value_t = Theme::Light)]
     theme: Theme,
-    /// Language for dates and labels.
-    #[arg(long, value_enum, default_value_t = Lang::Es)]
+    /// Language for dates, counts and their words (the languages of Culla).
+    #[arg(long, value_enum, default_value_t = Lang::En)]
     lang: Lang,
     /// Design tweaks, e.g. `--set scale=1.1 --set avatar=off` (the workshop
     /// writes these for you). Several can go after one --set.
@@ -99,6 +97,6 @@ fn main() -> Result<()> {
         Command::Add { links, refresh } => commands::add(&library, &links, refresh),
         Command::Export(args) => commands::export(&library, args),
         Command::List => commands::list(&library),
-        Command::Workshop { links, dir, lang } => workshop::prepare(&library, &fetch::http_client()?, &links, &dir, lang),
+        Command::Workshop { links, dir } => workshop::prepare(&library, &fetch::http_client()?, &links, &dir),
     }
 }
