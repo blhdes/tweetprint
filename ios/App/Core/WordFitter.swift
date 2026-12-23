@@ -1,0 +1,103 @@
+import CoreText
+import Foundation
+
+/// How a style writes. Tracking and leading are in em (1 = the text size).
+nonisolated struct Typeface {
+    /// Nil is the iPhone's own font, San Francisco.
+    var fontName: String?
+    var bold = false
+    var tracking: CGFloat = 0
+    var leading: CGFloat = 0.5
+
+    func font(_ size: CGFloat) -> CTFont {
+        if let fontName { return CTFontCreateWithName(fontName as CFString, size, nil) }
+        return CTFontCreateUIFontForLanguage(bold ? .emphasizedSystem : .system, size, nil)!
+    }
+}
+
+/// The words, already cut into lines at the biggest size that fits.
+nonisolated struct FittedWords {
+    /// Height of a capital letter, in em. Lines are measured with it, so an
+    /// emoji doesn't push its line away from the others.
+    static let capHeight: CGFloat = 0.73
+
+    var size: CGFloat
+    var lines: [String]
+}
+
+/// Same rules as `words` in templates/common.typ.
+nonisolated struct WordFitter {
+    let text: String
+    let face: Typeface
+    let width: CGFloat
+    /// One percent of the page width.
+    let u: CGFloat
+
+    /// As big as fits in `height`, up to `max`. If that is hard to read
+    /// (a very long post), the words may use all of `room`.
+    func fit(height: CGFloat, room: CGFloat, max: CGFloat) -> FittedWords {
+        let limit = min(max, max * width / Swift.max(widestWord(at: max), width))
+        let readable = 3.2 * u
+        var size = biggest(upTo: limit, height)
+        if size < readable { size = biggest(upTo: min(limit, readable), room) }
+        return FittedWords(size: size, lines: paragraphs.flatMap { balanced($0, size) })
+    }
+
+    private var paragraphs: [String] { text.components(separatedBy: "\n") }
+
+    private func biggest(upTo max: CGFloat, _ height: CGFloat) -> CGFloat {
+        func fits(_ size: CGFloat) -> Bool {
+            let count = CGFloat(paragraphs.reduce(0) { $0 + lines($1, size, width).count })
+            return (count * FittedWords.capHeight + (count - 1) * face.leading) * size <= height
+        }
+        if fits(max) { return max }
+        var (low, high) = (0.8 * u, max)
+        for _ in 0..<9 {
+            let middle = (low + high) / 2
+            if fits(middle) { low = middle } else { high = middle }
+        }
+        return low
+    }
+
+    /// The narrowest width that keeps the number of lines, so the last one
+    /// never holds a single lonely word.
+    private func balanced(_ paragraph: String, _ size: CGFloat) -> [String] {
+        let best = lines(paragraph, size, width)
+        guard best.count > 1 else { return best }
+        var (low, high) = (width * 0.4, width)
+        for _ in 0..<9 {
+            let middle = (low + high) / 2
+            if lines(paragraph, size, middle).count > best.count { low = middle } else { high = middle }
+        }
+        return lines(paragraph, size, high)
+    }
+
+    private func lines(_ paragraph: String, _ size: CGFloat, _ width: CGFloat) -> [String] {
+        guard !paragraph.isEmpty else { return [""] }
+        let written = attributed(paragraph, size), all = paragraph as NSString
+        let typesetter = CTTypesetterCreateWithAttributedString(written)
+        var out: [String] = [], start = 0
+        while start < all.length {
+            let count = Swift.max(1, CTTypesetterSuggestLineBreak(typesetter, start, Double(width)))
+            out.append(all.substring(with: NSRange(location: start, length: count)).trimmingCharacters(in: .whitespaces))
+            start += count
+        }
+        return out
+    }
+
+    /// A long word can't be split, so it has to fit in one line. Japanese,
+    /// Chinese and Korean break anywhere: no limit there.
+    private func widestWord(at size: CGFloat) -> CGFloat {
+        text.components(separatedBy: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "-")))
+            .filter { $0.firstMatch(of: #/[\u{3000}-\u{9fff}\u{ac00}-\u{d7af}\u{ff00}-\u{ffef}]/#) == nil }
+            .map { CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed($0, size)), nil, nil, nil)) }
+            .max() ?? 0
+    }
+
+    private func attributed(_ string: String, _ size: CGFloat) -> CFAttributedString {
+        NSAttributedString(string: string, attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): face.font(size),
+            NSAttributedString.Key(kCTTrackingAttributeName as String): face.tracking * size,
+        ])
+    }
+}

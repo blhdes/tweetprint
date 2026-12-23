@@ -1,0 +1,26 @@
+== blanca.png
+   nombre [Alguien más] @[ejemplo3] perfil 120×120 foto no
+   | El pan del martes sabe mejor que el del lunes. Nadie sabe por qué.
+== foto.png
+   nombre [Otra persona] @[ejemplo2] perfil 120×120 foto 1082×662
+   | Las seis y media, desde la cocina
+== larga.png
+   nombre [Nombre de ejemplo] @[ejemplo1] perfil 120×120 foto no
+   | Tres cosas que aprendí ordenando la mesa:
+   | 
+   | 1. El cajón de los cables no se ordena, se acepta.
+   | 2. Todo bolígrafo perdido vuelve en primavera.
+   | 3. Lo que guardas «por si acaso» nunca es el caso.
+   | 
+   | Mi abuela lo decía mejor, pero ella no tenía cables. Tenía botones, y los tenía en una lata de galletas que nunca tuvo galletas.
+   | 
+   | Guardad los botones.
+== lista.png
+   nombre [Nombre de ejemplo] @[ejemplo1] perfil 120×120 foto no
+   | Perder el tren y que no importe. Llegar tarde y que te hayan guardado un sitio en la mesa.
+== post.png
+   nombre [Nombre de ejemplo] @[ejemplo1] perfil 120×120 foto no
+   | Hoy he salido a andar sin el móvil. He tardado veinte minutos en dejar de buscarlo en el bolsillo.
+   | 
+   | Lo demás ha sido fácil.
+   | Mañana repito con @ejemplo2.

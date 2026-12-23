@@ -1,0 +1,36 @@
+# The Xcode project is made from this file: `cd ios && xcodegen`
+# "Tweetprint" is the working name; the App Store one is still to be decided.
+name: Tweetprint
+options:
+  deploymentTarget: { iOS: "26.2" }
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    DEVELOPMENT_TEAM: 56BK7T2JG7
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Tweetprint:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, es]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: [Inter-Medium.ttf, Inter-SemiBold.ttf, JetBrainsMono-Regular.ttf]
+        NSPhotoLibraryAddUsageDescription: To save the images you make.
+        ITSAppUsesNonExemptEncryption: false
