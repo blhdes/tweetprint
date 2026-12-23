@@ -181,6 +181,16 @@
         }
       }
     },
+    "Clean the last screenshot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar la última captura"
+          }
+        }
+      }
+    },
     "Close without saving": {
       "localizations": {
         "es": {
@@ -197,6 +207,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color de hashtags y menciones"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiada"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar"
           }
         }
       }
@@ -341,6 +371,16 @@
         }
       }
     },
+    "It couldn't be saved. Add it from the app with +.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido guardar. Añádela desde la app con +."
+          }
+        }
+      }
+    },
     "Keep them": {
       "localizations": {
         "es": {
@@ -451,6 +491,16 @@
         }
       }
     },
+    "Nothing with “%@”": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada con «%@»"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "es": {
@@ -551,6 +601,16 @@
         }
       }
     },
+    "Search": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "es": {
@@ -587,6 +647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parar"
+          }
+        }
+      }
+    },
+    "Stop searching": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar de buscar"
           }
         }
       }
@@ -651,6 +721,16 @@
         }
       }
     },
+    "There are no screenshots yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay capturas."
+          }
+        }
+      }
+    },
     "There is no text in this picture.": {
       "localizations": {
         "es": {
@@ -687,6 +767,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se puede leer esta imagen. Prueba con otra."
+          }
+        }
+      }
+    },
+    "To clean the last screenshot, give the app access to Photos in the iPhone's Settings.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para limpiar la última captura, dale a la app acceso a Fotos en los Ajustes del iPhone."
+          }
+        }
+      }
+    },
+    "Turns the tweet in your last screenshot into a clean image.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convierte el tweet de tu última captura en una imagen limpia."
           }
         }
       }

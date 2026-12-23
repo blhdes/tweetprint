@@ -1,10 +1,5 @@
 import SwiftUI
 
-struct Capture {
-    let image: CGImage
-    let reading: Reading
-}
-
 /// The screenshot as it was; then everything but the words, the author and
 /// the photo fades away, and the clean image takes its place.
 struct CleaningView: View {

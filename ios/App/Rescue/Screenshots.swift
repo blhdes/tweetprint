@@ -11,10 +11,16 @@ nonisolated enum Screenshots {
     }
 
     /// Newest first.
-    static func all() -> [PHAsset] {
+    static func all() -> [PHAsset] { newest(0) }
+
+    static func last() -> PHAsset? { newest(1).first }
+
+    /// 0 is all of them.
+    private static func newest(_ limit: Int) -> [PHAsset] {
         let options = PHFetchOptions()
         options.predicate = NSPredicate(format: "(mediaSubtypes & %d) != 0", PHAssetMediaSubtype.photoScreenshot.rawValue)
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        options.fetchLimit = limit
         let found = PHAsset.fetchAssets(with: .image, options: options)
         return found.objects(at: IndexSet(integersIn: 0..<found.count))
     }

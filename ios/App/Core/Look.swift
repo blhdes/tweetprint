@@ -58,8 +58,8 @@ nonisolated struct Look: Equatable {
 
 /// Reads the choice and redraws the view when it changes.
 @propertyWrapper struct SavedLook: DynamicProperty {
-    @AppStorage(Ink.key) private var hex = ""
-    @AppStorage(FontChoice.key) private var font = FontChoice.original
+    @AppStorage(Ink.key, store: .group) private var hex = ""
+    @AppStorage(FontChoice.key, store: .group) private var font = FontChoice.original
 
     var wrappedValue: Look { Look(ink: Ink(hex), font: font) }
 }

@@ -13,6 +13,11 @@ import SwiftUI
         } catch {
             fatalError("PostApp: the saved posts can't be opened: \(error)")
         }
+        // What came through the share menu goes on the wall first: it's the newest.
+        for case .ready(let item, let place) in Inbox.arrivals() {
+            _ = container.mainContext.keep(Post(item))
+            Inbox.remove(place)
+        }
         var search = FetchDescriptor<Post>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
         search.fetchLimit = 1
         do {

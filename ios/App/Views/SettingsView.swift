@@ -4,8 +4,8 @@ import SwiftUI
 struct SettingsView: View {
     let findTweets: () -> Void
 
-    @AppStorage(Ink.key) private var hex = ""
-    @AppStorage(FontChoice.key) private var font = FontChoice.original
+    @AppStorage(Ink.key, store: .group) private var hex = ""
+    @AppStorage(FontChoice.key, store: .group) private var font = FontChoice.original
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {

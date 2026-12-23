@@ -12,18 +12,21 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     DEVELOPMENT_TEAM: 56BK7T2JG7
     CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   Tweetprint:
     type: application
     platform: iOS
     sources: [App]
+    dependencies:
+      - target: Share
+      - target: Controls
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
     info:
       path: Info.plist
       properties:
@@ -37,3 +40,58 @@ targets:
         NSPhotoLibraryUsageDescription: To find the tweets in your screenshots. Nothing leaves this iPhone.
         PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/Tweetprint.entitlements
+      properties:
+        com.apple.security.application-groups: [group.agu.tweetprint]
+
+  # The app inside the share menu.
+  Share:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Extensions/Share
+      - path: App
+        includes: [Core/**, Models/**, Shared/Capture.swift, Shared/Inbox.swift, Fonts/**, Views/PostCanvas.swift, Views/CleaningView.swift, Views/FramelessPage.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint.share
+    info:
+      path: Extensions/Share/Info.plist
+      properties:
+        CFBundleDisplayName: Tweetprint
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, es]
+        UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf, JetBrainsMono-Regular.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: ShareController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+    entitlements:
+      path: Extensions/Share/Share.entitlements
+      properties:
+        com.apple.security.application-groups: [group.agu.tweetprint]
+
+  # The Control Center button.
+  Controls:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Extensions/Controls
+      - path: App
+        includes: [Shared/CleanLastScreenshot.swift, Localizable.xcstrings]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint.controls
+    info:
+      path: Extensions/Controls/Info.plist
+      properties:
+        CFBundleDisplayName: Tweetprint
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, es]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
