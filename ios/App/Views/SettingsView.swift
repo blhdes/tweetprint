@@ -17,7 +17,7 @@ struct SettingsView: View {
                 fonts
                 colors
                 Button(action: findTweets) {
-                    Text("Find tweets in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
+                    Text("Find posts in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
                 }
             }
             .padding(.horizontal, 28)

@@ -44,6 +44,6 @@ nonisolated enum Shelf {
 
     /// Opens the app on that tweet.
     static func link(to date: Date) -> URL {
-        URL(string: "tweetprint://tweet/\(Int((date.timeIntervalSinceReferenceDate * 1000).rounded()))")!
+        URL(string: "postprint://post/\(Int((date.timeIntervalSinceReferenceDate * 1000).rounded()))")!
     }
 }

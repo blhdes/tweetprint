@@ -1,6 +1,6 @@
 # The Xcode project is made from this file: `cd ios && xcodegen`
-# "Tweetprint" is the working name; the App Store one is still to be decided.
-name: Tweetprint
+# The bundle identifiers are permanent once they are registered with Apple.
+name: Postprint
 options:
   deploymentTarget: { iOS: "26.2" }
   developmentLanguage: en
@@ -14,9 +14,8 @@ settings:
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    TARGETED_DEVICE_FAMILY: "1"
 targets:
-  Tweetprint:
+  Postprint:
     type: application
     platform: iOS
     sources: [App]
@@ -25,7 +24,8 @@ targets:
       - target: Widgets
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint
+        PRODUCT_BUNDLE_IDENTIFIER: agu.postprint
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: Info.plist
@@ -37,13 +37,13 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf, JetBrainsMono-Regular.ttf]
         NSPhotoLibraryAddUsageDescription: To save the images you make.
-        NSPhotoLibraryUsageDescription: To find the tweets in your screenshots. Nothing leaves this iPhone.
+        NSPhotoLibraryUsageDescription: To find the posts in your screenshots. Nothing leaves this iPhone.
         PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         ITSAppUsesNonExemptEncryption: false
     entitlements:
-      path: App/Tweetprint.entitlements
+      path: App/Postprint.entitlements
       properties:
-        com.apple.security.application-groups: [group.agu.tweetprint]
+        com.apple.security.application-groups: [group.agu.postprint]
 
   # The app inside the share menu.
   Share:
@@ -55,11 +55,12 @@ targets:
         includes: [Core/**, Models/**, Shared/Capture.swift, Shared/Inbox.swift, Shared/Shelf.swift, Fonts/**, Views/PostCanvas.swift, Views/CleaningView.swift, Views/FramelessPage.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint.share
+        PRODUCT_BUNDLE_IDENTIFIER: agu.postprint.share
+        TARGETED_DEVICE_FAMILY: "1"
     info:
       path: Extensions/Share/Info.plist
       properties:
-        CFBundleDisplayName: Tweetprint
+        CFBundleDisplayName: Postprint
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, es, de, fr, it, ja, pt-BR, zh-Hans]
@@ -73,7 +74,7 @@ targets:
     entitlements:
       path: Extensions/Share/Share.entitlements
       properties:
-        com.apple.security.application-groups: [group.agu.tweetprint]
+        com.apple.security.application-groups: [group.agu.postprint]
 
   # The widget and the Control Center button.
   Widgets:
@@ -85,11 +86,12 @@ targets:
         includes: [Core/**, Fonts/**, Models/PostStyle.swift, Shared/Capture.swift, Shared/CleanLastScreenshot.swift, Shared/Inbox.swift, Shared/Shelf.swift, Views/PostCanvas.swift, Views/WidgetTweet.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: agu.postprint.widgets
+        TARGETED_DEVICE_FAMILY: "1"
     info:
       path: Extensions/Widgets/Info.plist
       properties:
-        CFBundleDisplayName: Tweetprint
+        CFBundleDisplayName: Postprint
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, es, de, fr, it, ja, pt-BR, zh-Hans]
@@ -99,4 +101,4 @@ targets:
     entitlements:
       path: Extensions/Widgets/Widgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.agu.tweetprint]
+        com.apple.security.application-groups: [group.agu.postprint]

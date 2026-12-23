@@ -58,49 +58,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To find the tweets in your screenshots. Nothing leaves this iPhone."
+            "value": "To find the posts in your screenshots. Nothing leaves this iPhone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para buscar los tweets entre tus capturas. Nada sale de este iPhone."
+            "value": "Para buscar los posts entre tus capturas. Nada sale de este iPhone."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um die Tweets in deinen Screenshots zu finden. Nichts verlässt dieses iPhone."
+            "value": "Um die Posts in deinen Screenshots zu finden. Nichts verlässt dieses iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour trouver les tweets dans vos captures d’écran. Rien ne quitte cet iPhone."
+            "value": "Pour trouver les posts dans vos captures d’écran. Rien ne quitte cet iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per trovare i tweet nei tuoi screenshot. Niente esce da questo iPhone."
+            "value": "Per trovare i post nei tuoi screenshot. Niente esce da questo iPhone."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スクリーンショットの中からツイートを探すために使います。データがこのiPhoneの外に出ることはありません。"
+            "value": "スクリーンショットの中から投稿を探すために使います。データがこのiPhoneの外に出ることはありません。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para encontrar os tweets nas suas capturas de tela. Nada sai deste iPhone."
+            "value": "Para encontrar os posts nas suas capturas de tela. Nada sai deste iPhone."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用于在你的截屏中查找推文。任何内容都不会离开这部 iPhone。"
+            "value": "用于在你的截屏中查找帖子。任何内容都不会离开这部 iPhone。"
           }
         }
       }

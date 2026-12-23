@@ -2,7 +2,7 @@ import Foundation
 
 /// The folder that the app shares with its extensions.
 nonisolated enum SharedFolder {
-    static let id = "group.agu.tweetprint"
+    static let id = "group.agu.postprint"
 }
 
 extension UserDefaults {

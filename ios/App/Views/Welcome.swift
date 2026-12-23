@@ -10,7 +10,7 @@ struct Welcome: View {
 
     static func content(avatar: CGImage?) -> PostContent {
         PostContent(
-            text: String(localized: "Take a screenshot of a tweet you like.\n\nAdd it with + and it will look like this."),
+            text: String(localized: "Take a screenshot of a post you like.\n\nAdd it with + and it will look like this."),
             name: String(localized: "An example"), handle: String(localized: "example"), avatar: avatar)
     }
 
@@ -23,7 +23,7 @@ struct Welcome: View {
         }
         .overlay(alignment: .bottom) {
             Button(action: findTweets) {
-                Text("Find tweets in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
+                Text("Find posts in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
             }
             .buttonStyle(.plain)
             .padding(.bottom, 84)

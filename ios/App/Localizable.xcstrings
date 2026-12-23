@@ -183,7 +183,7 @@
         }
       }
     },
-    "%lld tweets in your screenshots": {
+    "%lld posts in your screenshots": {
       "localizations": {
         "en": {
           "variations": {
@@ -191,13 +191,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet in your screenshots"
+                  "value": "%lld post in your screenshots"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweets in your screenshots"
+                  "value": "%lld posts in your screenshots"
                 }
               }
             }
@@ -209,13 +209,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet entre tus capturas"
+                  "value": "%lld post entre tus capturas"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweets entre tus capturas"
+                  "value": "%lld posts entre tus capturas"
                 }
               }
             }
@@ -227,13 +227,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Tweet in deinen Screenshots"
+                  "value": "%lld Post in deinen Screenshots"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Tweets in deinen Screenshots"
+                  "value": "%lld Posts in deinen Screenshots"
                 }
               }
             }
@@ -245,13 +245,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet dans vos captures"
+                  "value": "%lld post dans vos captures"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweets dans vos captures"
+                  "value": "%lld posts dans vos captures"
                 }
               }
             }
@@ -263,13 +263,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet nei tuoi screenshot"
+                  "value": "%lld post nei tuoi screenshot"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet nei tuoi screenshot"
+                  "value": "%lld post nei tuoi screenshot"
                 }
               }
             }
@@ -281,7 +281,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "スクリーンショットに%lld件のツイート"
+                  "value": "スクリーンショットに%lld件の投稿"
                 }
               }
             }
@@ -293,13 +293,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet nas suas capturas"
+                  "value": "%lld post nas suas capturas"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweets nas suas capturas"
+                  "value": "%lld posts nas suas capturas"
                 }
               }
             }
@@ -311,7 +311,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "截屏中有 %lld 条推文"
+                  "value": "截屏中有 %lld 条帖子"
                 }
               }
             }
@@ -319,7 +319,7 @@
         }
       }
     },
-    "%lld tweets on your wall": {
+    "%lld posts on your wall": {
       "localizations": {
         "en": {
           "variations": {
@@ -327,13 +327,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet on your wall"
+                  "value": "%lld post on your wall"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweets on your wall"
+                  "value": "%lld posts on your wall"
                 }
               }
             }
@@ -345,13 +345,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet en tu muro"
+                  "value": "%lld post en tu muro"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweets en tu muro"
+                  "value": "%lld posts en tu muro"
                 }
               }
             }
@@ -363,13 +363,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Tweet an deiner Wand"
+                  "value": "%lld Post an deiner Wand"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Tweets an deiner Wand"
+                  "value": "%lld Posts an deiner Wand"
                 }
               }
             }
@@ -381,13 +381,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet sur votre mur"
+                  "value": "%lld post sur votre mur"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweets sur votre mur"
+                  "value": "%lld posts sur votre mur"
                 }
               }
             }
@@ -399,13 +399,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet sul tuo muro"
+                  "value": "%lld post sul tuo muro"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet sul tuo muro"
+                  "value": "%lld post sul tuo muro"
                 }
               }
             }
@@ -417,7 +417,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "ウォールに%lld件のツイート"
+                  "value": "ウォールに%lld件の投稿"
                 }
               }
             }
@@ -429,13 +429,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweet no seu mural"
+                  "value": "%lld post no seu mural"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld tweets no seu mural"
+                  "value": "%lld posts no seu mural"
                 }
               }
             }
@@ -447,7 +447,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "推文墙上有 %lld 条推文"
+                  "value": "墙上有 %lld 条帖子"
                 }
               }
             }
@@ -1327,48 +1327,48 @@
         }
       }
     },
-    "Find tweets in my screenshots": {
+    "Find posts in my screenshots": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar tweets en mis capturas"
+            "value": "Buscar posts en mis capturas"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tweets in meinen Screenshots suchen"
+            "value": "Posts in meinen Screenshots suchen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chercher des tweets dans mes captures"
+            "value": "Chercher des posts dans mes captures"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca tweet nei miei screenshot"
+            "value": "Cerca post nei miei screenshot"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スクリーンショットからツイートを探す"
+            "value": "スクリーンショットから投稿を探す"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Procurar tweets nas minhas capturas"
+            "value": "Procurar posts nas minhas capturas"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在我的截屏中查找推文"
+            "value": "在我的截屏中查找帖子"
           }
         }
       }
@@ -2063,94 +2063,94 @@
         }
       }
     },
-    "No new tweets in your screenshots": {
+    "No new posts in your screenshots": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No hay tweets nuevos entre tus capturas"
+            "value": "No hay posts nuevos entre tus capturas"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine neuen Tweets in deinen Screenshots"
+            "value": "Keine neuen Posts in deinen Screenshots"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun nouveau tweet dans vos captures"
+            "value": "Aucun nouveau post dans vos captures"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun nuovo tweet nei tuoi screenshot"
+            "value": "Nessun nuovo post nei tuoi screenshot"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スクリーンショットに新しいツイートはありません"
+            "value": "スクリーンショットに新しい投稿はありません"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum tweet novo nas suas capturas"
+            "value": "Nenhum post novo nas suas capturas"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的截屏中没有新的推文"
+            "value": "你的截屏中没有新的帖子"
           }
         }
       }
     },
-    "None of your tweets fits whole in this size.": {
+    "None of your posts fits whole in this size.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ninguno de tus tweets cabe entero en este tamaño."
+            "value": "Ninguno de tus posts cabe entero en este tamaño."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keiner deiner Tweets passt in dieser Größe ganz hinein."
+            "value": "Keiner deiner Posts passt in dieser Größe ganz hinein."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun de vos tweets ne tient en entier dans ce format."
+            "value": "Aucun de vos posts ne tient en entier dans ce format."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuno dei tuoi tweet sta per intero in questa dimensione."
+            "value": "Nessuno dei tuoi post sta per intero in questa dimensione."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このサイズに全文が入るツイートがありません。"
+            "value": "このサイズに全文が入る投稿がありません。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum dos seus tweets cabe inteiro neste tamanho."
+            "value": "Nenhum dos seus posts cabe inteiro neste tamanho."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有推文能完整放入此尺寸。"
+            "value": "没有帖子能完整放入此尺寸。"
           }
         }
       }
@@ -2293,48 +2293,48 @@
         }
       }
     },
-    "One of your tweets, a different one every few hours.": {
+    "One of your posts, a different one every few hours.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uno de tus tweets, distinto cada pocas horas."
+            "value": "Uno de tus posts, distinto cada pocas horas."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einer deiner Tweets, alle paar Stunden ein anderer."
+            "value": "Einer deiner Posts, alle paar Stunden ein anderer."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un de vos tweets, différent toutes les quelques heures."
+            "value": "Un de vos posts, différent toutes les quelques heures."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uno dei tuoi tweet, diverso ogni poche ore."
+            "value": "Uno dei tuoi post, diverso ogni poche ore."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存したツイートを、数時間ごとに入れ替えて表示します。"
+            "value": "保存した投稿を、数時間ごとに入れ替えて表示します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um dos seus tweets, diferente a cada poucas horas."
+            "value": "Um dos seus posts, diferente a cada poucas horas."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你保存的一条推文，每隔几小时更换。"
+            "value": "你保存的一条帖子，每隔几小时更换。"
           }
         }
       }
@@ -3213,48 +3213,48 @@
         }
       }
     },
-    "Take a screenshot of a tweet you like.\n\nAdd it with + and it will look like this.": {
+    "Take a screenshot of a post you like.\n\nAdd it with + and it will look like this.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haz una captura de un tweet que te guste.\n\nAñádela con + y quedará así."
+            "value": "Haz una captura de un post que te guste.\n\nAñádela con + y quedará así."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mach einen Screenshot von einem Tweet, der dir gefällt.\n\nFüge ihn mit + hinzu, dann sieht er so aus."
+            "value": "Mach einen Screenshot von einem Post, der dir gefällt.\n\nFüge ihn mit + hinzu, dann sieht er so aus."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faites une capture d’un tweet qui vous plaît.\n\nAjoutez-la avec + et voilà le résultat."
+            "value": "Faites une capture d’un post qui vous plaît.\n\nAjoutez-la avec + et voilà le résultat."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fai uno screenshot di un tweet che ti piace.\n\nAggiungilo con + e diventerà così."
+            "value": "Fai uno screenshot di un post che ti piace.\n\nAggiungilo con + e diventerà così."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "好きなツイートのスクリーンショットを撮ってください。\n\n「+」で追加すると、このようになります。"
+            "value": "好きな投稿のスクリーンショットを撮ってください。\n\n「+」で追加すると、このようになります。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faça uma captura de um tweet de que você gosta.\n\nAdicione com + e ele ficará assim."
+            "value": "Faça uma captura de um post de que você gosta.\n\nAdicione com + e ele ficará assim."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "截取一条你喜欢的推文。\n\n点按 + 添加，它就会变成这样。"
+            "value": "截取一条你喜欢的帖子。\n\n点按 + 添加，它就会变成这样。"
           }
         }
       }
@@ -3397,6 +3397,52 @@
         }
       }
     },
+    "The posts you save will show up here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí saldrán los posts que guardes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier erscheinen die Posts, die du sicherst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les posts que vous enregistrez s’afficheront ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I post che salvi appariranno qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存した投稿がここに表示されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os posts que você salvar aparecerão aqui."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你保存的帖子会显示在这里。"
+          }
+        }
+      }
+    },
     "The screenshots are still in Photos. If you delete them, you can get them back for 30 days in Recently Deleted.": {
       "localizations": {
         "es": {
@@ -3439,52 +3485,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "截屏仍在“照片”中。删除后，30 天内可在“最近删除”中恢复。"
-          }
-        }
-      }
-    },
-    "The tweets you save will show up here.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aquí saldrán los tweets que guardes."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hier erscheinen die Tweets, die du sicherst."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les tweets que vous enregistrez s’afficheront ici."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I tweet che salvi appariranno qui."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存したツイートがここに表示されます。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os tweets que você salvar aparecerão aqui."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你保存的推文会显示在这里。"
           }
         }
       }
@@ -3811,48 +3811,48 @@
         }
       }
     },
-    "Turns the tweet in your last screenshot into a clean image.": {
+    "Turns the post in your last screenshot into a clean image.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Convierte el tweet de tu última captura en una imagen limpia."
+            "value": "Convierte el post de tu última captura en una imagen limpia."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macht aus dem Tweet in deinem letzten Screenshot ein klares Bild."
+            "value": "Macht aus dem Post in deinem letzten Screenshot ein klares Bild."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transforme le tweet de votre dernière capture en une image épurée."
+            "value": "Transforme le post de votre dernière capture en une image épurée."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trasforma il tweet del tuo ultimo screenshot in un’immagine pulita."
+            "value": "Trasforma il post del tuo ultimo screenshot in un’immagine pulita."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最後のスクリーンショットのツイートを、すっきりした画像にします。"
+            "value": "最後のスクリーンショットの投稿を、すっきりした画像にします。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transforma o tweet da sua última captura em uma imagem limpa."
+            "value": "Transforma o post da sua última captura em uma imagem limpa."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将最近截屏中的推文变成简洁的图片。"
+            "value": "将最近截屏中的帖子变成简洁的图片。"
           }
         }
       }
@@ -4128,7 +4128,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的推文墙"
+            "value": "你的墙"
           }
         }
       }

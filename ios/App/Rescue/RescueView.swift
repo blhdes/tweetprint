@@ -107,8 +107,8 @@ struct RescueView: View {
     }
 
     private var title: Text {
-        if !rescue.found.isEmpty { return Text("\(rescue.found.count) tweets in your screenshots") }
-        return rescue.stage == .looking ? Text("Looking through your screenshots") : Text("No new tweets in your screenshots")
+        if !rescue.found.isEmpty { return Text("\(rescue.found.count) posts in your screenshots") }
+        return rescue.stage == .looking ? Text("Looking through your screenshots") : Text("No new posts in your screenshots")
     }
 
     private func tile(_ item: Rescue.Found, _ width: CGFloat) -> some View {
@@ -124,7 +124,7 @@ struct RescueView: View {
     // MARK: After saving
 
     private var saved: some View {
-        message("\(rescue.savedIDs.count) tweets on your wall", "The screenshots are still in Photos. If you delete them, you can get them back for 30 days in Recently Deleted.") {
+        message("\(rescue.savedIDs.count) posts on your wall", "The screenshots are still in Photos. If you delete them, you can get them back for 30 days in Recently Deleted.") {
             Button { Task { await delete() } } label: { row("Delete \(rescue.savedIDs.count) screenshots") }
             Button { dismiss() } label: { row("Keep them") }
         }

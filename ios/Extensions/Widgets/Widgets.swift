@@ -13,9 +13,9 @@ import WidgetKit
 /// few hours. Tapping it opens it in the app.
 struct TweetWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "agu.tweetprint.tweet", provider: Turns()) { TurnView(turn: $0) }
+        StaticConfiguration(kind: "agu.postprint.post", provider: Turns()) { TurnView(turn: $0) }
             .configurationDisplayName("Your wall")
-            .description("One of your tweets, a different one every few hours.")
+            .description("One of your posts, a different one every few hours.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
             .contentMarginsDisabled()
     }
@@ -88,8 +88,8 @@ struct TurnView: View {
                 switch turn.shown {
                 case .tweet(let tweet):
                     WidgetTweet(tweet: tweet, space: space, dark: dark, look: look).widgetURL(Shelf.link(to: tweet.date))
-                case .noneSaved: message("The tweets you save will show up here.")
-                case .noneFits: message("None of your tweets fits whole in this size.")
+                case .noneSaved: message("The posts you save will show up here.")
+                case .noneFits: message("None of your posts fits whole in this size.")
                 }
             }
             .frame(width: area.size.width, height: area.size.height)
@@ -109,12 +109,12 @@ struct TurnView: View {
 /// The button for Control Center and the Lock Screen.
 struct CleanControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "agu.tweetprint.clean") {
+        StaticControlConfiguration(kind: "agu.postprint.clean") {
             ControlWidgetButton(action: CleanLastScreenshot()) {
                 Label("Clean the last screenshot", systemImage: "quote.opening")
             }
         }
         .displayName("Clean the last screenshot")
-        .description("Turns the tweet in your last screenshot into a clean image.")
+        .description("Turns the post in your last screenshot into a clean image.")
     }
 }

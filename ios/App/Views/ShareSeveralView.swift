@@ -17,7 +17,7 @@ struct ShareSeveralView: View {
             ShareLink(items: images) { SharePreview($0.name) } label: {
                 FormatRow(ratio: PageFormat.portrait.ratio, title: "Carousel", detail: "\(posts.count) × 1080 × 1350")
             }
-            let sheets = SharedSheets(canvases: posts.map { canvas($0, .print) }, name: "tweets")
+            let sheets = SharedSheets(canvases: posts.map { canvas($0, .print) }, name: "posts")
             ShareLink(item: sheets, preview: SharePreview(sheets.name)) {
                 FormatRow(ratio: PageFormat.print.ratio, title: "Together, for printing", detail: "A4")
             }

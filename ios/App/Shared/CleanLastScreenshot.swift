@@ -4,7 +4,7 @@ import AppIntents
 /// with the last screenshot already turned into an image.
 struct CleanLastScreenshot: AppIntent {
     static let title: LocalizedStringResource = "Clean the last screenshot"
-    static let description = IntentDescription("Turns the tweet in your last screenshot into a clean image.")
+    static let description = IntentDescription("Turns the post in your last screenshot into a clean image.")
     static let supportedModes: IntentModes = .foreground(.immediate)
 
     @MainActor func perform() async throws -> some IntentResult {
