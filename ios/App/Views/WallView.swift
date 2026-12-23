@@ -9,18 +9,22 @@ struct WallView: View {
 
     @Environment(\.modelContext) private var store
     @Environment(\.colorScheme) private var scheme
+    @SavedLook private var look
     @Query(sort: \Post.createdAt, order: .reverse) private var posts: [Post]
     @Namespace private var zoom
     @State private var path: [Post] = []
     @State private var picked: PhotosPickerItem?
     @State private var capture: Capture?
     @State private var problem: LocalizedStringKey?
+    @State private var choosing = false
 
     var body: some View {
         NavigationStack(path: $path) {
             wall
                 .background(Color(white: scheme == .dark ? Self.tone : 1 - Self.tone))
                 .overlay(alignment: .bottomTrailing) { addButton }
+                .overlay(alignment: .bottomLeading) { settingsButton }
+                .sheet(isPresented: $choosing) { SettingsView() }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Post.self) { post in
                     EditorView(post: post).navigationTransition(.zoom(sourceID: post.id, in: zoom))
@@ -59,7 +63,7 @@ struct WallView: View {
 
     private func tile(_ post: Post, _ width: CGFloat) -> some View {
         Button { path = [post] } label: {
-            PostImage(canvas: PostCanvas(content: post.content, style: post.style, dark: post.dark ?? (scheme == .dark)), width: width)
+            PostImage(canvas: PostCanvas(content: post.content, style: post.style, dark: post.dark ?? (scheme == .dark), look: look), width: width)
                 .clipShape(.rect(cornerRadius: Self.cornerRadius / CGFloat(Self.columns), style: .continuous))
         }
         .buttonStyle(.plain)
@@ -85,6 +89,17 @@ struct WallView: View {
         .buttonBorderShape(.circle)
         .accessibilityLabel("Add a screenshot")
         .padding(.trailing, 20)
+        .padding(.bottom, 8)
+    }
+
+    private var settingsButton: some View {
+        Button { choosing = true } label: {
+            Image(systemName: "gearshape").font(.title3.weight(.medium)).frame(width: 32, height: 32)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel("Settings")
+        .padding(.leading, 20)
         .padding(.bottom, 8)
     }
 

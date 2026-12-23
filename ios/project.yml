@@ -31,6 +31,6 @@ targets:
         CFBundleLocalizations: [en, es]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIAppFonts: [Inter-Medium.ttf, Inter-SemiBold.ttf, JetBrainsMono-Regular.ttf]
+        UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf, JetBrainsMono-Regular.ttf]
         NSPhotoLibraryAddUsageDescription: To save the images you make.
         ITSAppUsesNonExemptEncryption: false

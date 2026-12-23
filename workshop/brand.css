@@ -1,0 +1,39 @@
+/* Brand workshop. Page, controls and iPhone come from app.css. */
+.logo { width: 258px; }
+.logo .big { display: block; width: 168px; height: 168px; }
+.icon { display: block; border-radius: 22.5%; overflow: hidden; }
+.icon svg { display: block; width: 100%; height: 100%; }
+.homes { display: grid; grid-template-columns: 1fr 1fr; margin-top: 20px; border-radius: 18px; overflow: hidden; }
+.homes > div { padding: 18px 12px 14px; display: grid; grid-template-columns: repeat(2, 52px); justify-content: center; gap: 12px 10px; font: 11px/1.2 system-ui, sans-serif; text-align: center; }
+.homes .day { background: #fff; color: #000; } .homes .night { background: #000; color: #fff; }
+.homes b { display: block; width: 52px; height: 52px; border-radius: 22.5%; margin-bottom: 5px; }
+.homes .day b { background: #e3e3e3; } .homes .night b { background: #2a2a2a; }
+.homes .icon { width: 52px; height: 52px; margin-bottom: 5px; }
+.word { display: inline-block; margin-top: 22px; font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; }
+.ink { color: var(--tint); }
+.stagebox { position: absolute; inset: calc(96 * var(--pt)) 0 calc(88 * var(--pt)); display: grid; place-items: center; }
+
+#swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 18px; }
+.sw { height: 44px; display: grid; place-items: center; }
+.sw i { width: 28px; height: 28px; border-radius: 50%; background: var(--c); }
+.sw[aria-pressed=true] i { outline: 2px solid currentColor; outline-offset: 3px; }
+#controls input[type=color] { width: 100%; height: 44px; padding: 0; border: 0; background: none; }
+#controls input[type=text] { font: 16px/1.4 Inter, system-ui, sans-serif; color: var(--ink); background: light-dark(#fff, #000); border: 0; border-radius: 8px; padding: 10px; width: 100%; }
+
+/* New screens */
+.rescue { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 calc(24 * var(--pt)) calc(40 * var(--pt)); }
+.pile { position: absolute; top: calc(92 * var(--pt)); left: 0; right: 0; height: calc(400 * var(--pt)); }
+.pile > div { position: absolute; left: 50%; top: 0; width: calc(190 * var(--pt)); height: calc(390 * var(--pt)); border-radius: calc(18 * var(--pt)); overflow: hidden; background: var(--sheet); padding: calc(60 * var(--pt)) calc(14 * var(--pt)); font-size: calc(12.5 * var(--pt)); box-shadow: 0 0 calc(30 * var(--pt)) #0003; }
+.pile img { width: calc(22 * var(--pt)); height: calc(22 * var(--pt)); border-radius: 50%; display: block; margin-bottom: calc(8 * var(--pt)); }
+.pile u { display: block; height: calc(6 * var(--pt)); border-radius: 3px; margin-top: calc(10 * var(--pt)); background: color-mix(in srgb, var(--fg) 12%, transparent); }
+.rescue h3 { font-size: calc(32 * var(--pt)); line-height: 1.12; letter-spacing: -.02em; font-weight: 600; margin: 0 0 calc(10 * var(--pt)); }
+.rescue p { margin: 0 0 calc(18 * var(--pt)); color: var(--dim); }
+.rescue button { font-weight: 600; text-align: left; }
+.set { position: absolute; inset: calc(76 * var(--pt)) calc(24 * var(--pt)) calc(30 * var(--pt)); overflow: hidden; }
+.set h3 { font-size: calc(28 * var(--pt)); margin: 0 0 calc(22 * var(--pt)); font-weight: 600; letter-spacing: -.02em; }
+.set .try { font-size: calc(22 * var(--pt)); line-height: 1.35; font-weight: 500; margin: 0 0 calc(22 * var(--pt)); }
+.set .grid { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: calc(8 * var(--pt)); margin-bottom: calc(14 * var(--pt)); }
+.set .sw { height: calc(48 * var(--pt)); min-width: 0; } .set .sw i { width: calc(34 * var(--pt)); height: calc(34 * var(--pt)); }
+.set .r { display: flex; justify-content: space-between; align-items: center; min-height: calc(52 * var(--pt)); }
+.set .r span { color: var(--dim); }
+.set .fonts { display: grid; grid-template-columns: 1fr 1fr; row-gap: calc(12 * var(--pt)); margin: calc(12 * var(--pt)) 0 calc(24 * var(--pt)); font-size: calc(19 * var(--pt)); }

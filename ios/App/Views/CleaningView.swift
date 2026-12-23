@@ -13,6 +13,7 @@ struct CleaningView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
+    @SavedLook private var look
     @State private var wiped = false
     @State private var clean = false
 
@@ -21,7 +22,7 @@ struct CleaningView: View {
             Color(cgColor: capture.reading.background).ignoresSafeArea()
             WipedScreenshot(capture: capture, wiped: wiped).ignoresSafeArea().opacity(clean ? 0 : 1)
             FramelessPage(dark: scheme == .dark) { width in
-                PostImage(canvas: PostCanvas(content: PostContent(capture.reading), style: .classic, dark: scheme == .dark), width: width)
+                PostImage(canvas: PostCanvas(content: PostContent(capture.reading), style: .classic, dark: scheme == .dark, look: look), width: width)
             }
             .opacity(clean ? 1 : 0)
         }

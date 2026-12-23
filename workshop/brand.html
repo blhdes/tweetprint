@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller de marca y color</title>
+<meta name="claude:search" content="Taller interactivo para elegir el logotipo y el color de una app de iPhone que convierte capturas de publicaciones en imágenes limpias. Compara cuatro iconos a tamaño real en claro y oscuro, el color de hashtags y menciones en tres estilos y las pantallas nuevas, y da una línea para copiar. Estudio de logo, identidad visual, mockup.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="brand.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taller de marca y color</h1>
+    <p>Los tweets salen enteros. Aquí se eligen el logotipo y el color de hashtags y menciones. Pulsa el nombre de lo que prefieras, ajusta y copia la línea. Textos y cifras son de ejemplo.</p>
+  </header>
+  <div class="cols">
+    <div class="stage">
+      <section><h2>El logotipo</h2><div class="phones" id="logos"></div></section>
+      <section><h2>El color de hashtags y menciones</h2><div class="phones" id="styles"></div></section>
+      <section><h2>Las pantallas nuevas</h2><div class="phones" id="screens"></div></section>
+    </div>
+    <aside>
+      <h2>Ajustes</h2>
+      <div id="swatches" role="group" aria-label="Color"></div>
+      <div id="controls"></div>
+      <h2>Línea para pegar</h2>
+      <code id="line"></code>
+      <button id="copy" class="strong">Copiar</button> <span id="copied" role="status"></span>
+    </aside>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="styles.js"></script>
+<script src="brand.js"></script>
+</body>
+</html>

@@ -22,14 +22,16 @@ enum PostStyle: String, CaseIterable, Identifiable {
     case classic, poster, mono
     var id: Self { self }
 
-    var face: Typeface {
+    func face(_ font: FontChoice) -> Typeface {
         switch self {
-        case .classic: Typeface(leading: 0.5)
-        case .poster: Typeface(fontName: "Inter-SemiBold", tracking: -0.025, leading: 0.4)
-        case .mono: Typeface(fontName: "JetBrainsMono-Regular", leading: 0.62)
+        case .classic: Typeface(choice: font.or(.sanFrancisco), leading: 0.5)
+        case .poster: Typeface(choice: font.or(.inter), weight: .semibold, tracking: -0.025, leading: 0.4)
+        case .mono: Typeface(leading: 0.62)
         }
     }
-    var signatureFace: Typeface { self == .poster ? Typeface(fontName: "Inter-Medium") : face }
+    func signatureFace(_ font: FontChoice) -> Typeface {
+        self == .poster ? Typeface(choice: font.or(.inter), weight: .medium) : face(font)
+    }
     var maxSize: CGFloat { switch self { case .classic: 6.4; case .poster: 12; case .mono: 6 } }
     var margin: CGFloat { self == .classic ? 10 : 9 }
     var signatureSize: CGFloat { self == .poster ? 2.8 : 2.6 }

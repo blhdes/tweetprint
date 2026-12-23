@@ -3,15 +3,16 @@ import Foundation
 
 /// How a style writes. Tracking and leading are in em (1 = the text size).
 nonisolated struct Typeface {
-    /// Nil is the iPhone's own font, San Francisco.
-    var fontName: String?
-    var bold = false
+    enum Weight: String { case regular = "Regular", medium = "Medium", semibold = "SemiBold", bold = "Bold" }
+
+    /// Nil is JetBrains Mono, the one of the Mono style.
+    var choice: FontChoice?
+    var weight = Weight.regular
     var tracking: CGFloat = 0
     var leading: CGFloat = 0.5
 
     func font(_ size: CGFloat) -> CTFont {
-        if let fontName { return CTFontCreateWithName(fontName as CFString, size, nil) }
-        return CTFontCreateUIFontForLanguage(bold ? .emphasizedSystem : .system, size, nil)!
+        choice?.font(size, weight) ?? CTFontCreateWithName("JetBrainsMono-Regular" as CFString, size, nil)
     }
 }
 

@@ -6,6 +6,8 @@ struct ShareView: View {
     @Bindable var post: Post
     let dark: Bool
 
+    @SavedLook private var look
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 20) {
@@ -13,7 +15,7 @@ struct ShareView: View {
                 look("Dark", true)
             }
             ForEach(PageFormat.allCases) { format in
-                let file = SharedImage(canvas: PostCanvas(content: post.content, style: post.style, format: format, dark: dark), name: fileName)
+                let file = SharedImage(canvas: PostCanvas(content: post.content, style: post.style, format: format, dark: dark, look: look), name: fileName)
                 if format == .print {
                     ShareLink(item: SharedPDF(image: file), preview: SharePreview(fileName)) { row(format) }
                 } else {

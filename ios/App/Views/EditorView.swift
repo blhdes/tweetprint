@@ -6,6 +6,7 @@ struct EditorView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
+    @SavedLook private var look
     @State private var shown: PostStyle?
     @State private var correcting = false
     @State private var sharing = false
@@ -22,7 +23,7 @@ struct EditorView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 0) {
                     ForEach(PostStyle.allCases) { style in
-                        PostImage(canvas: PostCanvas(content: post.content, style: style, dark: dark), width: width)
+                        PostImage(canvas: PostCanvas(content: post.content, style: style, dark: dark, look: look), width: width)
                             .contentShape(.rect)
                             .onTapGesture { correcting = true }
                             .accessibilityAddTraits(.isButton)

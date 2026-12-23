@@ -9,20 +9,23 @@ struct PostCanvas: View {
     let style: PostStyle
     var format = PageFormat.portrait
     let dark: Bool
+    /// The font, and the color of hashtags and mentions.
+    var look = Look()
 
+    private var face: Typeface { style.face(look.font) }
     private var u: CGFloat { Self.width / 100 }
     private var height: CGFloat { Self.width * format.ratio }
     private var column: CGFloat { Self.width - 2 * style.margin * u }
     /// Stories get more: Instagram covers the top and bottom with its buttons.
     private var marginY: CGFloat { format.ratio > 1.7 ? max(style.margin * u, 0.13 * height) : style.margin * u }
-    private var ink: Color { dark ? .white : .black }
+    private var textColor: Color { dark ? .white : .black }
     private var muted: Color { Color(white: dark ? 0.62 : 0.4) }
 
     var body: some View {
         Group {
             if style == .classic { classic } else { signedAtTheBottom }
         }
-        .foregroundStyle(ink)
+        .foregroundStyle(textColor)
         .frame(width: column, height: height - 2 * marginY)
         .frame(width: Self.width, height: height)
         .background(dark ? Color.black : .white)
@@ -52,8 +55,8 @@ struct PostCanvas: View {
                     .clipShape(.circle)
             }
             VStack(alignment: .leading, spacing: 1.5 * u) {
-                if !content.name.isEmpty { line(content.name, Typeface(bold: true), 3.4 * u) }
-                if !content.handle.isEmpty { line("@" + content.handle, Typeface(), 3.1 * u).foregroundStyle(muted) }
+                if !content.name.isEmpty { line(content.name, Typeface(choice: face.choice, weight: .bold), 3.4 * u) }
+                if !content.handle.isEmpty { line("@" + content.handle, face, 3.1 * u).foregroundStyle(muted) }
             }
         }
     }
@@ -65,7 +68,7 @@ struct PostCanvas: View {
             words(height: height - 2 * marginY - 8 * u - FittedWords.capHeight * foot)
             Spacer(minLength: 0)
             if foot > 0 {
-                line("@" + content.handle, style.signatureFace, foot).foregroundStyle(style == .mono ? muted : ink)
+                line("@" + content.handle, style.signatureFace(look.font), foot).foregroundStyle(style == .mono ? muted : textColor)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,11 +82,11 @@ struct PostCanvas: View {
         let room = photo.height > 0 ? height - photo.height - gap : height
         VStack(alignment: .leading, spacing: gap) {
             if !content.text.isEmpty {
-                let fitted = WordFitter(text: content.text, face: style.face, width: column, u: u)
+                let fitted = WordFitter(text: content.text, face: face, width: column, u: u)
                     .fit(height: min(room, height * 0.62), room: room, max: style.maxSize * u)
-                VStack(alignment: .leading, spacing: style.face.leading * fitted.size) {
+                VStack(alignment: .leading, spacing: face.leading * fitted.size) {
                     ForEach(Array(fitted.lines.enumerated()), id: \.offset) { _, text in
-                        line(text, style.face, fitted.size).fixedSize(horizontal: true, vertical: false)
+                        line(Ink.paint(text, look.ink, dark: dark), face, fitted.size).fixedSize(horizontal: true, vertical: false)
                     }
                 }
             }
@@ -105,8 +108,12 @@ struct PostCanvas: View {
 
     /// One line, as tall as its capital letters, cut with "…" if too long.
     private func line(_ text: String, _ face: Typeface, _ size: CGFloat) -> some View {
+        line(AttributedString(text), face, size)
+    }
+
+    private func line(_ text: AttributedString, _ face: Typeface, _ size: CGFloat) -> some View {
         let cap = FittedWords.capHeight * size
-        return Text(verbatim: text)
+        return Text(text)
             .font(Font(face.font(size)))
             .tracking(face.tracking * size)
             .lineLimit(1)
