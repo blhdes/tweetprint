@@ -8,6 +8,10 @@ struct Capture {
     /// Where it is in Photos, when the app took it from there by itself.
     var screenshot: String?
 
+    /// Around 150 KB, light enough to keep with every tweet.
+    var original: Data? { Self.original(image) }
+    nonisolated static func original(_ image: CGImage) -> Data? { image.encoded(as: .heic, quality: 0.7) }
+
     enum Problem: Error {
         case cantOpen, noText, cantRead
 

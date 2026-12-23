@@ -12,12 +12,14 @@ struct WallView: View {
     @Query(sort: \Post.createdAt, order: .reverse) private var posts: [Post]
     @Namespace private var zoom
     @State private var path: [Post]
+    @State private var adding = Adding()
     @State private var picked: PhotosPickerItem?
-    @State private var capture: Capture?
-    @State private var problem: LocalizedStringResource?
     @State private var query = ""
-    @State private var collecting = false
-    @State private var choosing = false
+    /// The tweets to share together, in the order they were tapped. Nil when
+    /// not choosing.
+    @State private var chosen: [Post]?
+    @State private var sharing = false
+    @State private var settings = false
     @State private var rescuing = false
     /// Waits for Settings to close: two screens can't open at once.
     @State private var rescueNext = false
@@ -30,16 +32,17 @@ struct WallView: View {
         NavigationStack(path: $path) {
             wall
                 .background(Color.wall(dark: scheme == .dark))
-                .overlay(alignment: .bottom) { bar }
-                .sheet(isPresented: $choosing) {
+                .overlay(alignment: .bottom) { bar.padding(.horizontal, 20).padding(.bottom, 8) }
+                .sheet(isPresented: $settings) {
                     rescuing = rescueNext
                     rescueNext = false
                 } content: {
                     SettingsView {
                         rescueNext = true
-                        choosing = false
+                        settings = false
                     }
                 }
+                .sheet(isPresented: $sharing) { ShareSeveralView(posts: chosen ?? []) }
                 .fullScreenCover(isPresented: $rescuing) { RescueView() }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Post.self) { post in
@@ -47,27 +50,37 @@ struct WallView: View {
                 }
         }
         .overlay {
-            if let capture {
+            if let capture = adding.capture {
                 CleaningView(capture: capture) { finish(capture) }
             }
         }
         .onChange(of: picked) { _, item in
             guard let item else { return }
             picked = nil
-            Task { await read(item) }
+            Task { await adding.read(item) }
         }
         .onChange(of: phase, initial: true) { _, phase in
-            if phase == .active { Task { await collect() } }
+            if phase == .active { Task { if let post = await adding.collect(in: store) { open(post) } } }
+            if phase == .background { Shelf.fill(with: posts) }
         }
         .onChange(of: Errand.shared.cleanLast, initial: true) { _, asked in
             guard asked else { return }
             Errand.shared.cleanLast = false
-            Task { await cleanLast() }
+            // Whatever was open closes: the image takes the whole screen.
+            (settings, rescuing, sharing) = (false, false, false)
+            go(to: [])
+            Task { if let post = await adding.cleanLast(saved: posts) { open(post) } }
         }
-        .alert("Couldn't add it", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } }), presenting: problem) { _ in
+        // A tap on the widget.
+        .onOpenURL { url in
+            if let post = posts.first(where: { Shelf.link(to: $0.createdAt) == url }) { open(post) }
+        }
+        .alert("Couldn't add it", isPresented: Binding(get: { adding.problem != nil }, set: { if !$0 { adding.problem = nil } }), presenting: adding.problem) { _ in
             Button("OK") {}
         } message: { Text($0) }
     }
+
+    // MARK: The wall
 
     private var wall: some View {
         WallGrid(items: shown) { post, width in tile(post, width) } header: { EmptyView() }
@@ -86,121 +99,78 @@ struct WallView: View {
     }
 
     private func tile(_ post: Post, _ width: CGFloat) -> some View {
-        Button { path = [post] } label: {
+        Button {
+            if chosen == nil { path = [post] } else { toggle(post) }
+        } label: {
             PostImage(canvas: PostCanvas(content: post.content, style: post.style, dark: post.dark ?? (scheme == .dark), look: look), width: width)
+                .opacity(chosen.map { $0.contains(post) ? 1 : 0.25 } ?? 1)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(chosen?.contains(post) == true ? .isSelected : [])
         .matchedTransitionSource(id: post.id, in: zoom)
         .contextMenu {
-            Button("Delete", systemImage: "trash", role: .destructive) { withAnimation { store.delete(post) } }
+            if chosen == nil {
+                Button("Select several", systemImage: "square.grid.2x2") { withAnimation { chosen = [post] } }
+                Button("Delete", systemImage: "trash", role: .destructive) { withAnimation { store.delete(post) } }
+            }
         }
     }
+
+    private func toggle(_ post: Post) {
+        withAnimation(.easeOut(duration: 0.2)) {
+            if let place = chosen?.firstIndex(of: post) { chosen?.remove(at: place) } else { chosen?.append(post) }
+        }
+    }
+
+    // MARK: The bar
 
     /// Glass, because the images scroll under it. The search shows up once the
     /// wall no longer fits on the screen.
-    private var bar: some View {
-        HStack(spacing: 12) {
-            settingsButton
-            if posts.count > 6 || !query.isEmpty { SearchField(query: $query) } else { Spacer() }
-            addButton
-        }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 8)
-    }
-
-    private var addButton: some View {
-        PhotosPicker(selection: $picked, matching: .screenshots) {
-            Image(systemName: "plus").font(.title3.weight(.medium)).frame(width: 32, height: 32)
-        }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .accessibilityLabel("Add a screenshot")
-    }
-
-    private var settingsButton: some View {
-        Button { choosing = true } label: {
-            Image(systemName: "gearshape").font(.title3.weight(.medium)).frame(width: 32, height: 32)
-        }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .accessibilityLabel("Settings")
-    }
-
-    // MARK: Adding
-
-    private func read(_ item: PhotosPickerItem) async {
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else { throw Capture.Problem.cantOpen }
-            capture = try await Capture.read(data)
-        } catch {
-            fail(error)
-        }
-    }
-
-    /// Asked from the Action button, Control Center or Siri.
-    private func cleanLast() async {
-        // Whatever was open closes: the image takes the whole screen.
-        (choosing, rescuing) = (false, false)
-        go(to: [])
-        let access = await Screenshots.askAccess()
-        guard access == .authorized || access == .limited else {
-            problem = "To clean the last screenshot, give the app access to Photos in the iPhone's Settings."
-            return
-        }
-        guard let last = Screenshots.last() else {
-            problem = "There are no screenshots yet."
-            return
-        }
-        if let known = posts.first(where: { $0.screenshot == last.localIdentifier }) {
-            path = [known]
-            return
-        }
-        do {
-            guard case .image(let image) = await Screenshots.open(last, fromCloud: true) else { throw Capture.Problem.cantOpen }
-            capture = try await Capture.read(image, screenshot: last.localIdentifier)
-        } catch {
-            fail(error)
-        }
-    }
-
-    /// What came through the share menu. It was already seen clean there, so
-    /// it opens without the animation.
-    private func collect() async {
-        guard !collecting else { return }
-        collecting = true
-        defer { collecting = false }
-        var newest: Post?
-        for arrival in Inbox.arrivals() {
-            switch arrival {
-            case .ready(let item, let place):
-                newest = store.keep(Post(item))
-                Inbox.remove(place)
-            case .unread(let data, let place):
-                // Out of the way first: a picture that fails must not come back.
-                Inbox.remove(place)
-                do {
-                    newest = store.keep(Post(try await Capture.read(data).reading))
-                } catch {
-                    fail(error)
+    @ViewBuilder private var bar: some View {
+        if let chosen {
+            HStack {
+                round("xmark", "Stop selecting") { withAnimation { self.chosen = nil } }
+                Spacer()
+                Button { sharing = true } label: {
+                    Text("Share \(chosen.count)").fontWeight(.semibold).monospacedDigit().padding(.horizontal, 8).frame(minHeight: 32)
                 }
+                .buttonStyle(.glass)
+                .disabled(chosen.isEmpty)
+            }
+        } else {
+            HStack(spacing: 12) {
+                round("gearshape", "Settings") { settings = true }
+                if posts.count > 6 || !query.isEmpty { SearchField(query: $query) } else { Spacer() }
+                PhotosPicker(selection: $picked, matching: .screenshots) { symbol("plus") }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .accessibilityLabel("Add a screenshot")
             }
         }
-        if let newest { open(newest) }
     }
 
-    private func fail(_ error: any Error) {
-        print("WallView: adding a screenshot failed: \(error)")
-        problem = (error as? Capture.Problem ?? .cantRead).message
+    private func round(_ name: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) { symbol(name) }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel(label)
     }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name).font(.title3.weight(.medium)).frame(width: 32, height: 32)
+    }
+
+    // MARK: Opening
 
     /// The clean image is already on screen: open its editor underneath.
     private func finish(_ capture: Capture) {
-        open(store.keep(Post(capture.reading, screenshot: capture.screenshot)))
-        withAnimation(.easeOut(duration: 0.3).delay(0.1)) { self.capture = nil }
+        open(store.keep(Post(capture)))
+        withAnimation(.easeOut(duration: 0.3).delay(0.1)) { adding.capture = nil }
     }
 
     private func open(_ post: Post) {
         query = ""
+        chosen = nil
         go(to: [post])
     }
 

@@ -10,27 +10,50 @@ struct ShareView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 20) {
-                look("Light", false)
-                look("Dark", true)
-            }
+            LightOrDark(dark: dark) { post.dark = $0 }
             ForEach(PageFormat.allCases) { format in
-                let file = SharedImage(canvas: PostCanvas(content: post.content, style: post.style, format: format, dark: dark, look: look), name: fileName)
+                let file = image(format)
                 if format == .print {
-                    ShareLink(item: SharedPDF(image: file), preview: SharePreview(fileName)) { row(format) }
+                    ShareLink(item: SharedSheets(canvases: [file.canvas], name: file.name), preview: SharePreview(file.name)) { row(format) }
                 } else {
-                    ShareLink(item: file, preview: SharePreview(fileName)) { row(format) }
+                    ShareLink(item: file, preview: SharePreview(file.name)) { row(format) }
+                }
+            }
+            if let original = post.original {
+                let video = SharedVideo(screenshot: original, clean: image(.story))
+                ShareLink(item: video, preview: SharePreview(post.fileName)) {
+                    FormatRow(ratio: PageFormat.story.ratio, title: "Video, from the screenshot to the image", detail: nil, symbol: "play.fill")
                 }
             }
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 28)
         .padding(.top, 24)
-        .presentationDetents([.height(320)])
+        .presentationDetents([.height(post.original == nil ? 320 : 374)])
     }
 
-    private func look(_ title: LocalizedStringKey, _ value: Bool) -> some View {
-        Button { post.dark = value } label: {
+    private func image(_ format: PageFormat) -> SharedImage {
+        SharedImage(canvas: PostCanvas(content: post.content, style: post.style, format: format, dark: dark, look: look), name: post.fileName)
+    }
+
+    private func row(_ format: PageFormat) -> some View {
+        FormatRow(ratio: format.ratio, title: format.title, detail: format == .print ? "A4" : "\(Int(format.size.width)) × \(Int(format.size.height))")
+    }
+}
+
+struct LightOrDark: View {
+    let dark: Bool
+    let choose: (Bool) -> Void
+
+    var body: some View {
+        HStack(spacing: 20) {
+            option("Light", false)
+            option("Dark", true)
+        }
+    }
+
+    private func option(_ title: LocalizedStringKey, _ value: Bool) -> some View {
+        Button { choose(value) } label: {
             Text(title)
                 .fontWeight(dark == value ? .semibold : .regular)
                 .foregroundStyle(dark == value ? .primary : .secondary)
@@ -39,24 +62,34 @@ struct ShareView: View {
         }
         .accessibilityAddTraits(dark == value ? .isSelected : [])
     }
+}
 
-    private func row(_ format: PageFormat) -> some View {
+/// The shape of the file, its name and its size.
+struct FormatRow: View {
+    let ratio: CGFloat
+    let title: LocalizedStringKey
+    let detail: String?
+    var symbol: String?
+
+    var body: some View {
         HStack(spacing: 16) {
-            Rectangle().frame(width: 28 / format.ratio, height: 28).frame(width: 32)
-            Text(format.title)
+            Rectangle().frame(width: 28 / ratio, height: 28)
+                .overlay { if let symbol { Image(systemName: symbol).font(.system(size: 8)).foregroundStyle(.background) } }
+                .frame(width: 32)
+            Text(title)
             Spacer()
-            Text(verbatim: format == .print ? "A4" : "\(Int(format.size.width)) × \(Int(format.size.height))")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            if let detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary) }
         }
         .frame(minHeight: 54)
         .contentShape(.rect)
     }
+}
 
+extension Post {
     /// "ejemplo-perder-el-tren", so the file can be found later.
-    private var fileName: String {
-        let words = post.text.lowercased().split { !$0.isLetter && !$0.isNumber }.prefix(4)
-        let parts = ([post.handle] + words.map(String.init)).filter { !$0.isEmpty }
+    var fileName: String {
+        let words = text.lowercased().split { !$0.isLetter && !$0.isNumber }.prefix(4)
+        let parts = ([handle] + words.map(String.init)).filter { !$0.isEmpty }
         return parts.isEmpty ? "post" : parts.joined(separator: "-")
     }
 }
@@ -72,28 +105,56 @@ private extension PageFormat {
     }
 }
 
-/// The file is made only once the person has picked where to send it.
+/// Files are made only once the person has picked where to send them.
+private func newFile(_ name: String, _ fileExtension: String) throws -> URL {
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    return folder.appending(path: "\(name).\(fileExtension)")
+}
+
 struct SharedImage: Transferable {
     let canvas: PostCanvas
     let name: String
 
-    @MainActor func write(_ fileExtension: String) throws -> SentTransferredFile {
-        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let url = folder.appending(path: "\(name).\(fileExtension)")
+    @MainActor private func write() throws -> SentTransferredFile {
+        let url = try newFile(name, "png")
         try Exporter.export(canvas, to: url)
         return SentTransferredFile(url)
     }
 
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .png) { try await $0.write("png") }
+        FileRepresentation(exportedContentType: .png) { try await $0.write() }
     }
 }
 
-struct SharedPDF: Transferable {
-    let image: SharedImage
+struct SharedSheets: Transferable {
+    let canvases: [PostCanvas]
+    let name: String
+
+    @MainActor private func write() throws -> SentTransferredFile {
+        let url = try newFile(name, "pdf")
+        try Exporter.sheets(canvases, to: url)
+        return SentTransferredFile(url)
+    }
 
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .pdf) { try await $0.image.write("pdf") }
+        FileRepresentation(exportedContentType: .pdf) { try await $0.write() }
+    }
+}
+
+struct SharedVideo: Transferable {
+    let screenshot: Data
+    let clean: SharedImage
+
+    @MainActor private func write() async throws -> SentTransferredFile {
+        guard let picture = CGImage.decode(screenshot) else { throw Capture.Problem.cantOpen }
+        let reading = try await ScreenshotReader.readInBackground(picture)
+        let url = try newFile(clean.name, "mp4")
+        try await CleaningVideo(screenshot: picture, reading: reading, clean: Exporter.image(clean.canvas)).write(to: url)
+        return SentTransferredFile(url)
+    }
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .mpeg4Movie) { try await $0.write() }
     }
 }

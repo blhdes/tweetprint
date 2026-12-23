@@ -9,10 +9,10 @@ nonisolated extension CGImage {
         return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
 
-    func encoded(as type: UTType) -> Data? {
+    func encoded(as type: UTType, quality: Double = 0.95) -> Data? {
         let data = NSMutableData()
         guard let file = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else { return nil }
-        CGImageDestinationAddImage(file, self, [kCGImageDestinationLossyCompressionQuality: 0.95] as CFDictionary)
+        CGImageDestinationAddImage(file, self, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
         return CGImageDestinationFinalize(file) ? data as Data : nil
     }
 }

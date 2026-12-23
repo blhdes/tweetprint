@@ -13,11 +13,13 @@ import UniformTypeIdentifiers
     var createdAt: Date
     /// The screenshot it came from, when the app found it by itself.
     var screenshot: String?
+    /// The screenshot itself, small, to make the video even if it's deleted from Photos.
+    @Attribute(.externalStorage) var original: Data?
     private var styleName: String
     /// Nil follows the iPhone's light or dark mode.
     var dark: Bool?
 
-    init(_ reading: Reading, date: Date = .now, screenshot: String? = nil) {
+    init(_ reading: Reading, date: Date = .now, screenshot: String? = nil, original: Data? = nil) {
         text = reading.text
         name = reading.name
         handle = reading.handle
@@ -25,6 +27,7 @@ import UniformTypeIdentifiers
         photo = reading.photo?.encoded(as: .jpeg)
         createdAt = date
         self.screenshot = screenshot
+        self.original = original
         styleName = PostStyle.classic.rawValue
     }
 

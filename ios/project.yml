@@ -22,7 +22,7 @@ targets:
     sources: [App]
     dependencies:
       - target: Share
-      - target: Controls
+      - target: Widgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint
@@ -52,7 +52,7 @@ targets:
     sources:
       - Extensions/Share
       - path: App
-        includes: [Core/**, Models/**, Shared/Capture.swift, Shared/Inbox.swift, Fonts/**, Views/PostCanvas.swift, Views/CleaningView.swift, Views/FramelessPage.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
+        includes: [Core/**, Models/**, Shared/Capture.swift, Shared/Inbox.swift, Shared/Shelf.swift, Fonts/**, Views/PostCanvas.swift, Views/CleaningView.swift, Views/FramelessPage.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint.share
@@ -75,23 +75,28 @@ targets:
       properties:
         com.apple.security.application-groups: [group.agu.tweetprint]
 
-  # The Control Center button.
-  Controls:
+  # The widget and the Control Center button.
+  Widgets:
     type: app-extension
     platform: iOS
     sources:
-      - Extensions/Controls
+      - Extensions/Widgets
       - path: App
-        includes: [Shared/CleanLastScreenshot.swift, Localizable.xcstrings]
+        includes: [Core/**, Fonts/**, Models/PostStyle.swift, Shared/Capture.swift, Shared/CleanLastScreenshot.swift, Shared/Inbox.swift, Shared/Shelf.swift, Views/PostCanvas.swift, Views/WidgetTweet.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint.controls
+        PRODUCT_BUNDLE_IDENTIFIER: agu.tweetprint.widgets
     info:
-      path: Extensions/Controls/Info.plist
+      path: Extensions/Widgets/Info.plist
       properties:
         CFBundleDisplayName: Tweetprint
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, es]
+        UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf, JetBrainsMono-Regular.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Extensions/Widgets/Widgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.agu.tweetprint]

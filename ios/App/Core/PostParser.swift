@@ -30,6 +30,7 @@ nonisolated struct PostParser {
         reading.kept = author.boxes
         if let box = author.avatar {
             reading.avatar = image.cropping(to: box)
+            reading.avatarBox = box
             reading.kept.append(box)
         }
 
@@ -47,6 +48,7 @@ nonisolated struct PostParser {
             // Trims the round corners, which hold a bit of background.
             let inset = (width * 0.012).rounded()
             reading.photo = image.cropping(to: photo.insetBy(dx: inset, dy: inset))
+            reading.photoBox = photo.insetBy(dx: inset, dy: inset)
             reading.kept.append(photo)
         }
         reading.isPost = isPost(author, reading)
@@ -161,7 +163,7 @@ nonisolated struct PostParser {
 
     /// The first tall stretch where most of each row is drawn on.
     /// Text never fills a row like that.
-    private func findPhoto(below top: CGFloat) -> CGRect? {
+    func findPhoto(below top: CGFloat) -> CGRect? {
         let columns = map.width / 12..<map.width * 11 / 12
         let minimum = map.width / 8, bridge = map.width / 40
         var start: Int?, last = 0

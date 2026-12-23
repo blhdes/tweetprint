@@ -63,7 +63,7 @@ import SwiftData
 
     // MARK: Looking
 
-    private enum Answer: Sendable { case tweet(Reading), nothing, inCloud, failed }
+    private enum Answer: Sendable { case tweet(Reading, Data?), nothing, inCloud, failed }
 
     private func look(at assets: [PHAsset], fromCloud: Bool) async {
         stage = .looking
@@ -81,7 +81,7 @@ import SwiftData
             }
             for (i, asset) in group.enumerated() {
                 switch answers[i] {
-                case .tweet(let reading): add(reading, from: asset)
+                case .tweet(let reading, let original): add(reading, original, from: asset)
                 case .nothing: nothing.insert(asset.localIdentifier)
                 case .inCloud: inCloud.append(asset)
                 case .failed, nil: break
@@ -101,7 +101,7 @@ import SwiftData
             do {
                 guard try ScreenshotReader.mayHoldPost(image) else { return .nothing }
                 let reading = try ScreenshotReader.read(image)
-                return reading.isPost ? .tweet(reading) : .nothing
+                return reading.isPost ? .tweet(reading, Capture.original(image)) : .nothing
             } catch {
                 print("Rescue: reading \(asset.localIdentifier) failed: \(error)")
                 return .failed
@@ -110,8 +110,8 @@ import SwiftData
     }
 
     /// The same tweet is often captured twice: the newest one stays.
-    private func add(_ reading: Reading, from asset: PHAsset) {
-        let post = Post(reading, date: asset.creationDate ?? .now, screenshot: asset.localIdentifier)
+    private func add(_ reading: Reading, _ original: Data?, from asset: PHAsset) {
+        let post = Post(reading, date: asset.creationDate ?? .now, screenshot: asset.localIdentifier, original: original)
         guard known.insert(Self.words(post)).inserted else { return }
         found.append(Found(id: asset.localIdentifier, post: post))
     }

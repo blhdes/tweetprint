@@ -12,6 +12,9 @@ nonisolated struct Reading: @unchecked Sendable {
     var photo: CGImage?
     /// The parts of the screenshot that stay; the rest fades away.
     var kept: [CGRect] = []
+    /// Which of those are pictures.
+    var avatarBox: CGRect?
+    var photoBox: CGRect?
     var background = CGColor(red: 1, green: 1, blue: 1, alpha: 1)
     /// It has everything a post has. Pictures the person picks are read anyway.
     var isPost = false

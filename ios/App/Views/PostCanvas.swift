@@ -8,16 +8,19 @@ struct PostCanvas: View {
     let content: PostContent
     let style: PostStyle
     var format = PageFormat.portrait
+    /// Height divided by width, when it isn't one of the formats: a piece of a sheet.
+    var shape: CGFloat?
     let dark: Bool
     /// The font, and the color of hashtags and mentions.
     var look = Look()
 
     private var face: Typeface { style.face(look.font) }
     private var u: CGFloat { Self.width / 100 }
-    private var height: CGFloat { Self.width * format.ratio }
+    private var ratio: CGFloat { shape ?? format.ratio }
+    private var height: CGFloat { Self.width * ratio }
     private var column: CGFloat { Self.width - 2 * style.margin * u }
     /// Stories get more: Instagram covers the top and bottom with its buttons.
-    private var marginY: CGFloat { format.ratio > 1.7 ? max(style.margin * u, 0.13 * height) : style.margin * u }
+    private var marginY: CGFloat { ratio > 1.7 ? max(style.margin * u, 0.13 * height) : style.margin * u }
     private var textColor: Color { dark ? .white : .black }
     private var muted: Color { Color(white: dark ? 0.62 : 0.4) }
 

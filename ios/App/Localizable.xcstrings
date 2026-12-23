@@ -181,6 +181,16 @@
         }
       }
     },
+    "Carousel": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrusel"
+          }
+        }
+      }
+    },
     "Clean the last screenshot": {
       "localizations": {
         "es": {
@@ -431,6 +441,16 @@
         }
       }
     },
+    "Missing the train and not minding.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perder el tren y que no importe."
+          }
+        }
+      }
+    },
     "Missing the train and not minding. #friday with @example": {
       "localizations": {
         "es": {
@@ -481,6 +501,16 @@
         }
       }
     },
+    "None of your tweets fits whole in this size.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno de tus tweets cabe entero en este tamaño."
+          }
+        }
+      }
+    },
     "Not now": {
       "localizations": {
         "es": {
@@ -507,6 +537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "One of your tweets, a different one every few hours.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno de tus tweets, distinto cada pocas horas."
           }
         }
       }
@@ -611,6 +651,16 @@
         }
       }
     },
+    "Select several": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar varios"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "es": {
@@ -627,6 +677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compartir"
+          }
+        }
+      }
+    },
+    "Share %lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir %lld"
           }
         }
       }
@@ -657,6 +717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dejar de buscar"
+          }
+        }
+      }
+    },
+    "Stop selecting": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar de seleccionar"
           }
         }
       }
@@ -721,6 +791,16 @@
         }
       }
     },
+    "The tweets you save will show up here.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí saldrán los tweets que guardes."
+          }
+        }
+      }
+    },
     "There are no screenshots yet.": {
       "localizations": {
         "es": {
@@ -781,6 +861,16 @@
         }
       }
     },
+    "Together, for printing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juntos, para imprimir"
+          }
+        }
+      }
+    },
     "Turns the tweet in your last screenshot into a clean image.": {
       "localizations": {
         "es": {
@@ -811,6 +901,16 @@
         }
       }
     },
+    "Video, from the screenshot to the image": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vídeo, de la captura a la imagen"
+          }
+        }
+      }
+    },
     "Yellow": {
       "localizations": {
         "es": {
@@ -827,6 +927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu propio color"
+          }
+        }
+      }
+    },
+    "Your wall": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu muro"
           }
         }
       }

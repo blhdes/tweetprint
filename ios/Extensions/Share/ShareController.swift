@@ -70,7 +70,7 @@ struct SharedScreenshot: View {
             let place = try Inbox.add(data)
             do {
                 let capture = try await Capture.read(data)
-                try Inbox.finish(place, as: Inbox.Item(capture.reading))
+                try Inbox.finish(place, as: Inbox.Item(capture))
                 self.capture = capture
             } catch let error as Capture.Problem {
                 Inbox.remove(place)
