@@ -56,6 +56,46 @@ nonisolated struct PixelMap {
         return ink > 0 && Double(colored) / Double(ink) > 0.5
     }
 
+    /// The image in strips a bit wider than tall, cut where nothing is drawn so
+    /// no letter is split. Empty ones are left out.
+    func strips() -> [Range<Int>] {
+        // The line that joins the posts of a thread doesn't count as drawn.
+        let blank = (0..<height).map { y in
+            var ink = 0
+            for x in 0..<width where isInk(x, y) { ink += 1; if ink > width / 150 { return false } }
+            return true
+        }
+        var out: [Range<Int>] = [], start = 0
+        while start < height {
+            var cut = min(height, start + width * 7 / 10)
+            if cut < height {
+                // The middle of the widest gap in the second half.
+                var best = 0, run = 0
+                for y in start + width * 7 / 20..<cut {
+                    run = blank[y] ? run + 1 : 0
+                    best = max(best, run)
+                }
+                run = 0
+                for y in start + width * 7 / 20..<cut where best > 0 {
+                    run = blank[y] ? run + 1 : 0
+                    if run == best { cut = y - best / 2; break }
+                }
+            }
+            if blank[start..<cut].contains(false) { out.append(start..<cut) }
+            start = cut
+        }
+        return out
+    }
+
+    /// How far a pixel is from the background, from 0 to 1. Pixels with color
+    /// count as 0: names are always black or white.
+    func contrast(_ x: Int, _ y: Int) -> Double {
+        let i = (y * width + x) * 4
+        let (r, g, b) = (Int(bytes[i]), Int(bytes[i + 1]), Int(bytes[i + 2]))
+        guard max(r, g, b) - min(r, g, b) <= 70 else { return 0 }
+        return Double(abs(r + g + b - background.r - background.g - background.b)) / 765
+    }
+
     /// How much of a row is drawn on, from 0 to 1.
     func coverage(row y: Int, _ columns: Range<Int>) -> Double {
         var ink = 0, seen = 0

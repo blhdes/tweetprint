@@ -11,8 +11,10 @@
 		0B7D1A8579A6DDCE15825DD7 /* WallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D2D75F069B00574A8CDF3E0 /* WallView.swift */; };
 		0BD65598A7881DC72F933F24 /* Post.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62269A58A8D2A5CDA5F97AA6 /* Post.swift */; };
 		124163F204DDDA0AA1DE1F0A /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CC5CA4E8401E56006EA8A453 /* Inter-Medium.ttf */; };
+		25E5F042E9801DD9818AD657 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1F85E05F537D2A596F0BD333 /* Assets.xcassets */; };
 		277DEB4AE7E836050D45EC82 /* CleaningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38BCC08A09BF937B407107E0 /* CleaningView.swift */; };
 		329EEFE88B445DF6D8F2E607 /* Exporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54D5C03A9DFF78FFF4BCC1E /* Exporter.swift */; };
+		39CCE3A7A769DED1BD958F0D /* Welcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310329F60EFABE2AA708DD26 /* Welcome.swift */; };
 		4E730524C199C214BD0B60BA /* CorrectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B678D13B45F7F38B66C95AE /* CorrectView.swift */; };
 		51397D329BD07BA60DCC5BF1 /* WordFitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA74612CEA5BE6329480FB2F /* WordFitter.swift */; };
 		5A2CDFE5297EE7070E89A8C4 /* ScreenshotReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E946B9E75DAEED31B9BB371 /* ScreenshotReader.swift */; };
@@ -44,8 +46,10 @@
 		00F5302441917A72DEFAB3FF /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-SemiBold.ttf"; sourceTree = "<group>"; };
 		0A291D83709C1497E5336E9F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		0B678D13B45F7F38B66C95AE /* CorrectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorrectView.swift; sourceTree = "<group>"; };
+		1F85E05F537D2A596F0BD333 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		218E0BC4D5F8C7E7951CD627 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		2C116847ACEA0D2B54FBE02A /* EditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorView.swift; sourceTree = "<group>"; };
+		310329F60EFABE2AA708DD26 /* Welcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Welcome.swift; sourceTree = "<group>"; };
 		3854C5847783E0E604FB149E /* JetBrainsMono-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "JetBrainsMono-LICENSE.txt"; sourceTree = "<group>"; };
 		38BCC08A09BF937B407107E0 /* CleaningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleaningView.swift; sourceTree = "<group>"; };
 		3E97DB879BF90D10CDBE7B58 /* Inter-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Inter-LICENSE.txt"; sourceTree = "<group>"; };
@@ -95,6 +99,7 @@
 				0A291D83709C1497E5336E9F /* SettingsView.swift */,
 				802AB56749105F0E0DC88026 /* ShareView.swift */,
 				7D2D75F069B00574A8CDF3E0 /* WallView.swift */,
+				310329F60EFABE2AA708DD26 /* Welcome.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -135,6 +140,7 @@
 			children = (
 				218E0BC4D5F8C7E7951CD627 /* App.swift */,
 				D6F92CF574A88BDF56818731 /* AppIcon.icon */,
+				1F85E05F537D2A596F0BD333 /* Assets.xcassets */,
 				6540A3D9D5007D61407BAE02 /* InfoPlist.xcstrings */,
 				A17A341B8AB396704287EE17 /* Localizable.xcstrings */,
 				D5CECF288E47282F59998F8A /* PrivacyInfo.xcprivacy */,
@@ -224,6 +230,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F5B1D7A72D08AB8B7FBF96B7 /* AppIcon.icon in Resources */,
+				25E5F042E9801DD9818AD657 /* Assets.xcassets in Resources */,
 				92C3289032CA5354B86097F6 /* InfoPlist.xcstrings in Resources */,
 				FC866AF8470C1F7EB5D6DA65 /* Inter-Bold.ttf in Resources */,
 				7EFDDC96AA389940AF8C9575 /* Inter-LICENSE.txt in Resources */,
@@ -263,6 +270,7 @@
 				742B2D9B6F03309B1B2C5838 /* SettingsView.swift in Sources */,
 				E6F2C866999E92BF5DC2D2A1 /* ShareView.swift in Sources */,
 				0B7D1A8579A6DDCE15825DD7 /* WallView.swift in Sources */,
+				39CCE3A7A769DED1BD958F0D /* Welcome.swift in Sources */,
 				51397D329BD07BA60DCC5BF1 /* WordFitter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

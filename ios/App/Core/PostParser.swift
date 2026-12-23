@@ -8,14 +8,18 @@ nonisolated struct PostParser {
     let image: CGImage
     let map: PixelMap
     let lines: [Line]
+    /// Reads a small drawing of the name.
+    let read: (CGImage) throws -> [Line]
+
+    static var handle: Regex<(Substring, Substring)> { #/@\s?([A-Za-z0-9_]{1,15})/# }
     private var width: CGFloat { CGFloat(map.width) }
 
-    func parse() -> Reading {
+    func parse() throws -> Reading {
         var reading = Reading()
         let bg = map.background
         reading.background = CGColor(red: CGFloat(bg.r) / 255, green: CGFloat(bg.g) / 255, blue: CGFloat(bg.b) / 255, alpha: 1)
 
-        guard let author = findAuthor() else {
+        guard let author = try findAuthor() else {
             // Not a post: keep all the text.
             reading.text = LinkCleaner.clean(join(rows(lines)))
             reading.kept = lines.map(\.box)
@@ -61,14 +65,15 @@ nonisolated struct PostParser {
 
     /// The first "@handle" with a round picture on its left. Mentions inside
     /// the text have none, so they never pass for the author.
-    private func findAuthor() -> Author? {
-        let candidates = lines.compactMap { line -> Author? in
-            guard let match = line.text.firstMatch(of: #/@\s?([A-Za-z0-9_]{1,15})/#) else { return nil }
+    private func findAuthor() throws -> Author? {
+        let candidates = lines.compactMap { line -> (author: Author, handle: CGRect)? in
+            guard let match = line.text.firstMatch(of: Self.handle) else { return nil }
+            let place = line.handle ?? line.box
             let handle = String(match.1)
             let before = String(line.text[..<match.range.lowerBound])
             if before.count(where: \.isLetter) > 0 {
                 // One line, as in the timeline: "Name @handle · 2 h".
-                return Author(name: cleanName(before), handle: handle, avatar: avatar(leftOf: line.box, from: line.box), bottom: line.box.maxY, boxes: [line.box])
+                return (Author(name: cleanName(before), handle: handle, avatar: avatar(leftOf: line.box, from: line.box), bottom: line.box.maxY, boxes: [line.box]), place)
             }
             // Two lines, as in the post's own page: the name sits right above.
             let above = lines.last {
@@ -76,9 +81,124 @@ nonisolated struct PostParser {
                     && abs($0.box.minX - line.box.minX) < width * 0.05
             }
             let boxes = [above.map { hasBadge($0) ? beforeLastWord($0) : $0.box }, line.box].compactMap { $0 }
-            return Author(name: above.map(nameWithoutBadge) ?? "", handle: handle, avatar: avatar(leftOf: line.box, from: above?.box ?? line.box), bottom: line.box.maxY, boxes: boxes)
+            return (Author(name: above.map(nameWithoutBadge) ?? "", handle: handle, avatar: avatar(leftOf: line.box, from: above?.box ?? line.box), bottom: line.box.maxY, boxes: boxes), place)
         }
-        return candidates.first { $0.avatar != nil } ?? candidates.first
+        guard let found = candidates.first(where: { $0.author.avatar != nil }) ?? candidates.first else { return nil }
+        var author = found.author
+        if let name = try readName(handle: found.handle, avatar: author.avatar) {
+            author.name = name.text
+            author.boxes = [name.box, found.handle]
+        }
+        return author
+    }
+
+    /// Reads the name on its own. The verified badge (blue, gold or gray), the
+    /// company logo next to it and the handle get in the way: they are read as
+    /// letters, or make the whole name disappear. None of them has the color
+    /// of the name, so only what has it is copied to a clean image.
+    private func readName(handle: CGRect, avatar: CGRect?) throws -> (text: String, box: CGRect)? {
+        guard let avatar else { return nil }
+        let height = Int(handle.height), left = Int(avatar.maxX) + 4
+        // In the timeline the name is on the row of the handle; in the post's
+        // own page, on the row above.
+        let sameRow = Int(handle.minX) - left > height
+        let sample = left..<min(map.width, max(Int(handle.maxX), left + height * 5))
+        func used(_ y: Int) -> Bool { y > 0 && y < map.height && sample.contains { map.isInk($0, y) } }
+
+        var bottom = Int(handle.midY), end = 0
+        if sameRow {
+            while used(bottom), bottom < Int(handle.maxY) + height / 5 { bottom += 1 }
+            end = bottom + height / 6
+        } else {
+            let limit = Int(handle.minY) - height
+            while used(bottom), bottom > limit { bottom -= 1 }
+            end = bottom
+            while !used(bottom), bottom > limit { bottom -= 1 }
+            guard bottom > limit else { return nil }
+            bottom += 1
+        }
+        var top = sameRow ? Int(handle.midY) : bottom - 1
+        while used(top), bottom - top < height * 8 / 5 { top -= 1 }
+        // Letters further right may go higher or lower than the first ones, and
+        // the accent of a capital floats above it.
+        let rows = max(0, top - height / 3)..<min(map.height, end)
+
+        // Pieces with a gap on each side: letters, the badge, the logo.
+        var pieces: [Range<Int>] = [], start: Int?
+        for x in left..<map.width {
+            if rows.contains(where: { map.isInk(x, $0) }) {
+                if start == nil { start = x }
+            } else {
+                if let start { pieces.append(start..<x) }
+                start = nil
+                // A gap this wide: what follows is a button.
+                if let last = pieces.last, x - last.upperBound > height { break }
+            }
+        }
+        let strongest = pieces.joined().lazy.flatMap { x in rows.lazy.map { map.contrast(x, $0) } }.max() ?? 0
+        var letters = pieces.filter { piece in
+            var ink = 0, strong = 0
+            for x in piece { for y in rows where map.isInk(x, y) {
+                ink += 1
+                if map.contrast(x, y) > strongest * 0.8 { strong += 1 }
+            } }
+            return Double(strong) > Double(ink) * 0.3
+        }
+        // A black logo has the color of the name, but no letter is a full square.
+        if letters.count > 1, let last = letters.last {
+            let inked = rows.filter { y in last.contains { map.isInk($0, y) } }
+            if let y0 = inked.first, let y1 = inked.last {
+                let ratio = Double(last.count) / Double(y1 - y0 + 1)
+                let full = last.map { map.coverage(column: $0, y0..<y1 + 1) }.reduce(0, +) / Double(last.count)
+                if y1 - y0 > (bottom - top) * 3 / 4, (0.8...1.25).contains(ratio), full > 0.68 { letters.removeLast() }
+            }
+        }
+        guard let first = letters.first, let last = letters.last else { return nil }
+
+        let box = CGRect(x: first.lowerBound, y: rows.lowerBound, width: last.upperBound - first.lowerBound, height: rows.count)
+        // Vision loses the accent of a first capital now and then ("Angela"),
+        // whatever the size, so the name is read in three.
+        let readings = try [32, 48, 96].compactMap { size -> String? in
+            guard let picture = drawing(of: letters, rows, scale: size / handle.height, margin: size * 0.6) else { return nil }
+            let text = cleanName(try read(picture).sorted { $0.box.minX < $1.box.minX }.map(\.text).joined(separator: " "))
+            return text.isEmpty ? nil : text
+        }
+        var text = Self.best(of: readings)
+        // "Íñigo" can pass for Turkish, which has "İ" but no "ñ".
+        if text.contains(#/[ñÑ]/#) { text = text.replacing("İ", with: "Í") }
+        return text.isEmpty ? nil : (text, box)
+    }
+
+    /// Only these pieces of the image, on its plain background.
+    private func drawing(of pieces: [Range<Int>], _ rows: Range<Int>, scale: CGFloat, margin: CGFloat) -> CGImage? {
+        guard let left = pieces.first?.lowerBound, let right = pieces.last?.upperBound else { return nil }
+        let width = CGFloat(right - left) * scale, height = CGFloat(rows.count) * scale
+        guard let clean = CGContext(
+            data: nil, width: Int(width + margin * 2), height: Int(height + margin * 2), bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        let bg = map.background
+        clean.setFillColor(CGColor(red: CGFloat(bg.r) / 255, green: CGFloat(bg.g) / 255, blue: CGFloat(bg.b) / 255, alpha: 1))
+        clean.fill(CGRect(x: 0, y: 0, width: clean.width, height: clean.height))
+        clean.interpolationQuality = .high
+        for piece in pieces {
+            guard let letter = image.cropping(to: CGRect(x: piece.lowerBound, y: rows.lowerBound, width: piece.count, height: rows.count)) else { continue }
+            clean.draw(letter, in: CGRect(x: margin + CGFloat(piece.lowerBound - left) * scale, y: margin, width: CGFloat(piece.count) * scale, height: height))
+        }
+        return clean.makeImage()
+    }
+
+    /// The reading that repeats most, not counting accents; among those, the
+    /// one with more accents: Vision drops them but hardly ever makes one up.
+    static func best(of readings: [String]) -> String {
+        func plain(_ text: String) -> String { text.folding(options: .diacriticInsensitive, locale: nil) }
+        func times(_ test: (String) -> Bool) -> Int { readings.count(where: test) }
+        func accents(_ text: String) -> Int { zip(text, plain(text)).count { $0 != $1 } }
+        return readings.enumerated().max { a, b in
+            let (x, y) = (a.element, b.element)
+            let rank = { (t: String) in (times { plain($0) == plain(t) }, accents(t), times { $0 == t }) }
+            return rank(x) == rank(y) ? a.offset > b.offset : rank(x) < rank(y)
+        }?.element ?? ""
     }
 
     /// The verified badge is read as a stray letter ("v", "•"). It has color
@@ -205,10 +325,21 @@ nonisolated struct PostParser {
         return out
     }
 
+    /// A long link wraps onto the next row and ends in "…", sometimes read as
+    /// a single dot. Then its color gives it away.
+    private func isRestOfLink(_ row: Line) -> Bool {
+        let word = row.text.firstWord
+        if word.hasSuffix("…") || word.hasSuffix("...") { return true }
+        return word == row.text && !word.hasPrefix("#") && !word.hasPrefix("@") && map.isColorful(row.box)
+    }
+
     /// Rebuilds the paragraphs: a wrapped line continues the sentence, a big
     /// gap is a blank line, and a line cut short on purpose stays cut.
     private func join(_ rows: [Line]) -> String {
-        guard var out = rows.first?.text, let edge = rows.map(\.box.maxX).max() else { return "" }
+        guard var out = rows.first?.text, let longest = rows.map(\.box.maxX).max() else { return "" }
+        // In a whole iPhone screenshot the text always wraps at the same place.
+        // In a cut one, the longest line shows where.
+        let edge = map.height * 2 > map.width * 3 ? width * 0.95 : min(longest, width * 0.93)
         let steps = zip(rows, rows.dropFirst()).map { $1.box.midY - $0.box.midY }
         let step = steps.min() ?? 0
         for (previous, row) in zip(rows, rows.dropFirst()) {
@@ -216,8 +347,7 @@ nonisolated struct PostParser {
                 out += "\n\n" + row.text
                 continue
             }
-            // A long link wraps onto the next row and always ends in "…".
-            if LinkCleaner.isLink(previous.text.lastWord), row.text.firstWord.hasSuffix("…") || row.text.firstWord.hasSuffix("...") {
+            if LinkCleaner.isLink(previous.text.lastWord), isRestOfLink(row) {
                 out += row.text
                 continue
             }
@@ -228,7 +358,7 @@ nonisolated struct PostParser {
             // Would the next word have fitted? Then the author broke the line.
             let letter = previous.box.width / CGFloat(max(previous.text.count, 1))
             let word = CGFloat(row.text.prefix { !$0.isWhitespace }.count + 1) * letter
-            let cut = previous.box.maxX + word < min(edge, width * 0.93) - letter * 2
+            let cut = previous.box.maxX + word < edge - letter * 2
             out += (cut ? "\n" : " ") + row.text
         }
         return out

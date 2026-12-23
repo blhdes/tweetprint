@@ -33,6 +33,12 @@ import UniformTypeIdentifiers
                 try Exporter.export(PostCanvas(content: cases[2].1, style: style, dark: false, look: Look(ink: Ink("#FF4500"), font: font)), to: URL(fileURLWithPath: "\(args[1])/fuente-\(style)-\(font).png"))
             }
         }
+        // The first time (App/Views/Welcome.swift), with its text in Spanish.
+        for dark in [false, true] {
+            let mark = NSImage(contentsOfFile: "App/Assets.xcassets/Welcome\(dark ? "Dark" : "Light").imageset/Welcome\(dark ? "Dark" : "Light").png")?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            let content = PostContent(text: "Haz una captura de un tweet que te guste.\n\nAñádela con + y quedará así.", name: "Un ejemplo", handle: "ejemplo", avatar: mark)
+            try Exporter.export(PostCanvas(content: content, style: .classic, dark: dark), to: URL(fileURLWithPath: "\(args[1])/bienvenida-\(dark ? "oscuro" : "claro").png"))
+        }
         let clock = ContinuousClock()
         for (name, content) in cases {
             for style in PostStyle.allCases {

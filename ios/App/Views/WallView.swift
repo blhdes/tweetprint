@@ -2,7 +2,8 @@ import PhotosUI
 import SwiftData
 import SwiftUI
 
-/// The first screen: every saved image, together.
+/// Every saved image, together. The app opens on the newest one, full screen,
+/// and the wall is one step back.
 struct WallView: View {
     // From the design workshop: wall=6 cornerRadius=9 columns=2 spacing=11
     private static let tone = 0.06, cornerRadius: CGFloat = 9, columns = 2, spacing: CGFloat = 11, side: CGFloat = 16
@@ -12,11 +13,15 @@ struct WallView: View {
     @SavedLook private var look
     @Query(sort: \Post.createdAt, order: .reverse) private var posts: [Post]
     @Namespace private var zoom
-    @State private var path: [Post] = []
+    @State private var path: [Post]
     @State private var picked: PhotosPickerItem?
     @State private var capture: Capture?
     @State private var problem: LocalizedStringKey?
     @State private var choosing = false
+
+    init(opening newest: Post?) {
+        _path = State(initialValue: newest.map { [$0] } ?? [])
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -57,7 +62,7 @@ struct WallView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)
-            .overlay { if posts.isEmpty { empty } }
+            .overlay { if posts.isEmpty { Welcome() } }
         }
     }
 
@@ -71,13 +76,6 @@ struct WallView: View {
         .contextMenu {
             Button("Delete", systemImage: "trash", role: .destructive) { withAnimation { store.delete(post) } }
         }
-    }
-
-    private var empty: some View {
-        Text("Take a screenshot of a post and add it here.")
-            .font(.title3.weight(.medium))
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 56)
     }
 
     /// Glass, because the images scroll under it.

@@ -21,6 +21,16 @@
         }
       }
     },
+    "An example": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un ejemplo"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "es": {
@@ -311,12 +321,12 @@
         }
       }
     },
-    "Take a screenshot of a post and add it here.": {
+    "Take a screenshot of a tweet you like.\n\nAdd it with + and it will look like this.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haz una captura de un post y añádela aquí."
+            "value": "Haz una captura de un tweet que te guste.\n\nAñádela con + y quedará así."
           }
         }
       }
@@ -397,6 +407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu propio color"
+          }
+        }
+      }
+    },
+    "example": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ejemplo"
           }
         }
       }

@@ -25,21 +25,33 @@ nonisolated enum ScreenshotReader {
         var box: CGRect
         /// Where the last word sits, to tell a badge from a letter.
         var lastWord: CGRect?
+        /// Where the "@handle" sits, if there is one.
+        var handle: CGRect?
+
+        func moved(down y: CGFloat) -> Line {
+            Line(text: text, box: box.offsetBy(dx: 0, dy: y), lastWord: lastWord?.offsetBy(dx: 0, dy: y), handle: handle?.offsetBy(dx: 0, dy: y))
+        }
     }
 
     static func read(_ image: CGImage, cpuOnly: Bool = false) throws -> Reading {
-        let lines = try recognize(image, cpuOnly: cpuOnly)
-        guard let map = PixelMap(image) else { return Reading(text: lines.map(\.text).joined(separator: "\n")) }
-        return PostParser(image: image, map: map, lines: lines).parse()
+        guard let map = PixelMap(image) else { return Reading(text: try recognize(image, cpuOnly: cpuOnly).map(\.text).joined(separator: "\n")) }
+        // Vision skips whole lines in a tall image, so it reads it in strips.
+        let lines = try map.strips().flatMap { rows -> [Line] in
+            let strip = CGRect(x: 0, y: rows.lowerBound, width: image.width, height: rows.count)
+            guard let piece = image.cropping(to: strip) else { return [] }
+            return try recognize(piece, cpuOnly: cpuOnly).map { $0.moved(down: strip.minY) }
+        }
+        return try PostParser(image: image, map: map, lines: lines) { try recognize($0, cpuOnly: cpuOnly, corrected: false) }.parse()
     }
 
     /// Reading takes a moment, so it happens away from the screen's thread.
     @concurrent static func readInBackground(_ image: CGImage) async throws -> Reading { try read(image) }
 
-    private static func recognize(_ image: CGImage, cpuOnly: Bool) throws -> [Line] {
+    /// Names are read as they are: correcting them turns "IA" into "lA".
+    private static func recognize(_ image: CGImage, cpuOnly: Bool, corrected: Bool = true) throws -> [Line] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = true
+        request.usesLanguageCorrection = corrected
         request.automaticallyDetectsLanguage = true
         if cpuOnly, let cpu = try request.supportedComputeStageDevices[.main]?.first(where: { if case .cpu = $0 { true } else { false } }) {
             request.setComputeDevice(cpu, for: .main)
@@ -51,8 +63,13 @@ nonisolated enum ScreenshotReader {
             // Vision counts from 0 to 1, from the bottom left corner.
             func pixels(_ b: CGRect) -> CGRect { CGRect(x: b.minX * w, y: (1 - b.maxY) * h, width: b.width * w, height: b.height * h) }
             let text = best.string
-            let last = text.lastIndex(of: " ").flatMap { try? best.boundingBox(for: text.index(after: $0)..<text.endIndex) }
-            return Line(text: text, box: pixels(found.boundingBox), lastWord: last.map { pixels($0.boundingBox) })
+            func place(_ range: Range<String.Index>) -> CGRect? { (try? best.boundingBox(for: range)).map { pixels($0.boundingBox) } }
+            return Line(
+                // "IA" is often read as "lA": no word starts like that.
+                text: text.replacing(#/(^|[\s("«¿¡])l(?=[A-ZÁÉÍÓÚÑ])/#) { "\($0.1)I" },
+                box: pixels(found.boundingBox),
+                lastWord: text.lastIndex(of: " ").flatMap { place(text.index(after: $0)..<text.endIndex) },
+                handle: text.firstMatch(of: PostParser.handle).flatMap { place($0.range) })
         }
         .sorted { $0.box.minY < $1.box.minY }
     }
