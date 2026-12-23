@@ -5,9 +5,6 @@ import SwiftUI
 /// Every saved image, together. The app opens on the newest one, full screen,
 /// and the wall is one step back.
 struct WallView: View {
-    // From the design workshop: wall=6 cornerRadius=9 columns=2 spacing=11
-    private static let tone = 0.06, cornerRadius: CGFloat = 9, columns = 2, spacing: CGFloat = 11, side: CGFloat = 16
-
     @Environment(\.modelContext) private var store
     @Environment(\.colorScheme) private var scheme
     @SavedLook private var look
@@ -18,6 +15,9 @@ struct WallView: View {
     @State private var capture: Capture?
     @State private var problem: LocalizedStringKey?
     @State private var choosing = false
+    @State private var rescuing = false
+    /// Waits for Settings to close: two screens can't open at once.
+    @State private var rescueNext = false
 
     init(opening newest: Post?) {
         _path = State(initialValue: newest.map { [$0] } ?? [])
@@ -26,10 +26,19 @@ struct WallView: View {
     var body: some View {
         NavigationStack(path: $path) {
             wall
-                .background(Color(white: scheme == .dark ? Self.tone : 1 - Self.tone))
+                .background(Color.wall(dark: scheme == .dark))
                 .overlay(alignment: .bottomTrailing) { addButton }
                 .overlay(alignment: .bottomLeading) { settingsButton }
-                .sheet(isPresented: $choosing) { SettingsView() }
+                .sheet(isPresented: $choosing) {
+                    rescuing = rescueNext
+                    rescueNext = false
+                } content: {
+                    SettingsView {
+                        rescueNext = true
+                        choosing = false
+                    }
+                }
+                .fullScreenCover(isPresented: $rescuing) { RescueView() }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Post.self) { post in
                     EditorView(post: post).navigationTransition(.zoom(sourceID: post.id, in: zoom))
@@ -51,25 +60,13 @@ struct WallView: View {
     }
 
     private var wall: some View {
-        GeometryReader { screen in
-            let width = (screen.size.width - 2 * Self.side - Self.spacing * CGFloat(Self.columns - 1)) / CGFloat(Self.columns)
-            ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.fixed(width), spacing: Self.spacing), count: Self.columns), spacing: Self.spacing) {
-                    ForEach(posts) { post in tile(post, width) }
-                }
-                .padding(.top, 12)
-                .padding(.bottom, 96)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollIndicators(.hidden)
-            .overlay { if posts.isEmpty { Welcome() } }
-        }
+        WallGrid(items: posts) { post, width in tile(post, width) } header: { EmptyView() }
+            .overlay { if posts.isEmpty { Welcome { rescuing = true } } }
     }
 
     private func tile(_ post: Post, _ width: CGFloat) -> some View {
         Button { path = [post] } label: {
             PostImage(canvas: PostCanvas(content: post.content, style: post.style, dark: post.dark ?? (scheme == .dark), look: look), width: width)
-                .clipShape(.rect(cornerRadius: Self.cornerRadius / CGFloat(Self.columns), style: .continuous))
         }
         .buttonStyle(.plain)
         .matchedTransitionSource(id: post.id, in: zoom)

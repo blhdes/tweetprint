@@ -34,4 +34,6 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf, JetBrainsMono-Regular.ttf]
         NSPhotoLibraryAddUsageDescription: To save the images you make.
+        NSPhotoLibraryUsageDescription: To find the tweets in your screenshots. Nothing leaves this iPhone.
+        PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
         ITSAppUsesNonExemptEncryption: false

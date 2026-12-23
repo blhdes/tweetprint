@@ -1,6 +1,136 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld more are only in your iCloud. Look there too": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more is only in your iCloud. Look there too"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more are only in your iCloud. Look there too"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld más está solo en tu iCloud. Buscar también ahí"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld más están solo en tu iCloud. Buscar también ahí"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld. Nothing leaves this iPhone.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld. Nada sale de este iPhone."
+          }
+        }
+      }
+    },
+    "%lld tweets in your screenshots": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tweet in your screenshots"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tweets in your screenshots"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tweet entre tus capturas"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tweets entre tus capturas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tweets on your wall": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tweet on your wall"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tweets on your wall"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tweet en tu muro"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tweets en tu muro"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Add a screenshot": {
       "localizations": {
         "es": {
@@ -51,6 +181,16 @@
         }
       }
     },
+    "Close without saving": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar sin guardar"
+          }
+        }
+      }
+    },
     "Color of hashtags and mentions": {
       "localizations": {
         "es": {
@@ -91,6 +231,46 @@
         }
       }
     },
+    "Delete %lld screenshots": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld screenshot"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld screenshots"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Borrar %lld captura"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Borrar %lld capturas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "es": {
@@ -107,6 +287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Corrige el texto"
+          }
+        }
+      }
+    },
+    "Find tweets in my screenshots": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar tweets en mis capturas"
           }
         }
       }
@@ -131,12 +321,32 @@
         }
       }
     },
+    "Give it access to Photos in the iPhone's Settings. Nothing leaves this iPhone.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dale acceso a Fotos en los Ajustes del iPhone. Nada sale de este iPhone."
+          }
+        }
+      }
+    },
     "Green": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Verde"
+          }
+        }
+      }
+    },
+    "Keep them": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservarlas"
           }
         }
       }
@@ -157,6 +367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lima"
+          }
+        }
+      }
+    },
+    "Looking through your screenshots": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando entre tus capturas"
           }
         }
       }
@@ -211,12 +431,52 @@
         }
       }
     },
+    "No new tweets in your screenshots": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay tweets nuevos entre tus capturas"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "Only the photos you gave access to were looked at.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se han mirado las fotos a las que has dado acceso."
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
           }
         }
       }
@@ -281,6 +541,16 @@
         }
       }
     },
+    "Save %lld": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar %lld"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "es": {
@@ -311,6 +581,16 @@
         }
       }
     },
+    "Stop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar"
+          }
+        }
+      }
+    },
     "Story": {
       "localizations": {
         "es": {
@@ -331,6 +611,16 @@
         }
       }
     },
+    "Tap the ones you don't want.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca los que no quieras."
+          }
+        }
+      }
+    },
     "Text": {
       "localizations": {
         "es": {
@@ -341,12 +631,42 @@
         }
       }
     },
+    "The app can't see your screenshots": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app no puede ver tus capturas"
+          }
+        }
+      }
+    },
+    "The screenshots are still in Photos. If you delete them, you can get them back for 30 days in Recently Deleted.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las capturas siguen en Fotos. Si las borras, puedes recuperarlas durante 30 días en Eliminado."
+          }
+        }
+      }
+    },
     "There is no text in this picture.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "No hay texto en esta imagen."
+          }
+        }
+      }
+    },
+    "They couldn't be deleted": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido borrar"
           }
         }
       }

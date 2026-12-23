@@ -2,6 +2,8 @@ import SwiftUI
 
 /// The font and the color of hashtags and mentions, seen on a real sentence.
 struct SettingsView: View {
+    let findTweets: () -> Void
+
     @AppStorage(Ink.key) private var hex = ""
     @AppStorage(FontChoice.key) private var font = FontChoice.original
     @Environment(\.colorScheme) private var scheme
@@ -14,12 +16,15 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 fonts
                 colors
+                Button(action: findTweets) {
+                    Text("Find tweets in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
+                }
             }
             .padding(.horizontal, 28)
             .padding(.vertical, 36)
         }
         .buttonStyle(.plain)
-        .presentationDetents([.height(640), .large])
+        .presentationDetents([.height(720), .large])
     }
 
     private var fonts: some View {

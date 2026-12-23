@@ -11,17 +11,20 @@ import UniformTypeIdentifiers
     @Attribute(.externalStorage) var avatar: Data?
     @Attribute(.externalStorage) var photo: Data?
     var createdAt: Date
+    /// The screenshot it came from, when the app found it by itself.
+    var screenshot: String?
     private var styleName: String
     /// Nil follows the iPhone's light or dark mode.
     var dark: Bool?
 
-    init(_ reading: Reading) {
+    init(_ reading: Reading, date: Date = .now, screenshot: String? = nil) {
         text = reading.text
         name = reading.name
         handle = reading.handle
         avatar = reading.avatar?.encoded(as: .png)
         photo = reading.photo?.encoded(as: .jpeg)
-        createdAt = .now
+        createdAt = date
+        self.screenshot = screenshot
         styleName = PostStyle.classic.rawValue
     }
 

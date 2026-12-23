@@ -56,11 +56,12 @@ func draw(_ s: Shot) -> CGImage {
                 for (dark, oneLine) in [(false, false), (false, true), (true, false), (true, true)] {
                     for affiliate in ["azul", "dorada"].contains(badge) ? [false, true] : [false] {
                         let shot = Shot(name: name, badge: badge, dark: dark, oneLine: oneLine, affiliate: affiliate)
-                        let r = try ScreenshotReader.read(draw(shot), cpuOnly: !CommandLine.arguments.contains("gpu"))
+                        let image = draw(shot)
+                        let r = try ScreenshotReader.read(image, cpuOnly: !CommandLine.arguments.contains("gpu"))
                         all += 1
-                        if r.name == name, r.handle == "ejemplo1", r.avatar != nil, r.text == "Perder el tren y que no importe.\nVolver andando a casa." { continue }
+                        if try ScreenshotReader.mayHoldPost(image), r.isPost, r.name == name, r.handle == "ejemplo1", r.avatar != nil, r.text == "Perder el tren y que no importe.\nVolver andando a casa." { continue }
                         bad += 1
-                        print("MAL", shot, "→", [r.name, r.handle, r.text])
+                        print("MAL", shot, "→", r.isPost, [r.name, r.handle, r.text])
                     }
                 }
             }

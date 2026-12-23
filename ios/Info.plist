@@ -27,6 +27,10 @@
 	<false/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>To save the images you make.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>To find the tweets in your screenshots. Nothing leaves this iPhone.</string>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter-Regular.ttf</string>

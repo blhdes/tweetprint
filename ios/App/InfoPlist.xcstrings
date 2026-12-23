@@ -16,6 +16,22 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To find the tweets in your screenshots. Nothing leaves this iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para buscar los tweets entre tus capturas. Nada sale de este iPhone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

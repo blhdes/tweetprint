@@ -13,6 +13,8 @@ nonisolated struct Reading: @unchecked Sendable {
     /// The parts of the screenshot that stay; the rest fades away.
     var kept: [CGRect] = []
     var background = CGColor(red: 1, green: 1, blue: 1, alpha: 1)
+    /// It has everything a post has. Pictures the person picks are read anyway.
+    var isPost = false
 }
 
 /// Turns a screenshot of a post into its words, its author and its pictures.
@@ -42,6 +44,15 @@ nonisolated enum ScreenshotReader {
             return try recognize(piece, cpuOnly: cpuOnly).map { $0.moved(down: strip.minY) }
         }
         return try PostParser(image: image, map: map, lines: lines) { try recognize($0, cpuOnly: cpuOnly, corrected: false) }.parse()
+    }
+
+    /// A quick look, about ten times faster than reading: every post has an "@".
+    static func mayHoldPost(_ image: CGImage) throws -> Bool {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .fast
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        return (request.results ?? []).contains { $0.topCandidates(1).first?.string.contains(PostParser.handle) ?? false }
     }
 
     /// Reading takes a moment, so it happens away from the screen's thread.
