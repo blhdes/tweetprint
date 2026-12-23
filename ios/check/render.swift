@@ -39,6 +39,18 @@ import UniformTypeIdentifiers
             let content = PostContent(text: "Haz una captura de un tweet que te guste.\n\nAñádela con + y quedará así.", name: "Un ejemplo", handle: "ejemplo", avatar: mark)
             try Exporter.export(PostCanvas(content: content, style: .classic, dark: dark), to: URL(fileURLWithPath: "\(args[1])/bienvenida-\(dark ? "oscuro" : "claro").png"))
         }
+        // Alphabets that Inter and JetBrains Mono don't have, and long German words.
+        let abroad = [
+            ("ja", "火曜日のパンはいつもよりおいしいのに、その理由を知っている人は村に一人もいません。\n\n明日、@ejemplo2 に聞いてみます。#金曜日"),
+            ("zh", "星期二的面包总是比平时更好吃，可是村子里没有一个人能告诉你这是为什么。"),
+            ("ko", "화요일의 빵은 언제나 더 맛있는데 마을 사람 아무도 그 이유를 말해 주지 못합니다."),
+            ("de", "Die Straßenbahnhaltestellenbeleuchtung ist kaputt. Niemand vermisst sie. #Feierabend"),
+        ]
+        for (name, text) in abroad {
+            for style in PostStyle.allCases {
+                try Exporter.export(PostCanvas(content: PostContent(text: text, name: "Nombre de ejemplo", handle: "ejemplo1", avatar: post.avatar), style: style, dark: style == .poster, look: Look(ink: Ink("#00B4FF"))), to: URL(fileURLWithPath: "\(args[1])/idioma-\(name)-\(style).png"))
+            }
+        }
         let clock = ContinuousClock()
         for (name, content) in cases {
             for style in PostStyle.allCases {

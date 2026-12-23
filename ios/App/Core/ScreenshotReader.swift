@@ -33,6 +33,17 @@ nonisolated enum ScreenshotReader {
         /// Where the "@handle" sits, if there is one.
         var handle: CGRect?
 
+        /// Mentions are read better before: with the language set, "@ejemplo"
+        /// comes out as "@elemplo".
+        func withMentions(from others: [Line]) -> Line {
+            guard let other = others.first(where: { $0.box.insetBy(dx: 0, dy: $0.box.height / 4).intersects(box) && $0.text.contains(PostParser.handle) }) else { return self }
+            let mine = text.matches(of: PostParser.handle), theirs = other.text.matches(of: PostParser.handle)
+            guard !mine.isEmpty, mine.count == theirs.count else { return self }
+            var line = self
+            for (a, b) in zip(mine, theirs).reversed() { line.text.replaceSubrange(a.range, with: b.output.0) }
+            return line
+        }
+
         func moved(down y: CGFloat) -> Line {
             Line(text: text, box: box.offsetBy(dx: 0, dy: y), lastWord: lastWord?.offsetBy(dx: 0, dy: y), handle: handle?.offsetBy(dx: 0, dy: y))
         }
@@ -41,38 +52,53 @@ nonisolated enum ScreenshotReader {
     static func read(_ image: CGImage, cpuOnly: Bool = false) throws -> Reading {
         guard let map = PixelMap(image) else { return Reading(text: try recognize(image, cpuOnly: cpuOnly).map(\.text).joined(separator: "\n")) }
         // Vision skips whole lines in a tall image, so it reads it in strips.
-        let lines = try map.strips().flatMap { rows -> [Line] in
-            let strip = CGRect(x: 0, y: rows.lowerBound, width: image.width, height: rows.count)
-            guard let piece = image.cropping(to: strip) else { return [] }
-            return try recognize(piece, cpuOnly: cpuOnly).map { $0.moved(down: strip.minY) }
+        // One that came through a chat has tiny letters: bigger, it misses less.
+        let strips = map.strips(), small = image.width < 900
+        func readAll(in languages: [String]? = nil) throws -> [Line] {
+            try strips.flatMap { rows -> [Line] in
+                let strip = CGRect(x: 0, y: rows.lowerBound, width: image.width, height: rows.count)
+                guard let piece = image.cropping(to: strip) else { return [] }
+                return try recognize(piece, scale: small ? 2 : 1, cpuOnly: cpuOnly, languages: languages).map { $0.moved(down: strip.minY) }
+            }
         }
+        var lines = try readAll()
+        // Each line guesses its own language, and a short one with a mention
+        // can pass for English. Knowing the language, it no longer does.
+        if let languages = languages(of: lines) { lines = try readAll(in: languages).map { $0.withMentions(from: lines) } }
         return try PostParser(image: image, map: map, lines: lines) { try recognize($0, cpuOnly: cpuOnly, corrected: false) }.parse()
+    }
+
+    /// Only for the ones that don't use the Latin alphabet.
+    private static func languages(of lines: [Line]) -> [String]? {
+        let text = lines.map(\.text).joined()
+        func many(_ letters: ClosedRange<UInt32>) -> Bool { text.unicodeScalars.count { letters.contains($0.value) } >= 4 }
+        if many(0x3040...0x30FF) { return ["ja-JP", "en-US"] }
+        if many(0xAC00...0xD7AF) { return ["ko-KR", "en-US"] }
+        return many(0x4E00...0x9FFF) ? ["zh-Hans", "zh-Hant", "en-US"] : nil
     }
 
     /// A quick look, about ten times faster than reading: every post has an "@".
     static func mayHoldPost(_ image: CGImage) throws -> Bool {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .fast
-        request.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: image).perform([request])
-        return (request.results ?? []).contains { $0.topCandidates(1).first?.string.contains(PostParser.handle) ?? false }
+        let found = try Patience.recognize(image, cpuOnly: false) { request in
+            request.recognitionLevel = .fast
+            request.usesLanguageCorrection = false
+        }
+        return found.contains { $0.topCandidates(1).first?.string.contains(PostParser.handle) ?? false }
     }
 
     /// Reading takes a moment, so it happens away from the screen's thread.
     @concurrent static func readInBackground(_ image: CGImage) async throws -> Reading { try read(image) }
 
     /// Names are read as they are: correcting them turns "IA" into "lA".
-    private static func recognize(_ image: CGImage, cpuOnly: Bool, corrected: Bool = true) throws -> [Line] {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = corrected
-        request.automaticallyDetectsLanguage = true
-        if cpuOnly, let cpu = try request.supportedComputeStageDevices[.main]?.first(where: { if case .cpu = $0 { true } else { false } }) {
-            request.setComputeDevice(cpu, for: .main)
+    private static func recognize(_ image: CGImage, scale: Int = 1, cpuOnly: Bool, corrected: Bool = true, languages: [String]? = nil) throws -> [Line] {
+        let picture = scale == 1 ? image : enlarged(image, scale)
+        let found = try Patience.recognize(picture, cpuOnly: cpuOnly) { request in
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = corrected
+            if let languages { request.recognitionLanguages = languages } else { request.automaticallyDetectsLanguage = true }
         }
-        try VNImageRequestHandler(cgImage: image).perform([request])
         let (w, h) = (CGFloat(image.width), CGFloat(image.height))
-        return (request.results ?? []).compactMap { found in
+        return found.compactMap { found in
             guard let best = found.topCandidates(1).first else { return nil }
             // Vision counts from 0 to 1, from the bottom left corner.
             func pixels(_ b: CGRect) -> CGRect { CGRect(x: b.minX * w, y: (1 - b.maxY) * h, width: b.width * w, height: b.height * h) }
@@ -86,5 +112,13 @@ nonisolated enum ScreenshotReader {
                 handle: text.firstMatch(of: PostParser.handle).flatMap { place($0.range) })
         }
         .sorted { $0.box.minY < $1.box.minY }
+    }
+
+    private static func enlarged(_ image: CGImage, _ scale: Int) -> CGImage {
+        let (w, h) = (image.width * scale, image.height * scale)
+        guard let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return image }
+        context.interpolationQuality = .high
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        return context.makeImage() ?? image
     }
 }

@@ -32,7 +32,7 @@ targets:
       properties:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [en, es]
+        CFBundleLocalizations: [en, es, de, fr, it, ja, pt-BR, zh-Hans]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf, JetBrainsMono-Regular.ttf]
@@ -62,7 +62,7 @@ targets:
         CFBundleDisplayName: Tweetprint
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [en, es]
+        CFBundleLocalizations: [en, es, de, fr, it, ja, pt-BR, zh-Hans]
         UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf, JetBrainsMono-Regular.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
@@ -92,7 +92,7 @@ targets:
         CFBundleDisplayName: Tweetprint
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [en, es]
+        CFBundleLocalizations: [en, es, de, fr, it, ja, pt-BR, zh-Hans]
         UIAppFonts: [Inter-Regular.ttf, Inter-Medium.ttf, Inter-SemiBold.ttf, Inter-Bold.ttf, JetBrainsMono-Regular.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

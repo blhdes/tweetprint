@@ -1,12 +1,82 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Clean the last screenshot with ${applicationName}" : {
-      "localizations" : {
-        "en" : { "stringSet" : { "state" : "translated", "values" : [ "Clean the last screenshot with ${applicationName}", "Clean my screenshot with ${applicationName}" ] } },
-        "es" : { "stringSet" : { "state" : "translated", "values" : [ "Limpia la última captura con ${applicationName}", "Limpia mi captura con ${applicationName}" ] } }
+  "sourceLanguage": "en",
+  "strings": {
+    "Clean the last screenshot with ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Clean the last screenshot with ${applicationName}",
+              "Clean my screenshot with ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Limpia la última captura con ${applicationName}",
+              "Limpia mi captura con ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Säubere den letzten Screenshot mit ${applicationName}",
+              "Säubere meinen Screenshot mit ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Nettoie la dernière capture avec ${applicationName}",
+              "Nettoie ma capture avec ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pulisci l’ultimo screenshot con ${applicationName}",
+              "Pulisci il mio screenshot con ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で最後のスクリーンショットをきれいにする",
+              "${applicationName}でスクリーンショットをきれいにして"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Limpe a última captura com ${applicationName}",
+              "Limpe minha captura com ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}清理最近的截屏",
+              "用${applicationName}清理我的截屏"
+            ]
+          }
+        }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

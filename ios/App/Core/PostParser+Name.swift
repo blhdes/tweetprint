@@ -6,7 +6,7 @@ nonisolated extension PostParser {
     /// company logo next to it and the handle get in the way: they are read as
     /// letters, or make the whole name disappear. None of them has the color
     /// of the name, so only what has it is copied to a clean image.
-    func readName(handle: CGRect, avatar: CGRect?) throws -> (text: String, box: CGRect)? {
+    func readName(handle: CGRect, avatar: CGRect?, first seen: String) throws -> (text: String, box: CGRect)? {
         guard let avatar else { return nil }
         let height = Int(handle.height), left = Int(avatar.maxX) + 4
         // In the timeline the name is on the row of the handle; in the post's
@@ -73,7 +73,10 @@ nonisolated extension PostParser {
             let text = cleanName(try read(picture).sorted { $0.box.minX < $1.box.minX }.map(\.text).joined(separator: " "))
             return text.isEmpty ? nil : text
         }
-        var text = Self.best(of: readings)
+        // Alone and small, a Latin name can pass for Thai. Next to the rest of
+        // the screenshot it doesn't.
+        let alike = readings.filter { $0.alphabets.isSubset(of: seen.alphabets) }
+        var text = Self.best(of: alike.isEmpty ? (seen.isEmpty ? readings : [seen]) : alike)
         // "Íñigo" can pass for Turkish, which has "İ" but no "ñ".
         if text.contains(#/[ñÑ]/#) { text = text.replacing("İ", with: "Í") }
         return text.isEmpty ? nil : (text, box)
@@ -109,5 +112,18 @@ nonisolated extension PostParser {
             let rank = { (t: String) in (times { plain($0) == plain(t) }, accents(t), times { $0 == t }) }
             return rank(x) == rank(y) ? a.offset > b.offset : rank(x) < rank(y)
         }?.element ?? ""
+    }
+}
+
+nonisolated private extension String {
+    /// Which ones its letters belong to, by their place in Unicode.
+    var alphabets: Set<Int> {
+        Set(unicodeScalars.filter(\.properties.isAlphabetic).map { scalar in
+            switch scalar.value {
+            case ..<0x250, 0x1E00..<0x1F00: 0 // Latin
+            case 0x3000..<0xA000, 0xF900..<0xFB00, 0xFF00..<0xFFF0: 1 // Japanese and Chinese
+            default: Int(scalar.value >> 8) + 2
+            }
+        })
     }
 }

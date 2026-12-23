@@ -34,8 +34,8 @@ nonisolated struct PostParser {
             reading.kept.append(box)
         }
 
-        let photo = findPhoto(below: author.bottom)
-        let body = bodyRows(below: author.bottom, photo: photo)
+        let photo = findPhoto(below: author.bottom).flatMap { belongs($0, to: author) ? $0 : nil }
+        let body = bodyRows(of: author, photo: photo)
         reading.text = LinkCleaner.clean(join(body))
         // Links fade away with the rest.
         for (i, row) in body.enumerated() {
@@ -63,14 +63,9 @@ nonisolated struct PostParser {
         return author.after.contains(where: \.isNumber) || lines.contains { $0.box.minY > author.bottom && isDate($0.text) }
     }
 
-    /// "18:42 · 23 dic 2026", in any language: a time, and a year or a dot.
-    private func isDate(_ text: String) -> Bool {
-        text.count < 80 && text.contains(#/\b\d{1,2}[:.]\d{2}\b/#) && text.contains(#/\b20\d\d\b|20\d\d年|[·•・]/#)
-    }
-
     // MARK: Author
 
-    private struct Author {
+    struct Author {
         var name: String
         var handle: String
         var avatar: CGRect?
@@ -91,8 +86,10 @@ nonisolated struct PostParser {
             let handle = String(match.1)
             let before = String(line.text[..<match.range.lowerBound])
             if before.count(where: \.isLetter) > 0 {
+                // "Replying to @example" is gray, and names never are.
+                if map.isGray(CGRect(x: line.box.minX, y: line.box.minY, width: max(0, place.minX - line.box.minX), height: line.box.height)) { return nil }
                 // One line, as in the timeline: "Name @handle · 2 h".
-                return (Author(name: cleanName(before), handle: handle, avatar: avatar(leftOf: line.box, from: line.box), bottom: line.box.maxY, boxes: [line.box], after: after), place)
+                return (Author(name: cleanName(before), handle: handle, avatar: avatar(leftOf: line.box, from: line.box)?.box, bottom: line.box.maxY, boxes: [line.box], after: after), place)
             }
             // Two lines, as in the post's own page: the name sits right above.
             let above = lines.last {
@@ -100,11 +97,12 @@ nonisolated struct PostParser {
                     && abs($0.box.minX - line.box.minX) < width * 0.05
             }
             let boxes = [above.map { hasBadge($0) ? beforeLastWord($0) : $0.box }, line.box].compactMap { $0 }
-            return (Author(name: above.map(nameWithoutBadge) ?? "", handle: handle, avatar: avatar(leftOf: line.box, from: above?.box ?? line.box), bottom: line.box.maxY, boxes: boxes, after: after), place)
+            return (Author(name: above.map(nameWithoutBadge) ?? "", handle: handle, avatar: avatar(leftOf: line.box, from: above?.box ?? line.box)?.box, bottom: line.box.maxY, boxes: boxes, after: after), place)
         }
         guard let found = candidates.first(where: { $0.author.avatar != nil }) ?? candidates.first else { return nil }
         var author = found.author
-        if let name = try readName(handle: found.handle, avatar: author.avatar) {
+        author.handle = fixZeros(in: author.handle, at: found.handle, after: author.avatar?.maxX ?? 0)
+        if let name = try readName(handle: found.handle, avatar: author.avatar, first: author.name) {
             author.name = name.text
             author.boxes = [name.box, found.handle]
         }
@@ -132,7 +130,8 @@ nonisolated struct PostParser {
         raw.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "•·●©®✓✔°*")))
     }
 
-    private func avatar(leftOf handle: CGRect, from top: CGRect) -> CGRect? {
+    /// `seen` is false when the picture has no visible edge and its place is a guess.
+    func avatar(leftOf handle: CGRect, from top: CGRect) -> (box: CGRect, seen: Bool)? {
         let right = Int(min(handle.minX, top.minX)) - 4
         guard right > map.width / 25 else { return nil }
         let columns = 0..<right
@@ -146,7 +145,9 @@ nonisolated struct PostParser {
         // A thread draws a line under the picture: measure it on its top part.
         let sample = y0...min(y1, y0 + map.width / 6)
         let inked = columns.filter { x in sample.contains { map.isInk(x, $0) } }
-        guard let x0 = inked.first, let x1 = inked.last else { return nil }
+        guard let x0 = inked.first, var x1 = inked.last else { return nil }
+        // Vision may place the handle over the picture: go on to its edge.
+        while x1 >= right - 1, x1 + 1 < map.width, x1 - x0 < map.width / 5, sample.contains(where: { map.isInk(x1 + 1, $0) }) { x1 += 1 }
         let side = min(x1 - x0, y1 - y0) + 1
         guard side < map.width / 5 else { return nil }
         // A white picture on a white page has no visible edge: use the place
@@ -154,9 +155,9 @@ nonisolated struct PostParser {
         let margin = Int(width * 0.04), room = min(Int(width * 0.1), right - margin)
         if side < room * 4 / 5 {
             let middle = handle == top ? Int(top.minY) + room * 2 / 5 : Int((top.minY + handle.maxY) / 2)
-            return CGRect(x: margin, y: max(0, middle - room / 2), width: room, height: room)
+            return (CGRect(x: margin, y: max(0, middle - room / 2), width: room, height: room), false)
         }
-        return CGRect(x: x0, y: y0, width: side, height: side)
+        return (CGRect(x: x0, y: y0, width: side, height: side), true)
     }
 
     // MARK: Photo
@@ -188,40 +189,8 @@ nonisolated struct PostParser {
 
     // MARK: Text
 
-    private func bodyRows(below top: CGFloat, photo: CGRect?) -> [Line] {
-        let below = lines.filter { line in
-            line.box.midY > top + line.box.height * 0.3 && !(photo?.insetBy(dx: 0, dy: -4).contains(CGPoint(x: line.box.midX, y: line.box.midY)) ?? false)
-        }
-        var body: [Line] = []
-        for row in rows(below) {
-            if let previous = body.last {
-                // Far below the last line, with no photo in between: something else.
-                let gap = row.box.minY - previous.box.maxY
-                let crossesPhoto = photo.map { $0.minY > previous.box.midY && $0.maxY < row.box.midY } ?? false
-                if crossesPhoto || gap > previous.box.height * 3.5 { break }
-            }
-            if isFooter(row, after: body.last) { break }
-            body.append(row)
-        }
-        return body
-    }
-
-    private func isFooter(_ row: Line, after previous: Line?) -> Bool {
-        let text = row.text
-        if isDate(text) { return true }
-        // Only counters: "312  1,2 mil  9.871".
-        let leftovers = text.replacing(#/[\d.,]+\s?(mil|mill|Mio|K|k|M|B|万|亿)?\b/#, with: "")
-        let numbers = text.matches(of: #/\d[\d.,]*/#).count
-        if numbers > 0, leftovers.count(where: \.isLetter) <= 1, numbers > 1 || (previous.map { row.box.minY - $0.box.maxY > $0.box.height } ?? false) { return true }
-        // Buttons X puts under the text, in English and Spanish.
-        let start = text.lowercased()
-        if ["translate post", "translate from", "traducir post", "traducido", "translated from", "show more", "mostrar más", "ver traducción", "show translation"].contains(where: start.hasPrefix) { return true }
-        // Someone else's reply.
-        return text.contains(#/@\s?[A-Za-z0-9_]{2,15}/#) && avatar(leftOf: row.box, from: row.box) != nil
-    }
-
     /// Joins pieces that sit on the same row (an emoji can split a line in two).
-    private func rows(_ lines: [Line]) -> [Line] {
+    func rows(_ lines: [Line]) -> [Line] {
         var out: [Line] = []
         for line in lines.sorted(by: { $0.box.midY < $1.box.midY }) {
             if let last = out.last, abs(last.box.midY - line.box.midY) < min(last.box.height, line.box.height) * 0.5 {
@@ -266,15 +235,23 @@ nonisolated struct PostParser {
             }
             // Would the next word have fitted? Then the author broke the line.
             let letter = previous.box.width / CGFloat(max(previous.text.count, 1))
-            let word = CGFloat(row.text.prefix { !$0.isWhitespace }.count + 1) * letter
+            let isUnspaced = row.text.first?.isUnspaced ?? false
+            let word = (isUnspaced ? 2 : CGFloat(row.text.prefix { !$0.isWhitespace }.count + 1)) * letter
             let cut = previous.box.maxX + word < edge - letter * 2
-            out += (cut ? "\n" : " ") + row.text
+            let joint = isUnspaced && previous.text.last?.isUnspaced ?? false ? "" : " "
+            out += (cut ? "\n" : joint) + row.text
         }
-        return out
+        // Vision drops the space between a mention and a word in Japanese.
+        return out.replacing(#/(@[A-Za-z0-9_]{1,15})(?=[\u{3040}-\u{30FF}\u{4E00}-\u{9FFF}])/#) { "\($0.1) " }
     }
 }
 
 nonisolated private extension String {
     var firstWord: String { String(prefix { !$0.isWhitespace }) }
     var lastWord: String { String(reversed().prefix { !$0.isWhitespace }.reversed()) }
+}
+
+nonisolated private extension Character {
+    /// Japanese and Chinese have no spaces between words.
+    var isUnspaced: Bool { unicodeScalars.first.map { (0x3000...0x9FFF).contains($0.value) || (0xFF00...0xFFEF).contains($0.value) } ?? false }
 }

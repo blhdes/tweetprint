@@ -37,7 +37,14 @@ nonisolated struct WordFitter {
     /// As big as fits in `height`, up to `max`. If that is hard to read
     /// (a very long post), the words may use all of `room`.
     func fit(height: CGFloat, room: CGFloat, max: CGFloat) -> FittedWords {
-        let limit = min(max, max * width / Swift.max(widestWord(at: max), width))
+        // Measured again each time: San Francisco spaces its letters more when
+        // it's smaller, so the width doesn't shrink as much as the size.
+        var limit = max
+        for _ in 0..<5 {
+            let widest = widestWord(of: text, at: limit)
+            if widest <= width { break }
+            limit *= width * 0.998 / widest
+        }
         let readable = 3.2 * u
         var size = biggest(upTo: limit, height)
         if size < readable { size = biggest(upTo: min(limit, readable), room) }
@@ -65,7 +72,9 @@ nonisolated struct WordFitter {
     private func balanced(_ paragraph: String, _ size: CGFloat) -> [String] {
         let best = lines(paragraph, size, width)
         guard best.count > 1 else { return best }
-        var (low, high) = (width * 0.4, width)
+        // Never narrower than its longest word, or the word would be split.
+        var (low, high) = (Swift.max(width * 0.4, widestWord(of: paragraph, at: size)), width)
+        guard low < high else { return best }
         for _ in 0..<9 {
             let middle = (low + high) / 2
             if lines(paragraph, size, middle).count > best.count { low = middle } else { high = middle }
@@ -88,7 +97,7 @@ nonisolated struct WordFitter {
 
     /// A long word can't be split, so it has to fit in one line. Japanese,
     /// Chinese and Korean break anywhere: no limit there.
-    private func widestWord(at size: CGFloat) -> CGFloat {
+    private func widestWord(of text: String, at size: CGFloat) -> CGFloat {
         text.components(separatedBy: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "-")))
             .filter { $0.firstMatch(of: #/[\u{3000}-\u{9fff}\u{ac00}-\u{d7af}\u{ff00}-\u{ffef}]/#) == nil }
             .map { CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed($0, size)), nil, nil, nil)) }
