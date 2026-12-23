@@ -60,7 +60,7 @@ const STYLES = {
       choice("weight", "Peso", 600, [400, 500, 600, 700]),
       range("tracking", "Espaciado entre letras (%)", -2.5, -6, 4, 0.5),
       range("leading", "Interlineado (em)", 0.4, 0.1, 1, 0.02),
-      position, who("name"), date,
+      position, who("handle"), date,
     ],
     render: (t, k, c) => page(t, k, c, { weight: k.weight, tracking: k.tracking / 100, leading: k.leading }, 2.8, "font-weight:500"),
   },

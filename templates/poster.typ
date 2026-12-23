@@ -10,7 +10,7 @@
 #let k-tracking = tok("tracking", -2.5) // letter spacing, in % of the size
 #let k-leading = tok("leading", 0.4)    // space between lines, in em
 #let k-position = tok("position", "top") // top · center · bottom
-#let k-author = tok("author", "name")   // name · handle · both
+#let k-author = tok("author", "handle") // name · handle · both
 #let k-date = tok("date", "off")        // off · year · day
 #let k-bg = tok-color("bg", paper)
 #let k-ink = tok-color("ink", ink)
