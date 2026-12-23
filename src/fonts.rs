@@ -4,14 +4,14 @@
 //! exports look the same on every computer. Local-only fonts (e.g. Chirp) go in
 //! `assets/fonts/local/` (TTF or OTF): that folder is in .gitignore and is read
 //! when exporting, so they never end up in git or inside the app.
-//! Emoji come from the Mac's own fonts.
+//! Emoji and other scripts come from the Mac's own fonts: see `mac_fonts.rs`.
 
 use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result};
 use typst::foundations::Bytes;
-use typst::text::FontInfo;
+use typst::text::{Font, FontInfo};
 
 static BUILT_IN: [&[u8]; 6] = [
     include_bytes!("../assets/fonts/Inter-Regular.ttf"),
@@ -35,6 +35,11 @@ impl FontFile {
     fn read(data: Bytes, added: bool) -> Option<Self> {
         let info = FontInfo::new(&data, 0)?;
         Some(Self { family: info.family, weight: info.variant.weight.to_number(), data, added })
+    }
+
+    /// The font as Typst uses it.
+    pub fn typst(&self) -> Option<Font> {
+        Font::new(self.data.clone(), 0)
     }
 
     /// `true` for OpenType-CFF files (`.otf`), `false` for TrueType (`.ttf`).

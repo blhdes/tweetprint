@@ -3,18 +3,14 @@
 use serde::Serialize;
 
 use crate::canvas::Canvas;
-use crate::labels::Lang;
+use crate::dates::Lang;
 
 #[derive(Debug, Clone, Copy, clap::ValueEnum)]
 pub enum Style {
-    /// The tweet as a card on a soft background.
+    /// Still looks like a tweet: avatar and name, then the text.
     Classic,
     /// Big type on a clean page, made to hang on a wall.
     Poster,
-    /// Like the post page on X: same layout, sizes and colors.
-    X,
-    /// Magazine page: small uppercase labels, large text, lots of air.
-    Editorial,
     /// Monospaced, like a printout.
     Mono,
 }
@@ -24,8 +20,6 @@ impl Style {
         match self {
             Style::Classic => include_str!("../../templates/classic.typ"),
             Style::Poster => include_str!("../../templates/poster.typ"),
-            Style::X => include_str!("../../templates/x.typ"),
-            Style::Editorial => include_str!("../../templates/editorial.typ"),
             Style::Mono => include_str!("../../templates/mono.typ"),
         }
     }
@@ -34,8 +28,6 @@ impl Style {
         match self {
             Style::Classic => "classic",
             Style::Poster => "poster",
-            Style::X => "x",
-            Style::Editorial => "editorial",
             Style::Mono => "mono",
         }
     }

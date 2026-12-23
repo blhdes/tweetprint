@@ -1,47 +1,40 @@
-// CLASSIC: the tweet as a card on a soft background.
+// CLASSIC: still looks like a tweet. Avatar and name, then the words.
 
 // Tokens (--set key=value). Sizes in u = 1% of the page width.
-#let k-font = tok("font", "Inter")   // Inter, or a font from assets/fonts/local/ (e.g. Chirp)
-#let k-scale = tok("scale", 1)        // text size ×
-#let k-margin = tok("margin", 6)      // space around the card
-#let k-padding = tok("padding", 6)    // space inside the card
-#let k-radius = tok("radius", 3)      // card corners
-#let k-bg = tok-color("bg", if dark { black } else { luma(94%) })
-#let k-card = tok-color("card", if dark { rgb("#16181c") } else { white })
-#let k-accent = tok-color("accent", rgb("#1d9bf0"))   // links, @, #
+#let k-font = tok("font", font-or("Chirp", "Inter"))  // X's own font if it's in assets/fonts/local/
+#let k-size = tok("size", 6.4)        // biggest text size; long tweets go smaller
+#let k-fill = tok("fill", 0.62)       // how much of the height the words may take
+#let k-margin = tok("margin", 10)
+#let k-leading = tok("leading", 0.5)  // space between lines, in em
 #let k-avatar = tok("avatar", true)
-#let k-badge = tok("badge", true)
-#let k-stats = tok("stats", true)     // likes next to the date
+#let k-author = tok("author", "both") // name · handle · both
+#let k-date = tok("date", "off")      // off · year · day
+#let k-radius = tok("radius", 2)      // photo corners
+#let k-bg = tok-color("bg", paper)
+#let k-ink = tok-color("ink", ink)
 
-#let t = tweets.at(0)
-#let grey = if dark { rgb("#71767b") } else { rgb("#536471") }
+#set page(width: W, height: H, margin: (x: k-margin * u, y: margin-y(k-margin)), fill: k-bg)
+#set text(font: (k-font, "Inter", ..data.extra_fonts), fill: k-ink)
 
-#set page(width: W, height: H, margin: k-margin * u, fill: k-bg)
-#set text(font: (k-font, "Inter", "Apple Color Emoji"), fill: ink, lang: data.lang, hyphenate: false)
-#set par(leading: 0.5em, justify: false)
+#let head = 9 * u      // height of the avatar row
+#let head-gap = 6 * u
+#let head-gutter = 2.6 * u
 
-#align(center + horizon, fit(block(width: 100%, fill: k-card, radius: k-radius * u, inset: k-padding * u, {
-  set align(left)
+#let width = W - 2 * k-margin * u
 
-  let who = stack(spacing: 1.6 * u,
-    text(weight: "bold", size: 3.8 * u, name-line(t, k-badge)),
-    text(fill: grey, size: 3.5 * u, "@" + t.author.handle))
+#align(left + horizon, {
+  // The name, with the @handle and the date under it.
+  let extra = details(k-author, k-date)
+  let who = stack(spacing: 1.5 * u,
+    one-line(if k-avatar { width - head - head-gutter } else { width }, author(k-author),
+      name => text(weight: "bold", size: 3.4 * u, name)),
+    ..if extra != none { (text(fill: muted, size: 3.1 * u, extra),) })
   if k-avatar {
-    grid(columns: (auto, 1fr), column-gutter: 3 * u, align: horizon, avatar(t, 11 * u), who)
-  } else { who }
+    grid(columns: (head, 1fr), rows: head, column-gutter: head-gutter, align: horizon, avatar(head), who)
+  } else { block(height: head, align(horizon, who)) }
+  v(head-gap)
 
-  v(8 * u)
-  text(size: k-scale * size-for(t.char_count, (6 * u, 5.2 * u, 4.6 * u, 4.1 * u, 3.6 * u)),
-    rich-text(t.segments, link-fill: k-accent))
-
-  if t.media.len() > 0 {
-    v(6 * u)
-    photos(t, radius: 2.5 * u, gap: 0.6 * u)
-  }
-
-  v(7 * u)
-  text(fill: grey, size: 3.2 * u, {
-    t.date_label
-    if k-stats and t.counts.likes != none [ #h(2 * u) *#text(fill: ink, t.counts.likes)* #words.likes]
-  })
-})))
+  content((weight: 400, tracking: 0, leading: k-leading),
+    width, H - 2 * margin-y(k-margin) - head - head-gap, k-size * u,
+    fill: k-fill, gap: 5 * u, radius: k-radius * u)
+})

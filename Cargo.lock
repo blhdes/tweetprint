@@ -3225,6 +3225,7 @@ dependencies = [
  "serde_json",
  "typst",
  "typst-as-lib",
+ "typst-kit",
  "typst-layout",
  "typst-pdf",
  "typst-render",
@@ -3282,7 +3283,6 @@ dependencies = [
  "thiserror",
  "time",
  "typst",
- "typst-kit",
 ]
 
 [[package]]

@@ -5,9 +5,10 @@
 
 mod canvas;
 mod commands;
+mod dates;
 mod fetch;
 mod fonts;
-mod labels;
+mod mac_fonts;
 mod render;
 mod store;
 mod tweet;
@@ -19,7 +20,7 @@ use anyhow::Result;
 use clap::{Args, Parser, Subcommand};
 
 use canvas::Paper;
-use labels::Lang;
+use dates::Lang;
 use render::{Format, Style, Theme};
 use store::Library;
 
@@ -75,10 +76,10 @@ struct ExportArgs {
     paper: Option<Paper>,
     #[arg(long, value_enum, default_value_t = Theme::Light)]
     theme: Theme,
-    /// Language for dates, counts and their words (the languages of Culla).
+    /// Language of the date, when the design shows one (the languages of Culla).
     #[arg(long, value_enum, default_value_t = Lang::En)]
     lang: Lang,
-    /// Design tweaks, e.g. `--set scale=1.1 --set avatar=off` (the workshop
+    /// Design tweaks, e.g. `--set size=8 avatar=off` (the workshop
     /// writes these for you). Several can go after one --set.
     #[arg(long = "set", value_name = "KEY=VALUE", num_args = 1..)]
     set: Vec<String>,

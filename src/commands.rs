@@ -89,9 +89,11 @@ fn parse_tokens(pairs: &[String]) -> Result<serde_json::Map<String, serde_json::
         let value = match raw {
             "on" | "true" | "yes" => serde_json::Value::Bool(true),
             "off" | "false" | "no" => serde_json::Value::Bool(false),
-            _ => match raw.parse::<f64>() {
-                Ok(n) => serde_json::json!(n),
-                Err(_) => serde_json::Value::String(raw.to_string()),
+            // Whole numbers stay whole: Typst won't take 500.0 as a font weight.
+            _ => match (raw.parse::<i64>(), raw.parse::<f64>()) {
+                (Ok(n), _) => serde_json::json!(n),
+                (_, Ok(n)) => serde_json::json!(n),
+                _ => serde_json::Value::String(raw.to_string()),
             },
         };
         tokens.insert(key.trim().to_string(), value);
@@ -112,9 +114,10 @@ mod tests {
 
     #[test]
     fn set_values_get_their_types() {
-        let pairs = ["scale=1.2", "avatar=off", "position=top", "bg=#ffffff"].map(String::from);
+        let pairs = ["size=1.2", "weight=500", "avatar=off", "position=top", "bg=#ffffff"].map(String::from);
         let t = parse_tokens(&pairs).unwrap();
-        assert_eq!(t["scale"], serde_json::json!(1.2));
+        assert_eq!(t["size"], serde_json::json!(1.2));
+        assert!(t["weight"].is_i64());
         assert_eq!(t["avatar"], serde_json::json!(false));
         assert_eq!(t["position"], serde_json::json!("top"));
         assert_eq!(t["bg"], serde_json::json!("#ffffff"));

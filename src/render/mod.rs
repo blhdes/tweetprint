@@ -1,48 +1,44 @@
 //! Draws tweets with a Typst template (one template per style) and exports
 //! the result as PDF, PNG or SVG.
 //!
-//! `options.rs` has the export choices, `view.rs` the data the template gets.
+//! `options.rs` has the export choices, `view.rs` the data the template gets
+//! and `clean.rs` takes the links out of the text.
 
+mod clean;
 mod options;
 mod view;
 
 use std::path::Path;
 
 use anyhow::{Context, Result, anyhow};
-use typst::foundations::{Bytes, Dict, IntoValue};
-use typst_as_lib::{TypstEngine, typst_kit_options::TypstKitFontOptions};
+use typst::foundations::{Dict, IntoValue};
+use typst::text::Font;
+use typst_as_lib::TypstEngine;
 use typst_layout::PagedDocument;
 
 use crate::fonts;
+use crate::mac_fonts;
 use crate::tweet::Tweet;
 pub use options::{Format, Options, Style, Theme};
-pub use view::{labels_by_lang, tweet_views};
-
-/// X's official badges (see assets/badges/SOURCE.md).
-static BADGES: [(&str, &[u8]); 3] = [
-    ("blue", include_bytes!("../../assets/badges/blue.svg")),
-    ("business", include_bytes!("../../assets/badges/business.svg")),
-    ("government", include_bytes!("../../assets/badges/government.svg")),
-];
+pub use view::workshop_views;
 
 const COMMON: &str = include_str!("../../templates/common.typ");
 
 /// Returns the finished file's bytes.
 pub fn render(library_root: &Path, tweets: &[Tweet], opts: &Options) -> Result<Vec<u8>> {
-    let fonts = fonts::load()?;
-    let data = view::TemplateData::new(tweets, opts, fonts::added_families(&fonts));
-    let mut badges = Dict::new();
-    for (name, svg) in BADGES {
-        badges.insert(name.into(), Bytes::new(svg.to_vec()).into_value());
-    }
+    let files = fonts::load()?;
+    let mut fonts: Vec<Font> = files.iter().filter_map(|f| f.typst()).collect();
+    let covered: Vec<_> = fonts.iter().map(|f| f.info().clone()).collect();
+    let (extra, extra_families) = mac_fonts::for_tweets(tweets, &covered);
+    fonts.extend(extra);
+
+    let data = view::TemplateData::new(tweets, opts, fonts::added_families(&files), extra_families);
     let mut inputs = Dict::new();
     inputs.insert("data".into(), serde_json::to_string(&data)?.into_value());
-    inputs.insert("badges".into(), badges.into_value());
 
     let engine = TypstEngine::builder()
         .main_file(format!("{COMMON}\n{}", opts.style.template()))
-        .fonts(fonts.into_iter().map(|f| f.data))
-        .search_fonts_with(TypstKitFontOptions::default().include_system_fonts(true))
+        .fonts(fonts)
         // Lets templates load the saved avatars and photos.
         .with_file_system_resolver(library_root)
         .build();

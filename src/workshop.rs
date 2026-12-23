@@ -14,7 +14,6 @@ use base64::Engine;
 use reqwest::blocking::Client;
 
 use crate::fonts::{self, FontFile};
-use crate::labels::Lang;
 use crate::render;
 use crate::store::Library;
 use crate::tweet::{Tweet, parse_tweet_id};
@@ -44,12 +43,10 @@ pub fn prepare(library: &Library, client: &Client, links: &[String], dir: &Path)
 
     let fonts = fonts::load()?;
     write_fonts_css(dir, &fonts)?;
-    // The tweets in English, plus their labels in every language for the page's language menu.
-    let data = serde_json::to_string_pretty(&render::tweet_views(&tweets, Lang::En))?;
-    let labels = serde_json::to_string(&render::labels_by_lang(&tweets))?;
+    let data = serde_json::to_string_pretty(&render::workshop_views(&tweets)?)?;
     let user_fonts = serde_json::to_string(&fonts::added_families(&fonts))?;
     let js = format!(
-        "// Written by `tweetprint workshop`. Not in git: these are other people's tweets.\nwindow.SAMPLES = {data};\nwindow.LABELS = {labels};\nwindow.USER_FONTS = {user_fonts};\n"
+        "// Written by `tweetprint workshop`. Not in git: these are other people's tweets.\nwindow.SAMPLES = {data};\nwindow.USER_FONTS = {user_fonts};\n"
     );
     let out = dir.join("samples.js");
     fs::write(&out, js).with_context(|| format!("couldn't write {}", out.display()))?;
