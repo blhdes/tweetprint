@@ -36,6 +36,7 @@
 		DBBBAA1A696EA1CE917B78B2 /* Ink.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC981DD1B904B423D1B1094 /* Ink.swift */; };
 		E2E03DF9E5CDCB7CCF5862B4 /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = C06A1BE436EDD9ED00E4ECA6 /* Look.swift */; };
 		E6F2C866999E92BF5DC2D2A1 /* ShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 802AB56749105F0E0DC88026 /* ShareView.swift */; };
+		F5B1D7A72D08AB8B7FBF96B7 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D6F92CF574A88BDF56818731 /* AppIcon.icon */; };
 		FC866AF8470C1F7EB5D6DA65 /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB3A5DA392385BCB0B4F51AE /* Inter-Bold.ttf */; };
 /* End PBXBuildFile section */
 
@@ -69,6 +70,7 @@
 		CC5CA4E8401E56006EA8A453 /* Inter-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Medium.ttf"; sourceTree = "<group>"; };
 		D17E137255BB8339DB8D1BE9 /* LinkCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkCleaner.swift; sourceTree = "<group>"; };
 		D5CECF288E47282F59998F8A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D6F92CF574A88BDF56818731 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		DF6E8C40DAD0DAD6BCB70296 /* PostStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostStyle.swift; sourceTree = "<group>"; };
 		F54D5C03A9DFF78FFF4BCC1E /* Exporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exporter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -132,6 +134,7 @@
 			isa = PBXGroup;
 			children = (
 				218E0BC4D5F8C7E7951CD627 /* App.swift */,
+				D6F92CF574A88BDF56818731 /* AppIcon.icon */,
 				6540A3D9D5007D61407BAE02 /* InfoPlist.xcstrings */,
 				A17A341B8AB396704287EE17 /* Localizable.xcstrings */,
 				D5CECF288E47282F59998F8A /* PrivacyInfo.xcprivacy */,
@@ -220,6 +223,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F5B1D7A72D08AB8B7FBF96B7 /* AppIcon.icon in Resources */,
 				92C3289032CA5354B86097F6 /* InfoPlist.xcstrings in Resources */,
 				FC866AF8470C1F7EB5D6DA65 /* Inter-Bold.ttf in Resources */,
 				7EFDDC96AA389940AF8C9575 /* Inter-LICENSE.txt in Resources */,
