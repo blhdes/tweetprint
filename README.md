@@ -95,6 +95,8 @@ enlace → fetch/ (X syndication → FxTwitter de respaldo) → store.rs (copia 
 
 ## Tests
 
+La lista completa, con la app y el iPhone, está en [TESTS.md](TESTS.md). Solo la versión de consola:
+
 ```sh
 cargo test
 ```

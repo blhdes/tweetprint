@@ -51,7 +51,7 @@
 ## 3. Product page
 
 - ⏳ Copy written in `store/metadata/` (8 locales, `asc metadata validate`: 0 errors). 👉 To approve. The 6 locales besides en and es were not checked by a native speaker
-- ⏳ Privacy policy and support pages written in `store/site/` (en + es), not live. GitHub Pages needs a public repo and this one is private: use a small one only for the pages
+- ⏳ Privacy policy and support pages written in `store/site/` (en + es), not live. GitHub Pages needs a public repo. This one is public since 2026-12-24, but its address would be `blhdes.github.io/tweetprint/`: for `/postprint/`, use a small one only for the pages
 - ⬜ Metadata pushed (`asc metadata apply`)
 - ⬜ Category, age rating, App Privacy, content rights, price and availability
 
@@ -64,7 +64,7 @@
 
 ## 5. Build and submit
 
-- ⬜ Final testing on the iPhone (by you)
+- ⬜ Final testing on the iPhone (by you): the list is in [`TESTS.md`](../TESTS.md)
 - ⬜ Archive and upload
 - ⬜ TestFlight check
 - ⬜ Review notes
@@ -82,3 +82,4 @@
 - 2026-12-23: renamed to Postprint. `audit.sh`: the app was also being built for iPad (XcodeGen adds it to each target), fixed: iPhone only. Its ❌ about file timestamps is a false alarm: `creationDate` is the one of a photo (`PHAsset`), not of a file.
 - 2026-12-23: copy in 8 locales, privacy policy and support page written. Nothing sent to Apple, nothing published.
 - 2026-12-23: general review, 13 fixes (saving before deleting, repeated posts, posts that came out cut, the first reading, privacy page, accessibility). Checked on the Mac only. On the iPhone, look first at how long the first reading takes after installing.
+- 2026-12-24: the repo is public (the user). Every test, on the Mac and on the iPhone, is now in `TESTS.md`; the next session runs them. Fixed on the way: the "Getting ready to read" note covered the button of the first screen.
