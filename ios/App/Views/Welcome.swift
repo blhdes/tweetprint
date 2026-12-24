@@ -3,6 +3,9 @@ import SwiftUI
 /// The first time there is nothing saved: the instructions, already turned
 /// into an image, so the app shows what it does by doing it.
 struct Welcome: View {
+    /// The first screenshot is on its way, and why it's slow is told where the
+    /// button is.
+    let reading: Bool
     let findTweets: () -> Void
 
     @Environment(\.colorScheme) private var scheme
@@ -22,11 +25,13 @@ struct Welcome: View {
                 style: .classic, dark: dark, look: look), width: width)
         }
         .overlay(alignment: .bottom) {
-            Button(action: findTweets) {
-                Text("Find posts in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
+            if !reading {
+                Button(action: findTweets) {
+                    Text("Find posts in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .padding(.bottom, 84)
             }
-            .buttonStyle(.plain)
-            .padding(.bottom, 84)
         }
     }
 }

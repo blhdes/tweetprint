@@ -94,7 +94,7 @@ struct WallView: View {
             .scrollDismissesKeyboard(.immediately)
             .overlay {
                 if posts.isEmpty {
-                    Welcome { rescuing = true }
+                    Welcome(reading: adding.reading > 0) { rescuing = true }
                 } else if shown.isEmpty {
                     Text("Nothing with “\(query)”").font(.title3.weight(.medium)).multilineTextAlignment(.center).padding(.horizontal, 40)
                 }
