@@ -114,9 +114,18 @@ struct PostCanvas: View {
         line(AttributedString(text), face, size)
     }
 
-    private func line(_ text: AttributedString, _ face: Typeface, _ size: CGFloat) -> some View {
+    private func line(_ text: AttributedString, _ face: Typeface, _ size: CGFloat) -> some View { OneLine(text: text, face: face, size: size) }
+}
+
+/// One line, as tall as its capital letters. In the images and in the widget.
+struct OneLine: View {
+    let text: AttributedString
+    let face: Typeface
+    let size: CGFloat
+
+    var body: some View {
         let cap = FittedWords.capHeight * size
-        return Text(text)
+        Text(text)
             .font(Font(face.font(size)))
             .tracking(face.tracking * size)
             .lineLimit(1)
@@ -129,13 +138,31 @@ struct PostCanvas: View {
 struct PostImage: View {
     let canvas: PostCanvas
     let width: CGFloat
+    /// Where the three styles are side by side, VoiceOver says which one it is.
+    var saysStyle = false
 
     var body: some View {
         canvas
             .scaleEffect(width / PostCanvas.width, anchor: .topLeading)
             .frame(width: width, height: width * canvas.format.ratio, alignment: .topLeading)
             .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: canvas.content.text))
-            .accessibilityValue(Text(verbatim: canvas.content.name))
+            .accessibilityLabel(Text(verbatim: canvas.content.text.isEmpty ? String(localized: "Photo") : canvas.content.text))
+            .accessibilityValue(Text(verbatim: details))
+    }
+
+    private var details: String {
+        let content = canvas.content, author = content.name.isEmpty ? content.handle : content.name
+        let photo = content.photo != nil && !content.text.isEmpty ? String(localized: "With a photo") : ""
+        return [author, photo, saysStyle ? canvas.style.name : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+}
+
+private extension PostStyle {
+    var name: String {
+        switch self {
+        case .classic: String(localized: "Classic")
+        case .poster: String(localized: "Poster")
+        case .mono: String(localized: "Mono")
+        }
     }
 }

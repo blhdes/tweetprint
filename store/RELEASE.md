@@ -81,3 +81,4 @@
 
 - 2026-12-23: renamed to Postprint. `audit.sh`: the app was also being built for iPad (XcodeGen adds it to each target), fixed: iPhone only. Its ❌ about file timestamps is a false alarm: `creationDate` is the one of a photo (`PHAsset`), not of a file.
 - 2026-12-23: copy in 8 locales, privacy policy and support page written. Nothing sent to Apple, nothing published.
+- 2026-12-23: general review, 13 fixes (saving before deleting, repeated posts, posts that came out cut, the first reading, privacy page, accessibility). Checked on the Mac only. On the iPhone, look first at how long the first reading takes after installing.

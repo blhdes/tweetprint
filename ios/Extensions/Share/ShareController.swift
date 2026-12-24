@@ -40,7 +40,7 @@ struct SharedScreenshot: View {
             } else if let problem {
                 Text(problem).font(.title3.weight(.medium)).multilineTextAlignment(.center).padding(.horizontal, 40)
             } else {
-                ProgressView()
+                ProgressView().overlay(alignment: .top) { GettingReady().multilineTextAlignment(.center).frame(width: 280).offset(y: 32) }
             }
         }
         .overlay(alignment: .bottomLeading) {
@@ -72,6 +72,9 @@ struct SharedScreenshot: View {
                 let capture = try await Capture.read(data)
                 try Inbox.finish(place, as: Inbox.Item(capture))
                 self.capture = capture
+            } catch Capture.Problem.noAnswer {
+                // It stays in the inbox, and the app reads it.
+                problem = "This is taking too long. Open Postprint and it will finish there."
             } catch let error as Capture.Problem {
                 Inbox.remove(place)
                 problem = error.message
@@ -84,10 +87,9 @@ struct SharedScreenshot: View {
 
     private func copy(_ capture: Capture) {
         let canvas = PostCanvas(content: PostContent(capture.reading), style: .classic, dark: scheme == .dark, look: look)
-        let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).png")
         do {
-            try Exporter.export(canvas, to: file)
-            UIPasteboard.general.setData(try Data(contentsOf: file), forPasteboardType: UTType.png.identifier)
+            guard let image = try Exporter.image(canvas).encoded(as: .png) else { throw Exporter.Failed() }
+            UIPasteboard.general.setData(image, forPasteboardType: UTType.png.identifier)
             copied = true
         } catch {
             print("SharedScreenshot: copying the image failed: \(error)")

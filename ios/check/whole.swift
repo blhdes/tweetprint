@@ -1,0 +1,71 @@
+// Checks that a post comes out whole when the author writes hours, scores or
+// lists of numbers, which look like the date and the counters of X, and that a
+// symbol at the edge of the screen doesn't close the app.
+import AppKit
+
+let ink = NSColor(srgbRed: 0.059, green: 0.078, blue: 0.098, alpha: 1), dim = NSColor(srgbRed: 0.325, green: 0.392, blue: 0.443, alpha: 1)
+
+func page(_ body: ((String, CGFloat, CGFloat, CGFloat, NSFont.Weight, NSColor) -> Void) -> Void) -> CGImage {
+    let k: CGFloat = 3, w = 402 * k, h = 874 * k
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(w), pixelsHigh: Int(h), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+    let cg = NSGraphicsContext.current!.cgContext
+    NSColor.white.setFill(); cg.fill(CGRect(x: 0, y: 0, width: w, height: h))
+    cg.translateBy(x: 0, y: h); cg.scaleBy(x: k, y: -k)
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)
+    body { text, x, y, size, weight, color in
+        NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color]).draw(at: NSPoint(x: x, y: y))
+    }
+    return rep.cgImage!
+}
+
+/// `next`: the post below, as in the timeline.
+func post(_ lines: [String], next: Bool) -> CGImage {
+    page { text in
+        func face(_ y: CGFloat) { NSColor(srgbRed: 0.2, green: 0.4, blue: 0.42, alpha: 1).setFill(); NSBezierPath(ovalIn: NSRect(x: 16, y: y, width: 40, height: 40)).fill() }
+        face(70)
+        text("Nombre de ejemplo", 64, 71, 16, .bold, ink)
+        text(next ? "@ejemplo1 · 2 h" : "@ejemplo1", next ? 218 : 64, next ? 71 : 91, next ? 16 : 15, .regular, dim)
+        let left: CGFloat = next ? 64 : 16
+        var y: CGFloat = next ? 93 : 124
+        for line in lines { if !line.isEmpty { text(line, left, y, 17, .regular, ink) }; y += 23 }
+        text(next ? "12     3     48     1.204" : "18:42 · 23 dic 2026 · 1.204 visualizaciones", left, y + 14, 14, .regular, dim)
+        guard next else { return }
+        face(y + 60)
+        text("Otra persona", 64, y + 61, 16, .bold, ink); text("@ejemplo2 · 3 h", 172, y + 61, 16, .regular, dim)
+        text("Esto es de otro post.", 64, y + 83, 17, .regular, ink)
+    }
+}
+
+@main struct Check {
+    static func main() throws {
+        var bad = 0
+        let posts = [
+            ["Hoy he salido a andar", "sin el móvil y sin prisa."],
+            ["Vaya partido el de hoy.", "3 - 1", "Y todavía queda la vuelta."],
+            ["Mañana en la plaza:", "• 10:00 Apertura", "• 11:30 Taller de pan", "• 18:00 Concierto", "Entrada libre."],
+            ["• 10:00 Apertura", "• 11:30 Taller de pan", "Os esperamos."],
+            ["Nos vimos a las 18:30 en 2024", "y no hemos vuelto a hablar."],
+            ["Los años buenos:", "1998, 2004, 2011", "Los demás, regular."],
+            ["Espera un momento", "", "", "", "Ya está."],
+            ["Espera un momento", "", "", "", "", "", "Un poco más.", "", "Ya está."],
+        ]
+        for lines in posts {
+            for next in [false, true] {
+                let r = try ScreenshotReader.read(post(lines, next: next), cpuOnly: true)
+                // How the lines are joined is another matter: here, only the words.
+                func words(_ text: String) -> [Substring] { text.split(whereSeparator: \.isWhitespace) }
+                if r.isPost, r.handle == "ejemplo1", words(r.text) == words(lines.joined(separator: "\n")) { continue }
+                bad += 1
+                print("MAL", next ? "timeline" : "post", lines, "→", r.isPost, r.text.debugDescription)
+            }
+        }
+        // The one that closed the app: a "+" cut by the right edge, under an "@".
+        for (symbol, x) in [("+", 388.0), ("+", 392), ("+", 396), ("›", 392), ("•", 394), ("+.", 390)] {
+            let edge = page { text in text("@ejemplo1 mira", 216, 160, 30, .regular, ink); text("@ejemplo2 · 2 h", 306, 643, 11, .regular, ink); text(symbol, x, 692, 24, .regular, ink) }
+            _ = try ScreenshotReader.read(edge, cpuOnly: true)
+        }
+        print(bad == 0 ? "OK" : "\(bad) mal")
+        if bad > 0 { exit(1) }
+    }
+}

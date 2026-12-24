@@ -11,10 +11,11 @@ nonisolated extension PostParser {
         var body: [Line] = []
         for row in rows(below) {
             if let previous = body.last {
-                // Far below the last line, with no photo in between: something else.
+                // Below a photo, or far below the last line: something else,
+                // unless the author left those lines empty.
                 let gap = row.box.minY - previous.box.maxY
                 let crossesPhoto = photo.map { $0.minY > previous.box.midY && $0.maxY < row.box.midY } ?? false
-                if crossesPhoto || gap > previous.box.height * 3.5 { break }
+                if crossesPhoto || (gap > previous.box.height * 3.5 && !continues(row, body[0])) { break }
             } else if isGray(row), !isDate(row.text), row.box.minY - author.bottom < row.box.height * 2 {
                 // "Replying to @example", between the author and the text.
                 continue
@@ -35,6 +36,15 @@ nonisolated extension PostParser {
         return true
     }
 
+    /// The same black or white, the same margin and about the same size as the
+    /// words before it.
+    private func continues(_ row: Line, _ first: Line) -> Bool {
+        isStrong(row) && abs(row.box.minX - first.box.minX) < CGFloat(map.width) * 0.02 && (0.7...1.4).contains(row.box.height / first.box.height)
+    }
+
+    /// Black on white or white on black, as X writes the words of a post.
+    private func isStrong(_ row: Line) -> Bool { (map.strength(row.box) ?? 0) > 0.5 }
+
     /// "18:42 · 23 dic 2026", in any language: a time, and a year or a dot.
     func isDate(_ text: String) -> Bool {
         text.count < 80 && text.contains(#/(?:^|\D)\d{1,2}[:.]\d{2}(?:\D|$)/#) && text.contains(#/\b20\d\d\b|20\d\d年|[·•・]/#)
@@ -48,7 +58,11 @@ nonisolated extension PostParser {
 
     private func isFooter(_ row: Line, after previous: Line?, of author: Author) -> Bool {
         let text = row.text
-        if isDate(text) || isGray(row) { return true }
+        if isGray(row) { return true }
+        // X's date and counters are gray. In black, "3 - 1", "10:00 · Taller"
+        // or "1998, 2004" were written by the author.
+        if isStrong(row) { return isReply(row, to: author) }
+        if isDate(text) { return true }
         // Only counters: "312  1,2 mil  9.871".
         let leftovers = text.replacing(#/[\d.,]+\s?(mil|mill|mi|Mio|Mln|Tsd|K|k|M|B|万|亿|萬|億)?\b/#, with: "")
         let numbers = text.matches(of: #/\d[\d.,]*/#).count
@@ -56,8 +70,13 @@ nonisolated extension PostParser {
         // Blue buttons under the text.
         let start = text.lowercased().drop { !$0.isLetter }
         if map.isColorful(row.box), Self.buttons.contains(where: start.hasPrefix) { return true }
-        // Someone else's reply. In the timeline the text sits beside the
-        // author's own picture, or beside the line that joins a thread.
+        return isReply(row, to: author)
+    }
+
+    /// Someone else's. In the timeline the text sits beside the author's own
+    /// picture, or beside the line that joins a thread.
+    private func isReply(_ row: Line, to author: Author) -> Bool {
+        let text = row.text
         guard let match = text.firstMatch(of: Self.handle), let other = avatar(leftOf: row.box, from: row.box) else { return false }
         if let own = author.avatar, own.intersects(other.box) { return false }
         return other.seen || text[match.range.upperBound...].contains(#/^\s*[·•・]/#)

@@ -18,6 +18,9 @@ import UniformTypeIdentifiers
     private var styleName: String
     /// Nil follows the iPhone's light or dark mode.
     var dark: Bool?
+    /// The author and the words as they were read, before fixing anything, to
+    /// know the post if it's captured again.
+    private(set) var readAs: String = ""
 
     init(_ reading: Reading, date: Date = .now, screenshot: String? = nil, original: Data? = nil) {
         text = reading.text
@@ -29,6 +32,17 @@ import UniformTypeIdentifiers
         self.screenshot = screenshot
         self.original = original
         styleName = PostStyle.classic.rawValue
+        readAs = Self.key(handle: reading.handle, text: reading.text)
+    }
+
+    static func key(handle: String, text: String) -> String { handle.lowercased() + "\n" + text }
+
+    /// Two posts can say the same, or nothing, with different photos.
+    func hasSamePhoto(as other: Post) -> Bool {
+        guard let photo, let theirs = other.photo else { return !text.isEmpty || (photo == nil && other.photo == nil) }
+        if photo == theirs { return true }
+        guard let mine = Pictures.image(photo), let picture = Pictures.image(theirs) else { return false }
+        return mine.looksLike(picture)
     }
 
     var style: PostStyle {

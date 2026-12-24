@@ -9,7 +9,7 @@ struct ShareView: View {
     @SavedLook private var look
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        ShareSheet(height: post.original == nil ? 320 : 374) {
             LightOrDark(dark: dark) { post.dark = $0 }
             ForEach(PageFormat.allCases) { format in
                 let file = image(format)
@@ -26,10 +26,6 @@ struct ShareView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 28)
-        .padding(.top, 24)
-        .presentationDetents([.height(post.original == nil ? 320 : 374)])
     }
 
     private func image(_ format: PageFormat) -> SharedImage {
@@ -38,6 +34,27 @@ struct ShareView: View {
 
     private func row(_ format: PageFormat) -> some View {
         FormatRow(ratio: format.ratio, title: format.title, detail: format == .print ? "A4" : "\(Int(format.size.width)) × \(Int(format.size.height))")
+    }
+}
+
+/// As tall as its rows. With big text it grows, and scrolls if it has to.
+struct ShareSheet<Rows: View>: View {
+    let height: CGFloat
+    @ViewBuilder let rows: Rows
+    @ScaledMetric private var scale: CGFloat = 1
+
+    var body: some View {
+        GeometryReader { sheet in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) { rows }
+                    .padding(.horizontal, 28)
+                    .padding(.top, 24)
+                    .frame(minHeight: sheet.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .buttonStyle(.plain)
+        .presentationDetents([.height(height * max(scale, 1))])
     }
 }
 
@@ -106,10 +123,25 @@ private extension PageFormat {
 }
 
 /// Files are made only once the person has picked where to send them.
-private func newFile(_ name: String, _ fileExtension: String) throws -> URL {
-    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    return folder.appending(path: "\(name).\(fileExtension)")
+enum SharedFiles {
+    private static let folder = FileManager.default.temporaryDirectory.appending(path: "shared")
+
+    static func new(_ name: String, _ fileExtension: String) throws -> URL {
+        let place = folder.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+        return place.appending(path: "\(name).\(fileExtension)")
+    }
+
+    /// Whoever got them has their own copy. Called when the app opens and when
+    /// a post is deleted, so nothing of it stays behind.
+    static func clear() {
+        guard FileManager.default.fileExists(atPath: folder.path) else { return }
+        do {
+            try FileManager.default.removeItem(at: folder)
+        } catch {
+            print("SharedFiles: the files made to share can't be removed: \(error)")
+        }
+    }
 }
 
 struct SharedImage: Transferable {
@@ -117,7 +149,7 @@ struct SharedImage: Transferable {
     let name: String
 
     @MainActor private func write() throws -> SentTransferredFile {
-        let url = try newFile(name, "png")
+        let url = try SharedFiles.new(name, "png")
         try Exporter.export(canvas, to: url)
         return SentTransferredFile(url)
     }
@@ -132,7 +164,7 @@ struct SharedSheets: Transferable {
     let name: String
 
     @MainActor private func write() throws -> SentTransferredFile {
-        let url = try newFile(name, "pdf")
+        let url = try SharedFiles.new(name, "pdf")
         try Exporter.sheets(canvases, to: url)
         return SentTransferredFile(url)
     }
@@ -149,7 +181,7 @@ struct SharedVideo: Transferable {
     @MainActor private func write() async throws -> SentTransferredFile {
         guard let picture = CGImage.decode(screenshot) else { throw Capture.Problem.cantOpen }
         let reading = try await ScreenshotReader.readInBackground(picture)
-        let url = try newFile(clean.name, "mp4")
+        let url = try SharedFiles.new(clean.name, "mp4")
         try await CleaningVideo(screenshot: picture, reading: reading, clean: Exporter.image(clean.canvas)).write(to: url)
         return SentTransferredFile(url)
     }

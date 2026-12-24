@@ -23,20 +23,29 @@ extension Post {
 }
 
 extension ModelContext {
-    /// Saves a post, unless the same words by the same author are already
-    /// there: then that one, with what was fixed or chosen in it, comes first.
-    func keep(_ post: Post) -> Post {
-        let (text, handle) = (post.text, post.handle)
+    /// Saves a post, unless it's already there: then that one, with what was
+    /// fixed or chosen in it, comes first. When this returns, it's on the disk.
+    func keep(_ post: Post) throws -> Post {
+        let kept = known(post) ?? post
+        if kept === post {
+            insert(post)
+        } else {
+            kept.createdAt = max(kept.createdAt, post.createdAt)
+            kept.original = kept.original ?? post.original
+            kept.photo = kept.photo ?? post.photo
+        }
+        try save()
+        return kept
+    }
+
+    private func known(_ post: Post) -> Post? {
+        let (readAs, text, handle) = (post.readAs, post.text, post.handle)
         do {
-            if let known = try fetch(FetchDescriptor<Post>(predicate: #Predicate { $0.text == text && $0.handle == handle })).first {
-                known.createdAt = max(known.createdAt, post.createdAt)
-                known.original = known.original ?? post.original
-                return known
-            }
+            return try fetch(FetchDescriptor<Post>(predicate: #Predicate { $0.readAs == readAs || ($0.text == text && $0.handle == handle) }))
+                .first { $0.hasSamePhoto(as: post) }
         } catch {
             print("ModelContext: looking for a repeated post failed, saving it anyway: \(error)")
+            return nil
         }
-        insert(post)
-        return post
     }
 }

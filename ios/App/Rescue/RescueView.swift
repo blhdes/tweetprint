@@ -13,6 +13,7 @@ struct RescueView: View {
     @SavedLook private var look
     @State private var rescue = Rescue()
     @State private var problem = false
+    @State private var unsaved = false
 
     private var dark: Bool { scheme == .dark }
 
@@ -60,12 +61,22 @@ struct RescueView: View {
                 if rescue.stage == .looking {
                     Button { rescue.stop() } label: { glassLabel("Stop") }
                 } else if !rescue.chosen.isEmpty {
-                    Button { withAnimation { rescue.save(in: store) } } label: { glassLabel("Save \(rescue.chosen.count)") }
+                    Button { save() } label: { glassLabel("Save \(rescue.chosen.count)") }
                 }
             }
             .buttonStyle(.glass)
             .padding(.trailing, 20)
             .padding(.bottom, 8)
+        }
+        .alert("They couldn't be saved", isPresented: $unsaved) { Button("OK") {} } message: { Text("Check that the iPhone has space left.") }
+    }
+
+    private func save() {
+        do {
+            try withAnimation { try rescue.save(in: store) }
+        } catch {
+            print("RescueView: saving what was found failed: \(error)")
+            unsaved = true
         }
     }
 
@@ -78,11 +89,19 @@ struct RescueView: View {
             title.font(.largeTitle.bold()).contentTransition(.numericText())
             Group {
                 if rescue.stage == .looking {
-                    Text("\(rescue.checked) of \(rescue.total). Nothing leaves this iPhone.").monospacedDigit()
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("\(rescue.checked) of \(rescue.total). Nothing leaves this iPhone.").monospacedDigit()
+                        GettingReady()
+                    }
                 } else if !rescue.found.isEmpty {
                     Text("Tap the ones you don't want.")
                 }
                 if rescue.stage == .choosing {
+                    if rescue.stuck {
+                        Text("The iPhone stopped reading. Close the app, open it and search again: it goes on from here.")
+                    } else if rescue.unread > 0 {
+                        Text("Couldn't be read: \(rescue.unread). The next search tries again.")
+                    }
                     if rescue.limited {
                         Text("Only the photos you gave access to were looked at.")
                     }

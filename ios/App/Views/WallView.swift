@@ -32,7 +32,14 @@ struct WallView: View {
         NavigationStack(path: $path) {
             wall
                 .background(Color.wall(dark: scheme == .dark))
-                .overlay(alignment: .bottom) { bar.padding(.horizontal, 20).padding(.bottom, 8) }
+                .overlay(alignment: .bottom) {
+                    VStack(spacing: 12) {
+                        if adding.reading > 0 { GettingReady(onGlass: true).multilineTextAlignment(.center) }
+                        bar
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+                }
                 .sheet(isPresented: $settings) {
                     rescuing = rescueNext
                     rescueNext = false
@@ -50,8 +57,8 @@ struct WallView: View {
                 }
         }
         .overlay {
-            if let capture = adding.capture {
-                CleaningView(capture: capture) { finish(capture) }
+            if let capture = adding.captures.first {
+                CleaningView(capture: capture) { finish(capture) }.id(capture.id)
             }
         }
         .onChange(of: picked) { _, item in
@@ -111,8 +118,20 @@ struct WallView: View {
         .contextMenu {
             if chosen == nil {
                 Button("Select several", systemImage: "square.grid.2x2") { withAnimation { chosen = [post] } }
-                Button("Delete", systemImage: "trash", role: .destructive) { withAnimation { store.delete(post) } }
+                Button("Delete", systemImage: "trash", role: .destructive) { delete(post) }
             }
+        }
+    }
+
+    /// Everywhere: also from the widget and from the files made to share it.
+    private func delete(_ post: Post) {
+        Shelf.remove(post.createdAt)
+        SharedFiles.clear()
+        withAnimation { store.delete(post) }
+        do {
+            try store.save()
+        } catch {
+            print("WallView: deleting a post failed: \(error)")
         }
     }
 
@@ -141,10 +160,13 @@ struct WallView: View {
             HStack(spacing: 12) {
                 round("gearshape", "Settings") { settings = true }
                 if posts.count > 6 || !query.isEmpty { SearchField(query: $query) } else { Spacer() }
-                PhotosPicker(selection: $picked, matching: .screenshots) { symbol("plus") }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .accessibilityLabel("Add a screenshot")
+                PhotosPicker(selection: $picked, matching: .screenshots) {
+                    if adding.reading > 0 { ProgressView().frame(width: 32, height: 32) } else { symbol("plus") }
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .accessibilityLabel("Add a screenshot")
+                .accessibilityValue(adding.reading > 0 ? Text("Reading") : Text(verbatim: ""))
             }
         }
     }
@@ -164,8 +186,8 @@ struct WallView: View {
 
     /// The clean image is already on screen: open its editor underneath.
     private func finish(_ capture: Capture) {
-        open(store.keep(Post(capture)))
-        withAnimation(.easeOut(duration: 0.3).delay(0.1)) { adding.capture = nil }
+        if let post = adding.save(capture, in: store) { open(post) }
+        withAnimation(.easeOut(duration: 0.3).delay(0.1)) { adding.next(after: capture) }
     }
 
     private func open(_ post: Post) {

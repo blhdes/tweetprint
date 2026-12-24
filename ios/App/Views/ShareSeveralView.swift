@@ -12,7 +12,7 @@ struct ShareSeveralView: View {
     private var dark: Bool { picked ?? (scheme == .dark) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        ShareSheet(height: 220) {
             LightOrDark(dark: dark) { picked = $0 }
             ShareLink(items: images) { SharePreview($0.name) } label: {
                 FormatRow(ratio: PageFormat.portrait.ratio, title: "Carousel", detail: "\(posts.count) × 1080 × 1350")
@@ -22,10 +22,6 @@ struct ShareSeveralView: View {
                 FormatRow(ratio: PageFormat.print.ratio, title: "Together, for printing", detail: "A4")
             }
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 28)
-        .padding(.top, 24)
-        .presentationDetents([.height(220)])
     }
 
     /// Numbered, so they keep their order wherever they are saved.

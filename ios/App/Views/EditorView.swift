@@ -23,7 +23,7 @@ struct EditorView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 0) {
                     ForEach(PostStyle.allCases) { style in
-                        PostImage(canvas: PostCanvas(content: post.content, style: style, dark: dark, look: look), width: width)
+                        PostImage(canvas: PostCanvas(content: post.content, style: style, dark: dark, look: look), width: width, saysStyle: true)
                             .contentShape(.rect)
                             .onTapGesture { correcting = true }
                             .accessibilityAddTraits(.isButton)

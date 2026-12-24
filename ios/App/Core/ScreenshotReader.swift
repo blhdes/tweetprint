@@ -86,8 +86,16 @@ nonisolated enum ScreenshotReader {
         return found.contains { $0.topCandidates(1).first?.string.contains(PostParser.handle) ?? false }
     }
 
-    /// Reading takes a moment, so it happens away from the screen's thread.
-    @concurrent static func readInBackground(_ image: CGImage) async throws -> Reading { try read(image) }
+    /// Reading takes a moment, so it happens away from the screen's thread. And
+    /// it can wait long for Vision, so it doesn't take up one of the few
+    /// threads that all the async work shares.
+    static func readInBackground(_ image: CGImage) async throws -> Reading { try await away { try read(image) } }
+
+    static func away<Answer: Sendable>(_ work: @escaping @Sendable () throws -> Answer) async throws -> Answer {
+        try await withCheckedThrowingContinuation { answer in
+            DispatchQueue.global(qos: .userInitiated).async { answer.resume(with: Result { try autoreleasepool { try work() } }) }
+        }
+    }
 
     /// Names are read as they are: correcting them turns "IA" into "lA".
     private static func recognize(_ image: CGImage, scale: Int = 1, cpuOnly: Bool, corrected: Bool = true, languages: [String]? = nil) throws -> [Line] {

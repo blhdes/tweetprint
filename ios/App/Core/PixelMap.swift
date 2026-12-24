@@ -42,11 +42,17 @@ nonisolated struct PixelMap {
         return max(abs(Int(bytes[i]) - background.r), abs(Int(bytes[i + 1]) - background.g), abs(Int(bytes[i + 2]) - background.b)) > 14
     }
 
+    /// The pixels between two edges. A box can start or end outside the image.
+    private func span(_ start: CGFloat, _ end: CGFloat, within all: Range<Int>) -> Range<Int> {
+        let first = min(max(Int(start), all.lowerBound), all.upperBound)
+        return first..<max(first, min(Int(end), all.upperBound))
+    }
+
     /// `true` if what is drawn in this box has color, unlike black or white text.
     func isColorful(_ box: CGRect) -> Bool {
         var ink = 0, colored = 0
-        for y in max(0, Int(box.minY))..<min(height, Int(box.maxY)) {
-            for x in max(0, Int(box.minX))..<min(width, Int(box.maxX)) where isInk(x, y) {
+        for y in span(box.minY, box.maxY, within: 0..<height) {
+            for x in span(box.minX, box.maxX, within: 0..<width) where isInk(x, y) {
                 let i = (y * width + x) * 4
                 let rgb = [bytes[i], bytes[i + 1], bytes[i + 2]].map(Int.init)
                 ink += 1
@@ -69,8 +75,8 @@ nonisolated struct PixelMap {
             return (abs(r + g + b - page), max(r, g, b) - min(r, g, b) > 70)
         }
         var strong = 0, plain = 0, colorful = 0
-        for y in max(0, Int(box.minY))..<min(height, Int(box.maxY)) {
-            for x in max(1, Int(box.minX))..<min(width - 1, Int(box.maxX)) where isInk(x, y) {
+        for y in span(box.minY, box.maxY, within: 0..<height) {
+            for x in span(box.minX, box.maxX, within: 1..<width - 1) where isInk(x, y) {
                 // Only the middle of each stroke: in a small screenshot the
                 // edges are soft, and a blue word would have gray ones.
                 let here = tone(x, y)

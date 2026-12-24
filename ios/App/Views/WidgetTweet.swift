@@ -42,7 +42,7 @@ struct WidgetTweet: View {
             if let words = Self.fitted(tweet, space, look) {
                 VStack(alignment: .leading, spacing: face.leading * words.size) {
                     ForEach(Array(words.lines.enumerated()), id: \.offset) { _, line in
-                        text(space.isLockScreen ? AttributedString(line) : Ink.paint(line, look.ink, dark: dark), face, words.size)
+                        OneLine(text: space.isLockScreen ? AttributedString(line) : Ink.paint(line, look.ink, dark: dark), face: face, size: words.size)
                             .fixedSize(horizontal: true, vertical: false)
                     }
                 }
@@ -52,7 +52,7 @@ struct WidgetTweet: View {
                 if !space.isLockScreen, style == .classic, let avatar = tweet.avatar.flatMap(CGImage.decode) {
                     Image(decorative: avatar, scale: 1).resizable().scaledToFill().frame(width: space.foot, height: space.foot).clipShape(.circle)
                 }
-                if !tweet.handle.isEmpty { text(AttributedString("@" + tweet.handle), style.signatureFace(look.font), 11).opacity(0.6) }
+                if !tweet.handle.isEmpty { OneLine(text: AttributedString("@" + tweet.handle), face: style.signatureFace(look.font), size: 11).opacity(0.6) }
             }
             .frame(height: space.foot)
         }
@@ -61,15 +61,5 @@ struct WidgetTweet: View {
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: tweet.text))
         .accessibilityValue(Text(verbatim: tweet.name))
-    }
-
-    private func text(_ text: AttributedString, _ face: Typeface, _ size: CGFloat) -> some View {
-        let cap = FittedWords.capHeight * size
-        return Text(text)
-            .font(Font(face.font(size)))
-            .tracking(face.tracking * size)
-            .lineLimit(1)
-            .alignmentGuide(.top) { $0[.firstTextBaseline] - cap }
-            .frame(height: cap, alignment: .top)
     }
 }

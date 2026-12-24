@@ -15,7 +15,7 @@ nonisolated enum Shelf {
     }
 
     private static var file: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedFolder.id)?.appending(path: "shelf")
+        SharedFolder.url?.appending(path: "shelf")
     }
 
     static func tweets() -> [Tweet] {
@@ -41,6 +41,9 @@ nonisolated enum Shelf {
             print("Shelf: the tweets for the widget can't be saved: \(error)")
         }
     }
+
+    /// A deleted post can't stay in the widget.
+    static func remove(_ date: Date) { put(tweets().filter { $0.date != date }) }
 
     /// Opens the app on that tweet.
     static func link(to date: Date) -> URL {
