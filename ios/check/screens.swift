@@ -5,16 +5,18 @@ import AppKit
 
 struct Speech {
     let code, text, label, original, date, counters, reply, replying: String
+    /// "Show translation", and what the post's own page is called.
+    var show = "", title = "Post"
 }
 let speeches = [
-    Speech(code: "en", text: "The bread is better on Tuesdays and nobody in the village can tell you why.", label: "Translated from Spanish", original: "Show original", date: "5:13 PM · Dec 23, 2026 · 3.1M Views", counters: "539      4.8K      48K      602", reply: "I heard that!", replying: "Replying to"),
-    Speech(code: "es", text: "El pan está mejor los martes y nadie en el pueblo sabe decirte por qué.", label: "Traducido del inglés", original: "Ver original", date: "17:13 · 23 dic 2026 · 3,1 M Visualizaciones", counters: "539      4,8 mil      48 mil      602", reply: "¡Lo escuché!", replying: "Respondiendo a"),
-    Speech(code: "de", text: "Dienstags schmeckt das Brot besser und niemand im Dorf weiß, warum das so ist.", label: "Übersetzt aus dem Englischen", original: "Original anzeigen", date: "17:13 · 23. Dez. 2026 · 3,1 Mio. Mal angezeigt", counters: "539      4.820      48 Tsd.      602", reply: "Das habe ich gehört!", replying: "Antwort an"),
-    Speech(code: "fr", text: "Le pain est meilleur le mardi et personne au village ne sait expliquer pourquoi.", label: "Traduit de l’anglais", original: "Voir l’original", date: "17:13 · 23 déc. 2026 · 3,1 M vues", counters: "539      4,8 k      48 k      602", reply: "J’ai entendu !", replying: "En réponse à"),
-    Speech(code: "it", text: "Il pane è più buono il martedì e nessuno in paese sa dirti perché.", label: "Tradotto dall’inglese", original: "Mostra originale", date: "17:13 · 23 dic 2026 · 3,1 Mln visualizzazioni", counters: "539      4.820      48.200      602", reply: "Ti ho sentito!", replying: "In risposta a"),
-    Speech(code: "pt", text: "O pão é melhor às terças e ninguém na vila sabe dizer por quê.", label: "Traduzido do inglês", original: "Mostrar original", date: "17:13 · 23 de dez de 2026 · 3,1 mi visualizações", counters: "539      4,8 mil      48 mil      602", reply: "Eu ouvi isso!", replying: "Em resposta a"),
-    Speech(code: "ja", text: "火曜日のパンはいつもよりおいしいのに、その理由を知っている人は村に一人もいません。", label: "英語から翻訳", original: "原文を表示", date: "午後5:13 · 2026年12月23日 · 310万 件の表示", counters: "539      4,820      4.8万      602", reply: "聞こえたよ！", replying: "返信先:"),
-    Speech(code: "zh", text: "星期二的面包总是比平时更好吃，可是村子里没有一个人能告诉你这是为什么。", label: "翻译自英语", original: "显示原文", date: "下午5:13 · 2026年12月23日 · 310万 次查看", counters: "539      4,820      4.8万      602", reply: "我听到了！", replying: "回复"),
+    Speech(code: "en", text: "The bread is better on Tuesdays and nobody in the village can tell you why.", label: "Translated from Spanish", original: "Show original", date: "5:13 PM · Dec 23, 2026 · 3.1M Views", counters: "539      4.8K      48K      602", reply: "I heard that!", replying: "Replying to", show: "Show translation"),
+    Speech(code: "es", text: "El pan está mejor los martes y nadie en el pueblo sabe decirte por qué.", label: "Traducido del inglés", original: "Ver original", date: "17:13 · 23 dic 2026 · 3,1 M Visualizaciones", counters: "539      4,8 mil      48 mil      602", reply: "¡Lo escuché!", replying: "Respondiendo a", show: "Mostrar traducción"),
+    Speech(code: "de", text: "Dienstags schmeckt das Brot besser und niemand im Dorf weiß, warum das so ist.", label: "Übersetzt aus dem Englischen", original: "Original anzeigen", date: "17:13 · 23. Dez. 2026 · 3,1 Mio. Mal angezeigt", counters: "539      4.820      48 Tsd.      602", reply: "Das habe ich gehört!", replying: "Antwort an", show: "Übersetzung anzeigen"),
+    Speech(code: "fr", text: "Le pain est meilleur le mardi et personne au village ne sait expliquer pourquoi.", label: "Traduit de l’anglais", original: "Voir l’original", date: "17:13 · 23 déc. 2026 · 3,1 M vues", counters: "539      4,8 k      48 k      602", reply: "J’ai entendu !", replying: "En réponse à", show: "Voir la traduction"),
+    Speech(code: "it", text: "Il pane è più buono il martedì e nessuno in paese sa dirti perché.", label: "Tradotto dall’inglese", original: "Mostra originale", date: "17:13 · 23 dic 2026 · 3,1 Mln visualizzazioni", counters: "539      4.820      48.200      602", reply: "Ti ho sentito!", replying: "In risposta a", show: "Mostra traduzione"),
+    Speech(code: "pt", text: "O pão é melhor às terças e ninguém na vila sabe dizer por quê.", label: "Traduzido do inglês", original: "Mostrar original", date: "17:13 · 23 de dez de 2026 · 3,1 mi visualizações", counters: "539      4,8 mil      48 mil      602", reply: "Eu ouvi isso!", replying: "Em resposta a", show: "Mostrar tradução"),
+    Speech(code: "ja", text: "火曜日のパンはいつもよりおいしいのに、その理由を知っている人は村に一人もいません。", label: "英語から翻訳", original: "原文を表示", date: "午後5:13 · 2026年12月23日 · 310万 件の表示", counters: "539      4,820      4.8万      602", reply: "聞こえたよ！", replying: "返信先:", show: "翻訳を表示", title: "ポスト"),
+    Speech(code: "zh", text: "星期二的面包总是比平时更好吃，可是村子里没有一个人能告诉你这是为什么。", label: "翻译自英语", original: "显示原文", date: "下午5:13 · 2026年12月23日 · 310万 次查看", counters: "539      4,820      4.8万      602", reply: "我听到了！", replying: "回复", show: "显示翻译", title: "帖子"),
 ]
 
 enum Scene: String, CaseIterable {
@@ -27,7 +29,20 @@ enum Scene: String, CaseIterable {
     case thread
     /// Its own photo, with the date below.
     case photo
+    /// As X is since 2026: "Show translation" over the words, in the color each
+    /// person chose. With an emoji, and a handle that has low lines.
+    case asked
+    /// A photo that goes on below the screen, down to the box to answer: the
+    /// date isn't there.
+    case tall
+    /// The page of an answer: first the post it answers, and it quotes another
+    /// one that has a photo.
+    case answer
+
+    var handle: String { self == .asked ? "_ejemplo_1" : "ejemplo1" }
 }
+/// In points: where the photo of `tall` is cut.
+let cut: CGFloat = 734
 
 func draw(_ s: Speech, _ scene: Scene, dark: Bool) -> CGImage {
     let k: CGFloat = 3, w = 402 * k, h = 874 * k
@@ -62,10 +77,55 @@ func draw(_ s: Speech, _ scene: Scene, dark: Bool) -> CGImage {
         picture(64, body(s.reply, 64, y + 22, 17) + 10)
     }
 
-    let photoColor = rgb(51, 102, 107)
+    func title() {
+        let half = NSAttributedString(string: s.title, attributes: [.font: NSFont.systemFont(ofSize: 17, weight: .bold)]).size().width / 2
+        _ = text(s.title, 201 - half, 58, 17, ink, .bold)
+    }
+
+    let photoColor = rgb(51, 102, 107), pink = rgb(249, 24, 128)
     _ = text("9:41", 56, 20, 17, ink, .semibold)
-    round(90, photoColor)
+    if scene != .answer { round(90, photoColor) }
     switch scene {
+    case .asked:
+        title()
+        _ = text("Nombre de ejemplo", 64, 91, 16, ink, .bold)
+        _ = text("@" + scene.handle, 64, 111, 15, dim)
+        dim.setStroke(); let icon = NSBezierPath(ovalIn: NSRect(x: 18, y: 142, width: 11, height: 11)); icon.lineWidth = 1.5; icon.stroke()
+        _ = text(s.show, 36, 138, 14, pink)
+        // Nobody writes a space there in Japanese or Chinese.
+        let y = body(s.text + (["ja", "zh"].contains(s.code) ? "🥖" : " 🥖"), 16, 162, 17) + 14
+        _ = text(s.date, 16, y, 15, dim)
+        _ = text(s.counters, 40, y + 34, 14, dim)
+        other(y + 90)
+    case .tall:
+        title()
+        _ = text("Nombre de ejemplo", 64, 91, 16, ink, .bold)
+        _ = text("@ejemplo1", 64, 111, 15, dim)
+        let y = body(s.text, 16, 144, 19) + 14
+        _ = text(s.show, 16, y, 14, blue)
+        NSGradient(starting: rgb(60, 90, 120), ending: rgb(230, 160, 110))!.draw(in: NSRect(x: 16, y: y + 30, width: 370, height: cut - y - 30), angle: 90)
+        (dark ? rgb(32, 35, 39) : rgb(239, 243, 244)).setFill()
+        NSBezierPath(roundedRect: NSRect(x: 16, y: cut + 9, width: 370, height: 34), xRadius: 17, yRadius: 17).fill()
+        _ = text("Postea tu respuesta", 30, cut + 17, 14, dim)
+        for x in [40, 120, 200, 280, 360] as [CGFloat] { ink.setFill(); NSBezierPath(roundedRect: NSRect(x: x - 10, y: 800, width: 20, height: 18), xRadius: 5, yRadius: 5).fill() }
+    case .answer:
+        title()
+        dim.withAlphaComponent(0.5).setFill(); NSRect(x: 35, y: 134, width: 2, height: 52).fill()
+        round(90, rgb(120, 70, 60))
+        _ = text("@ejemplo2 · 3 h", text("Otra persona", 64, 91, 16, ink, .bold) + 4, 91, 16, dim)
+        _ = body(s.reply, 64, 113, 17)
+        round(190, photoColor)
+        _ = text("Nombre de ejemplo", 64, 191, 16, ink, .bold)
+        _ = text("@ejemplo1", 64, 211, 15, dim)
+        let y = body(s.text, 16, 244, 19) + 14
+        rgb(120, 110, 40).setFill(); NSBezierPath(ovalIn: NSRect(x: 28, y: y + 12, width: 20, height: 20)).fill()
+        _ = text("@ejemplo3 · 5 h", text("Alguien más", 54, y + 12, 15, ink, .bold) + 4, y + 12, 15, dim)
+        let end = body(s.reply, 28, y + 36, 15) + 10
+        NSGradient(starting: rgb(60, 90, 120), ending: rgb(230, 160, 110))!.draw(in: NSRect(x: 17, y: end, width: 368, height: 180), angle: 90)
+        dim.withAlphaComponent(0.4).setStroke()
+        NSBezierPath(roundedRect: NSRect(x: 16.5, y: y, width: 369, height: end + 180 - y), xRadius: 14, yRadius: 14).stroke()
+        _ = text(s.date, 16, end + 194, 15, dim)
+        _ = text(s.counters, 40, end + 228, 14, dim)
     case .page, .photo:
         _ = text("Nombre de ejemplo", 64, 91, 16, ink, .bold)
         _ = text("@ejemplo1 · 1 h", 64, 111, 15, dim)
@@ -123,7 +183,10 @@ func shrunk(_ image: CGImage) -> CGImage {
                     let r = try ScreenshotReader.read(image, cpuOnly: !args.contains("gpu"))
                     let expected = scene == .timeline ? "@ejemplo3 " + speech.text : scene == .thread ? speech.text + " @ejemplo3" : speech.text
                     all += 1
-                    if r.isPost, r.name == "Nombre de ejemplo", r.handle == "ejemplo1", r.avatar.map({ abs($0.width - side) <= max(4, side / 20) }) ?? false, (r.photo != nil) == (scene == .photo), same(r.text, expected) { continue }
+                    let hasPhoto = scene == .photo || scene == .tall
+                    // The box to answer isn't part of the photo.
+                    let end = r.photoBox.map { $0.maxY / CGFloat(image.width) * 402 } ?? 0
+                    if r.isPost, r.name == "Nombre de ejemplo", r.handle == scene.handle, r.avatar.map({ abs($0.width - side) <= max(4, side / 20) }) ?? false, (r.photo != nil) == hasPhoto, scene != .tall || abs(end - cut) < 8, same(r.text, expected) { continue }
                     // Small, compressed and in Japanese or Chinese, the last letter of
                     // a mention next to the words can fail. Known, and nothing is lost.
                     let known = small && scene == .thread && ["ja", "zh"].contains(speech.code) && r.text.hasPrefix(speech.text)

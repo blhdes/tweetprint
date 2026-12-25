@@ -49,7 +49,30 @@ nonisolated struct PixelMap {
     }
 
     /// `true` if what is drawn in this box has color, unlike black or white text.
-    func isColorful(_ box: CGRect) -> Bool {
+    func isColorful(_ box: CGRect) -> Bool { color(box) > 0.5 }
+
+    /// `true` if there is a black or white letter in this box, beside something
+    /// with color.
+    func holdsLetter(_ box: CGRect) -> Bool {
+        let rows = span(box.minY, box.maxY, within: 0..<height), columns = span(box.minX, box.maxX, within: 0..<width)
+        let colored = columns.filter { x in rows.contains { isInk(x, $0) && contrast(x, $0) == 0 } }
+        guard let first = colored.first, let last = colored.last else { return true }
+        return columns.count { x in (x < first - 2 || x > last + 2) && rows.contains { contrast(x, $0) > 0.5 } } > rows.count / 15
+    }
+
+    /// What is drawn in this box, from left to right, split wherever there is a
+    /// gap.
+    func blocks(in box: CGRect) -> [CGRect] {
+        let rows = span(box.minY, box.maxY, within: 0..<height)
+        return span(box.minX, box.maxX, within: 0..<width).reduce(into: []) { out, x in
+            guard let top = rows.first(where: { isInk(x, $0) }), let bottom = rows.last(where: { isInk(x, $0) }) else { return }
+            let column = CGRect(x: x, y: top, width: 1, height: bottom - top + 1)
+            if let last = out.last, column.minX - last.maxX < 2 { out[out.count - 1] = last.union(column) } else { out.append(column) }
+        }
+    }
+
+    /// How much of what is drawn in this box has color, from 0 to 1.
+    func color(_ box: CGRect) -> Double {
         var ink = 0, colored = 0
         for y in span(box.minY, box.maxY, within: 0..<height) {
             for x in span(box.minX, box.maxX, within: 0..<width) where isInk(x, y) {
@@ -59,7 +82,7 @@ nonisolated struct PixelMap {
                 if rgb.max()! - rgb.min()! > 70 { colored += 1 }
             }
         }
-        return ink > 0 && Double(colored) / Double(ink) > 0.5
+        return ink > 0 ? Double(colored) / Double(ink) : 0
     }
 
     /// `true` if this text is written in gray. Colored words don't count.
@@ -156,6 +179,18 @@ nonisolated struct PixelMap {
                 out[out.count - 1] = last.union(shape)
             } else { out.append(shape) }
         }
+    }
+
+    /// `true` if almost all of it is one color, like a button or a box to write
+    /// in. Tones that are almost the same count as one.
+    func isFlat(_ rows: Range<Int>, _ columns: Range<Int>) -> Bool {
+        var votes: [Int: Int] = [:], seen = 0
+        for y in rows { for x in stride(from: columns.lowerBound, to: columns.upperBound, by: 3) {
+            let i = (y * width + x) * 4, (r, g, b) = (Int(bytes[i]) / 8, Int(bytes[i + 1]) / 8, Int(bytes[i + 2]) / 8)
+            votes[r << 16 | g << 8 | b, default: 0] += 1
+            seen += 1
+        } }
+        return Double(votes.values.max() ?? 0) > Double(seen) * 0.75
     }
 
     /// How much of a row is drawn on, from 0 to 1.

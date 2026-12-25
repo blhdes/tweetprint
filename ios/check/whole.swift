@@ -1,9 +1,11 @@
 // Checks that a post comes out whole when the author writes hours, scores or
-// lists of numbers, which look like the date and the counters of X, and that a
-// symbol at the edge of the screen doesn't close the app.
+// lists of numbers, which look like the date and the counters of X, that emojis
+// don't leave letters behind or take any with them, and that a symbol at the
+// edge of the screen doesn't close the app.
 import AppKit
 
 let ink = NSColor(srgbRed: 0.059, green: 0.078, blue: 0.098, alpha: 1), dim = NSColor(srgbRed: 0.325, green: 0.392, blue: 0.443, alpha: 1)
+let blue = NSColor(srgbRed: 0.114, green: 0.608, blue: 0.941, alpha: 1)
 
 func page(_ body: ((String, CGFloat, CGFloat, CGFloat, NSFont.Weight, NSColor) -> Void) -> Void) -> CGImage {
     let k: CGFloat = 3, w = 402 * k, h = 874 * k
@@ -28,7 +30,7 @@ func post(_ lines: [String], next: Bool) -> CGImage {
         text(next ? "@ejemplo1 · 2 h" : "@ejemplo1", next ? 218 : 64, next ? 71 : 91, next ? 16 : 15, .regular, dim)
         let left: CGFloat = next ? 64 : 16
         var y: CGFloat = next ? 93 : 124
-        for line in lines { if !line.isEmpty { text(line, left, y, 17, .regular, ink) }; y += 23 }
+        for line in lines { if !line.isEmpty { text(line, left, y, 17, .regular, line.hasPrefix("#") ? blue : ink) }; y += 23 }
         text(next ? "12     3     48     1.204" : "18:42 · 23 dic 2026 · 1.204 visualizaciones", left, y + 14, 14, .regular, dim)
         guard next else { return }
         face(y + 60)
@@ -59,6 +61,24 @@ func post(_ lines: [String], next: Bool) -> CGImage {
                 bad += 1
                 print("MAL", next ? "timeline" : "post", lines, "→", r.isPost, r.text.debugDescription)
             }
+        }
+        // Vision doesn't know emojis, so they never come in. And no letter goes
+        // with them, however short the word.
+        let withEmoji = [
+            (["TÚ SÍ que lo sabes y ÉL no", "50 % para W o M, y ya", "#EsAsí"], "TÚ SÍ que lo sabes y ÉL no 50 % para W o M, y ya #EsAsí"),
+            (["Hoy pan de pueblo🥖 con café", "jajaja😂😂😂 no puede ser"], "Hoy pan de pueblo con café jajaja no puede ser"),
+            (["Hoy pan 🥖 y café ☕️ en la plaza", "y a casa 🏠"], "Hoy pan y café en la plaza y a casa"),
+            (["🥖Pan recién hecho", "Vamos equipo💪🏽🔥 que ya queda"], "Pan recién hecho Vamos equipo que ya queda"),
+            (["Pan 🥖 & queso 🧀 a las 5", "A Eva le va 🔥 o no"], "Pan & queso a las 5 A Eva le va o no"),
+            (["火曜日のパン🥖はおいしい", "今日もいい天気☀️"], "火曜日のパンはおいしい今日もいい天気"),
+            (["新しいお店です", "#東京20 #パン屋"], "新しいお店です#東京20#パン屋"),
+        ]
+        for (lines, expected) in withEmoji {
+            let r = try ScreenshotReader.read(post(lines, next: false), cpuOnly: true)
+            func letters(_ text: String) -> String { text.filter { !$0.isWhitespace }.replacing("＃", with: "#") }
+            if letters(r.text) == letters(expected) { continue }
+            bad += 1
+            print("MAL", lines, "→", r.text.debugDescription)
         }
         // The one that closed the app: a "+" cut by the right edge, under an "@".
         for (symbol, x) in [("+", 388.0), ("+", 392), ("+", 396), ("›", 392), ("•", 394), ("+.", 390)] {

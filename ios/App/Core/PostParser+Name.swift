@@ -6,9 +6,13 @@ nonisolated extension PostParser {
     /// company logo next to it and the handle get in the way: they are read as
     /// letters, or make the whole name disappear. None of them has the color
     /// of the name, so only what has it is copied to a clean image.
-    func readName(handle: CGRect, avatar: CGRect?, first seen: String) throws -> (text: String, box: CGRect)? {
+    func readName(handle: CGRect, avatar: CGRect?, first seen: String, from margin: CGFloat) throws -> (text: String, box: CGRect)? {
         guard let avatar else { return nil }
-        let height = Int(handle.height), left = Int(avatar.maxX) + 4
+        // A picture as black as the page seems narrower than it is, and the
+        // rest of it would pass for letters. What was read first says where the
+        // name starts, unless it's only the logo, further away.
+        let height = Int(handle.height), isBeside = margin - avatar.maxX < width * 0.06
+        let left = max(Int(avatar.maxX) + 4, isBeside ? Int(margin) - height / 4 : 0)
         // In the timeline the name is on the row of the handle; in the post's
         // own page, on the row above.
         let sameRow = Int(handle.minX) - left > height

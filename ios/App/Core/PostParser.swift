@@ -11,8 +11,10 @@ nonisolated struct PostParser {
     /// Reads a small drawing of the name.
     let read: (CGImage) throws -> [Line]
 
-    static var handle: Regex<(Substring, Substring)> { #/@\s?([A-Za-z0-9_]{1,15})/# }
-    private var width: CGFloat { CGFloat(map.width) }
+    /// With the other alphabets' letters that look like ours, and an "l" read
+    /// as a line: see `latin`.
+    static var handle: Regex<(Substring, Substring)> { #/@\s?((?:[A-Za-z0-9_ØøАВЕКМНОРСТУХаеорсух]|\|(?=[A-Za-z0-9_])){1,15})/# }
+    var width: CGFloat { CGFloat(map.width) }
 
     func parse() throws -> Reading {
         var reading = Reading()
@@ -36,7 +38,7 @@ nonisolated struct PostParser {
 
         let photo = findPhoto(below: author.bottom).flatMap { belongs($0, to: author) ? $0 : nil }
         let body = bodyRows(of: author, photo: photo)
-        reading.text = LinkCleaner.clean(join(body))
+        reading.text = LinkCleaner.clean(Self.inOneAlphabet(withQuote(join(body))))
         // Links fade away with the rest.
         for (i, row) in body.enumerated() {
             let endsInLink = LinkCleaner.isLink(row.text.lastWord)
@@ -56,135 +58,18 @@ nonisolated struct PostParser {
     }
 
     /// A chat or a channel page can also have a picture, a name and an "@".
-    /// Only a post says when: next to the handle, or under the text.
+    /// Only a post says when: next to the handle, or under the text. With a
+    /// tall photo the date is off the screen, but the page still has its title.
     private func isPost(_ author: Author, _ reading: Reading) -> Bool {
         guard author.avatar != nil, !reading.name.isEmpty, !reading.text.isEmpty || reading.photo != nil,
               author.after.count(where: \.isLetter) <= 14 else { return false }
-        return author.after.contains(where: \.isNumber) || lines.contains { $0.box.minY > author.bottom && isDate($0.text) }
+        return author.after.contains(where: \.isNumber) || lines.contains { $0.box.minY > author.bottom && isDate($0.text) || isTitle($0) }
     }
 
-    // MARK: Author
-
-    struct Author {
-        var name: String
-        var handle: String
-        var avatar: CGRect?
-        /// Where the author's lines end and the text may start.
-        var bottom: CGFloat
-        var boxes: [CGRect]
-        /// What follows the handle: "· 2 h".
-        var after = ""
-    }
-
-    /// The first "@handle" with a round picture on its left. Mentions inside
-    /// the text have none, so they never pass for the author.
-    private func findAuthor() throws -> Author? {
-        let candidates = lines.compactMap { line -> (author: Author, handle: CGRect)? in
-            guard let match = line.text.firstMatch(of: Self.handle) else { return nil }
-            let place = line.handle ?? line.box
-            let after = String(line.text[match.range.upperBound...])
-            let handle = String(match.1)
-            let before = String(line.text[..<match.range.lowerBound])
-            if before.count(where: \.isLetter) > 0 {
-                // "Replying to @example" is gray, and names never are.
-                if map.isGray(CGRect(x: line.box.minX, y: line.box.minY, width: max(0, place.minX - line.box.minX), height: line.box.height)) { return nil }
-                // One line, as in the timeline: "Name @handle · 2 h".
-                return (Author(name: cleanName(before), handle: handle, avatar: avatar(leftOf: line.box, from: line.box)?.box, bottom: line.box.maxY, boxes: [line.box], after: after), place)
-            }
-            // Two lines, as in the post's own page: the name sits right above.
-            let above = lines.last {
-                $0.box.maxY <= line.box.midY && line.box.minY - $0.box.maxY < line.box.height * 1.2
-                    && abs($0.box.minX - line.box.minX) < width * 0.05
-            }
-            let boxes = [above.map { hasBadge($0) ? beforeLastWord($0) : $0.box }, line.box].compactMap { $0 }
-            return (Author(name: above.map(nameWithoutBadge) ?? "", handle: handle, avatar: avatar(leftOf: line.box, from: above?.box ?? line.box)?.box, bottom: line.box.maxY, boxes: boxes, after: after), place)
-        }
-        guard let found = candidates.first(where: { $0.author.avatar != nil }) ?? candidates.first else { return nil }
-        var author = found.author
-        author.handle = fixZeros(in: author.handle, at: found.handle, after: author.avatar?.maxX ?? 0)
-        if let name = try readName(handle: found.handle, avatar: author.avatar, first: author.name) {
-            author.name = name.text
-            author.boxes = [name.box, found.handle]
-        }
-        return author
-    }
-
-    /// The verified badge is read as a stray letter ("v", "•"). It has color
-    /// and the name doesn't, so "Henry V" keeps its V.
-    private func nameWithoutBadge(_ line: Line) -> String {
-        guard hasBadge(line), let space = line.text.lastIndex(of: " ") else { return cleanName(line.text) }
-        return cleanName(String(line.text[..<space]))
-    }
-
-    private func hasBadge(_ line: Line) -> Bool {
-        guard let last = line.lastWord else { return false }
-        return line.text.lastWord.count <= 2 && map.isColorful(last)
-    }
-
-    private func beforeLastWord(_ line: Line) -> CGRect {
-        guard let last = line.lastWord else { return line.box }
-        return CGRect(x: line.box.minX, y: line.box.minY, width: max(0, last.minX - line.box.minX - 8), height: line.box.height)
-    }
-
-    func cleanName(_ raw: String) -> String {
-        raw.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "•·●©®✓✔°*")))
-    }
-
-    /// `seen` is false when the picture has no visible edge and its place is a guess.
-    func avatar(leftOf handle: CGRect, from top: CGRect) -> (box: CGRect, seen: Bool)? {
-        let right = Int(min(handle.minX, top.minX)) - 4
-        guard right > map.width / 25 else { return nil }
-        let columns = 0..<right
-        func used(_ y: Int) -> Bool { y >= 0 && y < map.height && columns.contains { map.isInk($0, y) } }
-
-        var y0 = Int(top.midY)
-        guard used(y0) else { return nil }
-        var y1 = y0
-        while used(y0 - 1) { y0 -= 1 }
-        while used(y1 + 1) { y1 += 1 }
-        // A thread draws a line under the picture: measure it on its top part.
-        let sample = y0...min(y1, y0 + map.width / 6)
-        let inked = columns.filter { x in sample.contains { map.isInk(x, $0) } }
-        guard let x0 = inked.first, var x1 = inked.last else { return nil }
-        // Vision may place the handle over the picture: go on to its edge.
-        while x1 >= right - 1, x1 + 1 < map.width, x1 - x0 < map.width / 5, sample.contains(where: { map.isInk(x1 + 1, $0) }) { x1 += 1 }
-        let side = min(x1 - x0, y1 - y0) + 1
-        guard side < map.width / 5 else { return nil }
-        // A white picture on a white page has no visible edge: use the place
-        // X gives it, from the margin to just before the name.
-        let margin = Int(width * 0.04), room = min(Int(width * 0.1), right - margin)
-        if side < room * 4 / 5 {
-            let middle = handle == top ? Int(top.minY) + room * 2 / 5 : Int((top.minY + handle.maxY) / 2)
-            return (CGRect(x: margin, y: max(0, middle - room / 2), width: room, height: room), false)
-        }
-        return (CGRect(x: x0, y: y0, width: side, height: side), true)
-    }
-
-    // MARK: Photo
-
-    /// The first tall stretch where most of each row is drawn on.
-    /// Text never fills a row like that.
-    func findPhoto(below top: CGFloat) -> CGRect? {
-        let columns = map.width / 12..<map.width * 11 / 12
-        let minimum = map.width / 8, bridge = map.width / 40
-        var start: Int?, last = 0
-        func finish() -> CGRect? {
-            guard let start, last - start > minimum else { return nil }
-            let rows = start..<last
-            let inked = stride(from: 0, to: map.width, by: 1).filter { map.coverage(column: $0, rows) > 0.3 }
-            guard let x0 = inked.first, let x1 = inked.last, x1 - x0 > map.width / 3 else { return nil }
-            return CGRect(x: x0, y: start, width: x1 - x0 + 1, height: last - start + 1)
-        }
-        for y in Int(top)..<map.height {
-            if map.coverage(row: y, columns) > 0.6 {
-                if start == nil { start = y }
-                last = y
-            } else if start != nil, y - last > bridge {
-                if let photo = finish() { return photo }
-                start = nil
-            }
-        }
-        return finish()
+    /// "Post", at the top and in the middle: the post's own page.
+    func isTitle(_ line: Line) -> Bool {
+        ["Post", "Tweet", "ポスト", "帖子", "貼文"].contains(line.text)
+            && line.box.maxY < CGFloat(map.height) * 0.12 && abs(line.box.midX - width / 2) < width * 0.03
     }
 
     // MARK: Text
@@ -195,7 +80,7 @@ nonisolated struct PostParser {
         for line in lines.sorted(by: { $0.box.midY < $1.box.midY }) {
             if let last = out.last, abs(last.box.midY - line.box.midY) < min(last.box.height, line.box.height) * 0.5 {
                 let pair = [last, line].sorted { $0.box.minX < $1.box.minX }
-                out[out.count - 1] = Line(text: pair[0].text + " " + pair[1].text, box: last.box.union(line.box))
+                out[out.count - 1] = Line(text: pair[0].text + " " + pair[1].text, box: last.box.union(line.box), handle: pair[0].handle ?? pair[1].handle)
             } else {
                 out.append(line)
             }
@@ -203,12 +88,19 @@ nonisolated struct PostParser {
         return out
     }
 
+    /// The mark that opens a quote can be read as "¿", "¡" or "i". Then the one
+    /// that closes it is left alone.
+    private func withQuote(_ text: String) -> String {
+        guard text.count(where: { "\"“”".contains($0) }) % 2 == 1, !text.contains(#/[?!]/#) else { return text }
+        return text.replacing(#/^(?:[¿¡]|i(?!Phone|Pad|Pod|Mac|OS|Cloud|Tunes|Message|Movie))(?=\p{Lu})/#, with: "\"")
+    }
+
     /// A long link wraps onto the next row and ends in "…", sometimes read as
     /// a single dot. Then its color gives it away.
     private func isRestOfLink(_ row: Line) -> Bool {
         let word = row.text.firstWord
         if word.hasSuffix("…") || word.hasSuffix("...") { return true }
-        return word == row.text && !word.hasPrefix("#") && !word.hasPrefix("@") && map.isColorful(row.box)
+        return word == row.text && !"#＃@".contains(word.first ?? "#") && map.isColorful(row.box)
     }
 
     /// Rebuilds the paragraphs: a wrapped line continues the sentence, a big
@@ -246,12 +138,12 @@ nonisolated struct PostParser {
     }
 }
 
-nonisolated private extension String {
+nonisolated extension String {
     var firstWord: String { String(prefix { !$0.isWhitespace }) }
     var lastWord: String { String(reversed().prefix { !$0.isWhitespace }.reversed()) }
 }
 
-nonisolated private extension Character {
+nonisolated extension Character {
     /// Japanese and Chinese have no spaces between words.
     var isUnspaced: Bool { unicodeScalars.first.map { (0x3000...0x9FFF).contains($0.value) || (0xFF00...0xFFEF).contains($0.value) } ?? false }
 }

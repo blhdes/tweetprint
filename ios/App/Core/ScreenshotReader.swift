@@ -32,6 +32,8 @@ nonisolated enum ScreenshotReader {
         var lastWord: CGRect?
         /// Where the "@handle" sits, if there is one.
         var handle: CGRect?
+        /// What could be an emoji read as a letter: see `withoutEmoji`.
+        var loose: [Piece] = []
 
         /// Mentions are read better before: with the language set, "@ejemplo"
         /// comes out as "@elemplo".
@@ -40,12 +42,17 @@ nonisolated enum ScreenshotReader {
             let mine = text.matches(of: PostParser.handle), theirs = other.text.matches(of: PostParser.handle)
             guard !mine.isEmpty, mine.count == theirs.count else { return self }
             var line = self
-            for (a, b) in zip(mine, theirs).reversed() { line.text.replaceSubrange(a.range, with: b.output.0) }
+            for (a, b) in zip(mine, theirs).reversed() {
+                let start = text.distance(from: text.startIndex, to: a.range.lowerBound)
+                line.loose = line.pieces(changing: start..<start + a.output.0.count, by: b.output.0.count - a.output.0.count)
+                line.text.replaceSubrange(a.range, with: b.output.0)
+            }
             return line
         }
 
         func moved(down y: CGFloat) -> Line {
-            Line(text: text, box: box.offsetBy(dx: 0, dy: y), lastWord: lastWord?.offsetBy(dx: 0, dy: y), handle: handle?.offsetBy(dx: 0, dy: y))
+            Line(text: text, box: box.offsetBy(dx: 0, dy: y), lastWord: lastWord?.offsetBy(dx: 0, dy: y), handle: handle?.offsetBy(dx: 0, dy: y),
+                 loose: loose.map { Piece(place: $0.place, box: $0.box.offsetBy(dx: 0, dy: y), isMark: $0.isMark) })
         }
     }
 
@@ -117,7 +124,8 @@ nonisolated enum ScreenshotReader {
                 text: text.replacing(#/(^|[\s("«¿¡])l(?=[A-ZÁÉÍÓÚÑ])/#) { "\($0.1)I" },
                 box: pixels(found.boundingBox),
                 lastWord: text.lastIndex(of: " ").flatMap { place(text.index(after: $0)..<text.endIndex) },
-                handle: text.firstMatch(of: PostParser.handle).flatMap { place($0.range) })
+                handle: text.firstMatch(of: PostParser.handle).flatMap { place($0.range) },
+                loose: Line.pieces(of: text, at: place))
         }
         .sorted { $0.box.minY < $1.box.minY }
     }
