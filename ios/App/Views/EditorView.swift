@@ -28,7 +28,11 @@ struct EditorView: View {
                             .onTapGesture { correcting = true }
                             .accessibilityAddTraits(.isButton)
                             .accessibilityHint("Edits the text")
-                            .containerRelativeFrame([.horizontal, .vertical])
+                            // Not the height too: it depends on the scroll view, and the
+                            // scroll view on it. On an iPhone they never agreed, and the
+                            // app froze as soon as a post opened.
+                            .containerRelativeFrame(.horizontal)
+                            .frame(maxHeight: .infinity)
                     }
                 }
                 .scrollTargetLayout()
