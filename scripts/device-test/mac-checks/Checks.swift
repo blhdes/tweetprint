@@ -1,0 +1,180 @@
+import SwiftData
+import SwiftUI
+
+/// The app's own code with the invented data, without a screen. The first time
+/// after changing something it takes some minutes more: macOS gets its text
+/// reader ready for each new program.
+@main
+struct MacChecks {
+    /// What has to come out of each invented screenshot. Without emoji, that can't be read.
+    static let expected: [String: String] = Dictionary(uniqueKeysWithValues: SandboxCapture.named.map { id, capture in
+        (id, id == "emojis" ? "Hoy pan de pueblo y café en la plaza" : capture.text)
+    })
+
+    @MainActor
+    static func main() async {
+        do {
+            try await recipes()
+            try opening()
+            try await reading()
+            try await searching()
+            try await shareMenu()
+        } catch {
+            check("Nothing stopped halfway", false, "\(error)")
+        }
+    }
+
+    /// The app's own door to its posts: a context is nothing without it.
+    @MainActor static var app: ModelContainer?
+
+    @MainActor static func start(_ recipe: String?, _ orders: [String: String] = [:]) throws -> ModelContext {
+        SandboxWorld.start(from: recipe, isSlow: false, orders: orders)
+        let opened = try Posts.open()
+        app = opened
+        return opened.mainContext
+    }
+
+    @MainActor static func empty(_ store: ModelContext) throws {
+        for post in try store.fetch(FetchDescriptor<Post>()) { store.delete(post) }
+        try store.save()
+    }
+
+    // MARK: - The recipes
+
+    @MainActor static func recipes() async throws {
+        for (recipe, posts, photos) in [("normal", 0, 25), ("six", 6, 25), ("wall", 8, 25), ("full", 300, 25), ("many", 0, 161), ("nothing", 0, 1)] {
+            let store = try start(recipe)
+            let there = SandboxWorld.report
+            check("Recipe «\(recipe)»", there.postCount == posts && there.photoCount == photos, "\(there.postCount) posts, \(there.photoCount) pictures")
+            try empty(store)
+        }
+        let texts = (0..<300).map { SandboxCapture.filler($0).text }
+        check("The 300 posts are all different", Set(texts).count == 300)
+    }
+
+    // MARK: - A post, full screen
+
+    @MainActor static func opening() throws {
+        let store = try start("six")
+        guard let app, let post = try store.fetch(FetchDescriptor<Post>()).first else { return check("There's a post to open", false) }
+        OpenPost.inEveryStyle(post, app)
+        try empty(store)
+    }
+
+    // MARK: - Each kind of screenshot
+
+    @MainActor static func reading() async throws {
+        let store = try start("normal")
+        for (id, capture) in SandboxCapture.named {
+            let adding = Adding()
+            await adding.read(PhotosPickerItem(id: id))
+            guard let found = adding.captures.first else {
+                check("Reading «\(id)»", false, "\(String(describing: adding.problem))")
+                continue
+            }
+            let read = found.reading
+            let isFine = plain(read.text) == plain(expected[id] ?? "") && read.name == capture.author.name && read.handle == capture.author.handle
+                && read.avatar != nil && (read.photo != nil) == !capture.photos.isEmpty && read.isPost
+            check("Reading «\(id)»", isFine, "\(read.name) @\(read.handle), \(read.photo == nil ? "no photo" : "photo"): \(read.text.debugDescription)")
+            _ = adding.save(found, in: store)
+        }
+        SandboxWorld.refresh()
+        check("All of them stay on the wall", SandboxWorld.report.postCount == SandboxCapture.named.count, "\(SandboxWorld.report.postCount)")
+
+        let again = Adding()
+        await again.read(PhotosPickerItem(id: "corto-otra-vez"))
+        if let found = again.captures.first { _ = again.save(found, in: store) }
+        SandboxWorld.refresh()
+        check("One that was there doesn't come in twice", SandboxWorld.report.postCount == SandboxCapture.named.count, "\(SandboxWorld.report.postCount)")
+
+        let camera = Adding()
+        await camera.read(PhotosPickerItem(id: "paisaje"))
+        check("A photo without words says so", camera.captures.isEmpty && camera.problem?.key == "There is no text in this picture.", camera.problem?.key ?? "nothing")
+        try empty(store)
+    }
+
+    /// Spaces and lines apart: only the words.
+    static func plain(_ text: String) -> [Substring] { text.split(whereSeparator: \.isWhitespace) }
+
+    // MARK: - Among the screenshots
+
+    @MainActor static func searching() async throws {
+        let store = try start("normal", ["SANDBOX_ACCESS": "all"])
+        let first = Rescue()
+        await first.start(saved: [])
+        check("It finds every post, once", first.found.count == SandboxCapture.named.count, "\(first.found.count): \(first.found.map(\.id))")
+        check("The photo from the camera isn't looked at", first.total == 24, "\(first.total)")
+        check("The ones in iCloud wait to be asked for", first.inCloud.count == 2 && SandboxWorld.report.downloaded.isEmpty, "\(first.inCloud.count)")
+        await first.lookInCloud()
+        check("Asked for, they come too", first.found.count == SandboxCapture.named.count + 2, "\(first.found.count)")
+        if let one = first.found.first { first.toggle(one) }
+        try first.save(in: store)
+        SandboxWorld.refresh()
+        check("All but the one that was tapped are saved", SandboxWorld.report.postCount == first.found.count - 1, "\(SandboxWorld.report.postCount)")
+
+        let second = Rescue()
+        await second.start(saved: try store.fetch(FetchDescriptor<Post>()))
+        check("The next search only looks at what's left", second.total == 2, "\(second.total): \(second.found.map(\.id))")
+        try empty(store)
+
+        _ = try start("normal", ["SANDBOX_ACCESS": "some"])
+        let some = Rescue()
+        await some.start(saved: [])
+        check("With access to some, it says so", some.limited && some.total > 0 && some.total <= 5, "\(some.total)")
+        _ = try start("normal", ["SANDBOX_ACCESS": "none"])
+        let none = Rescue()
+        await none.start(saved: [])
+        check("With no access, it says so", none.stage == .denied)
+
+        // As when the app closes halfway: what was found isn't saved, and what
+        // had been looked at isn't looked at again.
+        try? FileManager.default.removeItem(at: .applicationSupportDirectory.appending(path: "not-tweets-1.json"))
+        _ = try start("many", ["SANDBOX_ACCESS": "all"])
+        let long = Rescue()
+        let work = Task { await long.start(saved: []) }
+        while long.checked < 104 { try await Task.sleep(for: .milliseconds(50)) }
+        let skipped = Screenshots.withoutTweet().count
+        long.stop()
+        await work.value
+        check("Halfway, it has written down the ones without a post", skipped == 80, "\(skipped)")
+        check("Stopped, it keeps what it found", long.stage == .choosing && long.found.count >= 20, "\(long.found.count)")
+        let rest = Rescue()
+        await rest.start(saved: [])
+        check("The next one doesn't start over", rest.total <= 80 && rest.found.count == 32, "\(rest.total) looked at, \(rest.found.count) found")
+    }
+
+    // MARK: - The share menu
+
+    @MainActor static func shareMenu() async throws {
+        let store = try start("normal")
+        SandboxWorld.meanwhile("share:corto")
+        check("What was shared waits its turn", SandboxWorld.report.inbox == 1, "\(SandboxWorld.report.inbox)")
+        let post = await Adding().collect(in: store)
+        SandboxWorld.refresh()
+        check("… and the app finishes it", post?.text == expected["corto"] && SandboxWorld.report.inbox == 0 && SandboxWorld.report.postCount == 1, post?.text ?? "nothing")
+
+        if let post {
+            post.style = .mono
+            try store.save()
+            Shelf.fill(with: [post])
+            SandboxWorld.refresh()
+            check("The widget gets it", SandboxWorld.report.shelf.count == 1 && SandboxWorld.report.posts.first?.style == "mono", "\(SandboxWorld.report.shelf)")
+            Shelf.remove(post.createdAt)
+            SandboxWorld.refresh()
+            check("Deleted, it goes from the widget too", SandboxWorld.report.shelf.isEmpty)
+
+            let image = SharedImage(canvas: PostCanvas(content: post.content, style: .classic, format: .portrait, dark: true, look: Look()), name: post.fileName)
+            let file = await SandboxShare.describe(image)
+            check("The image to share", file.text.contains("1080 × 1350 · oscuro") && file.text.hasPrefix("ejemplo1-perder-el-tren-y"), file.text)
+            let paper = await SandboxShare.describe(SharedSheets(canvases: [image.canvas], name: "hoja"))
+            check("The page to print", paper.text.contains("1 pages · 595 × 842 pt"), paper.text)
+            let film = await SandboxShare.describe(SharedVideo(screenshot: post.original ?? Data(), clean: image))
+            check("The video", film.text.contains("1080 × 1920") && film.picture != nil, film.text)
+        }
+        try empty(store)
+    }
+
+    static func check(_ title: String, _ passed: Bool, _ note: String = "") {
+        print("\(passed ? "✅" : "❌") \(title)\(note.isEmpty ? "" : " · \(note)")")
+    }
+}

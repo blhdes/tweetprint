@@ -1,0 +1,254 @@
+#if APP_SANDBOX
+import Photos   // Only for Apple's plain lists of values. They touch nothing.
+import SwiftData
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The invented data: recipes to start from, and what the robot can read of how
+/// everything ended up. The wall is read from the disk, as it was really saved.
+///
+/// The app's own orders, besides the ones in `SandboxStart`:
+/// - `SANDBOX_ACCESS`: `all`, `some` or `none`, as if iOS had already asked.
+/// - `SANDBOX_READER`: `8x2`, the next two pictures take eight seconds more to be read.
+/// - `SANDBOX_ERRAND`: opened with «Clean the last screenshot».
+/// - `SANDBOX_SHARE`: a picture's name, to open the share menu's screen with it.
+@MainActor
+enum SandboxWorld {
+    struct Report: Encodable {
+        struct Row: Encodable {
+            var text, name, handle, style: String
+            var hasPhoto, hasOriginal: Bool
+            var dark: Bool?
+        }
+
+        var recipe = ""
+        /// The wall, newest first: how many, and the first ones.
+        var postCount = 0
+        var posts: [Row] = []
+        /// What the widget could show, and what waits to come in from the share menu.
+        var shelf: [String] = []
+        var inbox = 0
+
+        // Photos.
+        var photoCount = 0
+        var access = ""
+        var deleted: [String] = [], downloaded: [String] = []
+        var opened: [String: Int] = [:]
+
+        // What was asked of the iPhone.
+        var copied = ""
+        var staysAwake = false, timesAwake = 0
+        var settingsAsked = 0
+    }
+
+    private(set) static var report = Report() { didSet { SandboxScreen.show(report) } }
+
+    /// Another door to the same file as the app's.
+    private static var wall: ModelContainer?
+
+    static func note(_ change: (inout Report) -> Void) { change(&report) }
+
+    // MARK: - Starting
+
+    static func start(from recipe: String?, isSlow: Bool, orders: [String: String]) {
+        do {
+            try FileManager.default.createDirectory(at: .applicationSupportDirectory.appending(path: "shared"), withIntermediateDirectories: true)
+            let saved = try recipe.map(Saved.init(recipe:)) ?? Saved.last()
+            if recipe != nil { try fillWall(saved.recipe) }
+            fillLibrary(saved, access: orders["SANDBOX_ACCESS"])
+            report.recipe = recipe ?? "last time"
+        } catch {
+            fatalError("[sandbox] the invented data can't be made: \(error)")
+        }
+        // Everyone who saves says so: the app's own, and this one.
+        NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { refresh() }
+        }
+        NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { refresh() }
+        }
+        if isSlow { VNImageRequestHandler.slowDown(by: 0.4, times: .max) }
+        if let wait = orders["SANDBOX_READER"] { slowDown(wait) }
+        if orders["SANDBOX_ERRAND"] != nil { Errand.shared.cleanLast = true }
+        if let id = orders["SANDBOX_SHARE"] { openShareScreen(with: id) }
+        refresh()
+    }
+
+    private static func slowDown(_ order: String) {
+        let parts = order.split(separator: "x")
+        guard parts.count == 2, let seconds = Double(parts[0]), let times = Int(parts[1]) else { fatalError("[sandbox] don't understand «\(order)»") }
+        VNImageRequestHandler.slowDown(by: seconds, times: times)
+    }
+
+    /// `SANDBOX_AWAY`: what someone did outside the app meanwhile.
+    static func meanwhile(_ order: String) {
+        let parts = order.split(separator: ":", maxSplits: 1).map(String.init)
+        switch parts[0] {
+        case "clean": Errand.shared.cleanLast = true
+        case "dark": SandboxScreen.turn(dark: true)
+        case "light": SandboxScreen.turn(dark: false)
+        case "share":
+            // The share menu was closed before it was read: only the screenshot is there.
+            do { _ = try Inbox.add(capture(parts[1]).file()) } catch { fatalError("[sandbox] \(error)") }
+        default: fatalError("[sandbox] don't understand «\(order)»")
+        }
+        refresh()
+    }
+
+    // MARK: - Recipes
+
+    /// Kept, so that closing the app and opening it again finds the same Photos.
+    private struct Saved: Codable {
+        var recipe: String
+        var access: Int?
+        var deleted: [String] = [], downloaded: [String] = []
+
+        private static let file = URL.applicationSupportDirectory.appending(path: "sandbox-world.json")
+        init(recipe: String) throws { self.recipe = recipe }
+        static func last() throws -> Saved {
+            FileManager.default.fileExists(atPath: file.path) ? try JSONDecoder().decode(Saved.self, from: Data(contentsOf: file)) : try Saved(recipe: "normal")
+        }
+        func write() {
+            do { try JSONEncoder().encode(self).write(to: Self.file, options: .atomic) } catch { print("[sandbox] what was done to Photos can't be saved: \(error)") }
+        }
+    }
+
+    private static var saved: Saved?
+
+    /// A fixed day, so that nothing depends on today.
+    nonisolated private static let day = Date(timeIntervalSinceReferenceDate: 818_000_000)
+
+    static func capture(_ id: String) -> SandboxCapture {
+        if id == "paisaje" { return SandboxCapture(kind: .camera) }
+        guard let found = (SandboxCapture.named + SandboxCapture.others).first(where: { $0.id == id }) else { fatalError("[sandbox] there's no picture called «\(id)»") }
+        return found.capture
+    }
+
+    /// The posts that are already on the wall.
+    private static func posts(_ recipe: String) -> [SandboxCapture] {
+        let some = ["colores", "foto", "corto", "horas", "solofoto-a", "verificada", "oscuro", "largo"].map(capture)
+        return switch recipe {
+        case "normal", "many", "nothing": []
+        case "six": Array(some.prefix(6))
+        case "wall": some
+        case "full": (0..<300).map(SandboxCapture.filler)
+        default: fatalError("[sandbox] there's no recipe called «\(recipe)»")
+        }
+    }
+
+    private static func library(_ recipe: String) -> [SandboxLibrary.Photo] {
+        var all: [(id: String, capture: SandboxCapture, isInCloud: Bool)] = []
+        switch recipe {
+        case "nothing": break
+        case "many":
+            // One post in five, and the rest nothing to do with it.
+            for i in 0..<160 {
+                let other = SandboxCapture.others[i % SandboxCapture.others.count]
+                all.append(i % 5 == 0 ? ("post-\(i)", .filler(i / 5), false) : ("\(other.id)-\(i)", other.capture, false))
+            }
+        default:
+            all = (SandboxCapture.named + SandboxCapture.others).map { ($0.id, $0.capture, false) }
+            // The same post captured twice, and two that are only in iCloud.
+            all.append(("corto-otra-vez", capture("corto"), false))
+            all += [("nube-1", .filler(21), true), ("nube-2", .filler(42), true)]
+        }
+        var photos = all.enumerated().map { i, one in
+            SandboxLibrary.Photo(id: one.id, capture: one.capture, date: day.addingTimeInterval(-3600 * Double(i)), isInCloud: one.isInCloud)
+        }
+        // Newer than all of them, and not a screenshot.
+        photos.insert(SandboxLibrary.Photo(id: "paisaje", capture: capture("paisaje"), date: day.addingTimeInterval(3600), isScreenshot: false), at: 0)
+        return photos
+    }
+
+    private static func fillWall(_ recipe: String) throws {
+        let posts = posts(recipe)
+        guard !posts.isEmpty else { return }
+        let store = try door().mainContext
+        for (i, capture) in posts.enumerated() {
+            store.insert(Post(capture.reading, date: day.addingTimeInterval(-86_400 - 3600 * Double(i))))
+        }
+        try store.save()
+    }
+
+    private static func fillLibrary(_ saved: Saved, access: String?) {
+        var saved = saved
+        switch access {
+        case "all": saved.access = PHAuthorizationStatus.authorized.rawValue
+        case "some": saved.access = PHAuthorizationStatus.limited.rawValue
+        case "none": saved.access = PHAuthorizationStatus.denied.rawValue
+        case nil: break
+        default: fatalError("[sandbox] don't understand the access «\(access!)»")
+        }
+        self.saved = saved
+        saved.write()
+        let photos = library(saved.recipe).filter { !saved.deleted.contains($0.id) }.map { photo in
+            var photo = photo
+            if saved.downloaded.contains(photo.id) { photo.isInCloud = false }
+            return photo
+        }
+        let status = saved.access.flatMap(PHAuthorizationStatus.init) ?? .notDetermined, deleted = saved.deleted
+        SandboxLibrary.change { $0 = .init(photos: photos, access: status, deleted: deleted) }
+    }
+
+    // MARK: - How everything is
+
+    private static func door() throws -> ModelContainer {
+        if let wall { return wall }
+        let made = try Posts.open()
+        wall = made
+        return made
+    }
+
+    static func refresh() {
+        var new = report
+        do {
+            // A new one each time: it only knows what's on the disk.
+            let store = ModelContext(try door())
+            new.postCount = try store.fetchCount(FetchDescriptor<Post>())
+            var first = FetchDescriptor<Post>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+            first.fetchLimit = 30
+            new.posts = try store.fetch(first).map { post in
+                .init(text: post.text, name: post.name, handle: post.handle, style: post.style.rawValue, hasPhoto: post.photo != nil, hasOriginal: post.original != nil, dark: post.dark)
+            }
+        } catch {
+            print("[sandbox] the wall can't be read: \(error)")
+        }
+        new.shelf = Shelf.tweets().map { "\($0.handle): \($0.text)" }
+        new.inbox = Inbox.arrivals().count
+
+        let library = SandboxLibrary.read { $0 }
+        new.photoCount = library.photos.count
+        new.access = switch library.access {
+        case .authorized: "all"
+        case .limited: "some"
+        case .denied, .restricted: "none"
+        default: "not asked"
+        }
+        (new.deleted, new.downloaded, new.opened) = (library.deleted, library.downloaded, library.opened)
+        report = new
+
+        guard var saved else { return }
+        let access = library.access == .notDetermined ? nil : library.access.rawValue
+        guard saved.access != access || saved.deleted != library.deleted || !Set(library.downloaded).isSubset(of: saved.downloaded) else { return }
+        (saved.access, saved.deleted) = (access, library.deleted)
+        saved.downloaded = Array(Set(saved.downloaded + library.downloaded)).sorted()
+        self.saved = saved
+        saved.write()
+    }
+
+    // MARK: - The share menu's screen
+
+    /// The real code of the share menu (`Extensions/Share`), in a window of its own.
+    /// In real life iOS opens it over another app, so the app isn't there to
+    /// take the screenshot: here it has already looked when this one opens.
+    private static func openShareScreen(with id: String) {
+        let data = capture(id).file(), type = id == "paisaje" ? UTType.jpeg : .png
+        let provider = NSItemProvider()
+        provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .all) { done in
+            done(data, nil)
+            return nil
+        }
+        SandboxScreen.cover { close in UIHostingController(rootView: SharedScreenshot(provider: provider, done: close)) }
+    }
+}
+#endif

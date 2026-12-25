@@ -14,3 +14,7 @@
 !/assets/fonts/local/README.md
 # Xcode, per person
 xcuserdata/
+__pycache__/
+# The robot: builds, and runs with pictures of the iPhone and its ID in them
+/build
+/test-results

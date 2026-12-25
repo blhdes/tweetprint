@@ -1,0 +1,47 @@
+{
+  "app": "Postprint",
+  "testBundle": "agu.postprint.pruebas",
+  "realBundle": "agu.postprint",
+  "project": "ios/Postprint.xcodeproj",
+  "scheme": "Postprint pruebas",
+  "product": "PostprintPruebas",
+  "code": [
+    "ios/App",
+    "ios/Extensions/Share"
+  ],
+  "robot": "ios/PostprintUITests",
+  "catalogs": [
+    "ios/App/Localizable.xcstrings"
+  ],
+  "languages": [
+    "es",
+    "de",
+    "ja"
+  ],
+  "checklist": {
+    "path": "TESTS.md",
+    "ids": "number",
+    "part": "^\\*\\*(?:Part|Parte) (\\w+)"
+  },
+  "safety": {
+    "mayCall": [],
+    "groups": [],
+    "groupNames": [
+      "group.agu.postprint"
+    ],
+    "mayLookAt": []
+  },
+  "macChecks": {
+    "leaveOut": [
+      "ios/App/App.swift",
+      "ios/App/Shortcuts.swift"
+    ],
+    "flags": [
+      "-swift-version",
+      "5",
+      "-default-isolation",
+      "MainActor"
+    ]
+  },
+  "keepRuns": 1
+}

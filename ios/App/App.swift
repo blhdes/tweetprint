@@ -9,6 +9,10 @@ import SwiftUI
     private let newest: Post?
 
     init() {
+        #if APP_SANDBOX
+        DeviceTestLog.start()
+        SandboxStart.run()
+        #endif
         Patience.prepare()
         SharedFiles.clear()
         do {
