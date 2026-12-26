@@ -44,10 +44,12 @@ Además:
 
 ### Recién instalada
 
-- [ ] **1 ★** 🤖✋ Nada más abrirla, toca **+** y elige una captura. Cuenta los segundos hasta que salga limpia. Si tarda más de 4 o 5, aparece «Preparando la lectura…» y el **+** es una ruedecita. Segundos: `___`
+- [ ] **1 ★** 🤖✋ Nada más abrirla, toca **+** y elige una captura. Se ve al momento, atenuada, y se enciende al estar leída. Cuenta los segundos hasta que salga limpia. Si tarda más de 4 o 5, aparece «Preparando la lectura…». Segundos: `___`
 - [x] **2 ★** 🤖 Mientras esperas, toca **+** otra vez y elige otra. Salen las dos, una detrás de otra, y las dos quedan en el muro.
 - [x] **3** 🤖 Añade una tercera. Ahora tiene que ir mucho más rápido. Segundos: `2,4`
 - [x] **4** 🤖 Cierra la app del todo y ábrela. Sale tu último post a pantalla completa, y la flecha de arriba lleva al muro.
+- [x] **48** 🤖 Mientras se lee una captura, tócala: vuelves al muro y puedes usarlo. Cuando está leída, sale limpia igual.
+- [x] **49** 📸 Con la captura en pantalla, arriba solo está su reloj. El del iPhone vuelve con la imagen limpia.
 
 ### Leer bien
 
@@ -83,7 +85,7 @@ Además:
 
 ### Menú Compartir
 
-- [ ] **17 ★** 🤖✋ En Fotos, abre una captura → Compartir → Postprint (si no sale, está en «Más»). Se limpia ahí mismo. La primera vez también se prepara. Segundos: `___`
+- [ ] **17 ★** 🤖✋ En Fotos, abre una captura → Compartir → Postprint (si no sale, está en «Más»). Se ve atenuada mientras se lee, y se limpia ahí mismo. La primera vez también se prepara. Segundos: `___`
 - [ ] **18** 🤖✋ Pulsa «Copiar» y pégala en Notas. Luego «Listo», y abre la app: es el primer post.
 - [ ] **19 ★** 🤖✋ Comparte otra y cierra el menú antes de que termine. Abre Postprint: la acaba de leer y la guarda.
 - [ ] **20** ✋ Comparte una captura recién hecha, desde su vista previa, y otra que te haya llegado por WhatsApp.
@@ -154,5 +156,7 @@ Además:
 | 25/12/2026 | Mac | Arreglados el bloqueo y el lector. 60 capturas reales: de las 50 normales, 43 perfectas (antes 23) y 49 con texto y foto bien (antes 32). Inventadas: 17 de 17. Repetidas después de los arreglos: M1, las siete OK; M2, dibujos, vídeos y widgets iguales que antes, píxel a píxel; M3, sin avisos, y sin nada del robot dentro. Falta el iPhone |
 | 25/12/2026 | iPhone 13 | Pasada entera del robot, secciones 3 a 11, con el código final: 53 casillas comprobadas y ningún fallo. Marcadas las 27 que son solo suyas; a otras 26 les falta la mitad a mano. Por el camino se arreglaron cosas de la app: la letra al máximo, los grises en oscuro, un título cortado en alemán, VoiceOver en «Frase», la animación de limpieza, la vuelta al muro y un post que salía en el estilo de otro. Lo corregido se guarda ahora al momento: antes se perdía si la app se cerraba enseguida |
 | 26/12/2026 | Mac | Repetidas con ese mismo código: M1, las siete OK; M2, nada cortado, y vídeos de 5,2 a 10,7 segundos; M3, sin avisos y sin nada del robot dentro; M4, 16 bien; M5, solo la falsa alarma |
+| 26/12/2026 | Mac | Sin ruedecitas y con un solo reloj: cambian la 1 y la 17, la 2 pierde la marca y entran la 48 y la 49. Repetidas M1 y M3, y las pruebas de la app en el Mac: bien. De M2, solo la duración de los vídeos; M4 y M5, no. En M1, `screens` se quedó dos veces sin respuesta del lector de Apple y a la tercera pasó, con el mismo código |
+| 26/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: secciones 3, 4, 6 y 7 y la casilla 26, sin fallos. En el vídeo de la 49, con un post abierto, los dos relojes se pisaban un cuarto de segundo al entrar la captura: arreglado, y repetidas la 2, la 7, la 22, la 25, la 48 y la 49. Marcadas la 2, la 48 y la 49. En el Mac, otra vez con ese código: M3 y las pruebas de la app menos la búsqueda, bien; de M1, solo `test` |
 
 Después de esto vienen TestFlight y la tienda: [`store/RELEASE.md`](store/RELEASE.md).

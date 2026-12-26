@@ -21,6 +21,7 @@ struct MacChecks {
                 try await recipes()
                 try opening()
             }
+            if part == nil || part == "waiting" { try await waiting() }
             if part == nil || part == "reading" { try await reading() }
             if part == nil || part == "searching" { try await searching() }
             if part == nil || part == "sharing" { try await shareMenu() }
@@ -68,9 +69,43 @@ struct MacChecks {
         let capture = SandboxWorld.capture("foto")
         guard let picture = CGImage.decode(capture.file()) else { return check("The invented screenshot can be opened", false) }
         OpenPost.cleaning(Capture(image: picture, reading: capture.reading))
+        OpenPost.waiting(Capture(image: picture, reading: capture.reading))
+        OpenPost.comingIn(Capture(image: picture, reading: capture.reading))
+        // The color behind it, before anything is read.
+        let wrong = SandboxCapture.named.filter { _, capture in
+            guard let image = CGImage.decode(capture.file()), let map = PixelMap(image) else { return true }
+            return PixelMap.background(of: image) != PixelMap.color(map.background)
+        }
+        check("The color behind each screenshot is the same before it's read", wrong.isEmpty, "\(wrong.map(\.0))")
         OpenPost.title()
         try Phrases.all(store)
         try Posters.all()
+    }
+
+    /// Needs Apple's reader, slowed down so there's something to see. The wall goes first:
+    /// see `OpenPost.waiting`.
+    @MainActor static func waiting() async throws {
+        // The first reading of a new program can take minutes on a Mac.
+        if let image = CGImage.decode(SandboxWorld.capture("corto").file()) { _ = try ScreenshotReader.read(image) }
+        let store = try start("six", ["SANDBOX_ACCESS": "all", "SANDBOX_READER": "1.5x1"])
+        if let app { OpenPost.fromTheWall(app) }
+        try empty(store)
+
+        _ = try start("normal", ["SANDBOX_READER": "1.5x1"])
+        let adding = Adding()
+        let work = Task { await adding.read(PhotosPickerItem(id: "corto")) }
+        try await Task.sleep(for: .seconds(1))
+        check("While it's read, its picture is already there", adding.unread.count == 1 && adding.waiting?.picture != nil && adding.captures.isEmpty)
+        adding.putAside()
+        check("Put aside, it's still being read", adding.waiting == nil && adding.unread.count == 1)
+        await work.value
+        check("… and it's cleaned all the same", adding.captures.count == 1 && adding.unread.isEmpty, "\(String(describing: adding.problem))")
+        check("… but coming in over what's there", adding.captures.first?.isNew == true)
+        let another = Adding()
+        await another.read(PhotosPickerItem(id: "corto"))
+        check("One that was on screen goes on from there", another.captures.first?.isNew == false, "\(String(describing: another.problem))")
+        await another.read(PhotosPickerItem(id: "largo"))
+        check("… and the next one comes in over it", another.captures.count == 2 && another.captures.last?.isNew == true, "\(String(describing: another.problem))")
     }
 
     // MARK: - Each kind of screenshot

@@ -18,8 +18,7 @@ nonisolated struct PostParser {
 
     func parse() throws -> Reading {
         var reading = Reading()
-        let bg = map.background
-        reading.background = CGColor(red: CGFloat(bg.r) / 255, green: CGFloat(bg.g) / 255, blue: CGFloat(bg.b) / 255, alpha: 1)
+        reading.background = PixelMap.color(map.background)
 
         guard let author = try findAuthor() else {
             // Not a post: keep all the text.

@@ -80,11 +80,120 @@ enum OpenPost {
         while Date().timeIntervalSince(start) < 2.2 {
             RunLoop.main.run(until: Date().addingTimeInterval(0.04))
             CATransaction.flush()
-            seen.append(ink(in: CGRect(x: 170, y: 58, width: 50, height: 30), of: window))
+            seen.append(ink(in: heading, of: window))
         }
         let after = seen.firstIndex(of: 0).map { Array(seen[$0...]) } ?? []
         MacChecks.check("What's wiped doesn't come back", (seen.first ?? 0) > 0.05 && after.count > 15 && after.allSatisfy { $0 == 0 }, "\(after.count) of \(seen.count) moments without it, and \(after.filter { $0 > 0 }.count) with it again")
         window.isHidden = true
+    }
+
+    /// While it's read, the screenshot is where it will be cleaned, and just as dimmed: when
+    /// one takes the place of the other, nothing can be noticed.
+    ///
+    /// No `await` in here: after one, the windows stand still.
+    static func waiting(_ capture: Capture) {
+        prepareMac()
+        let whole = CGRect(x: 0, y: 0, width: 390, height: 844)
+        var unread = Unread()
+        let empty = phone(UnreadView(unread: unread))
+        draw(empty)
+        MacChecks.check("Until the screenshot is here, the clock of the iPhone stays", !hidesClock(empty))
+        empty.isHidden = true
+        var picture: Unread.Picture?
+        Task { picture = await Unread.Picture(capture.image) }
+        while picture == nil { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+        unread.picture = picture
+        let before = phone(UnreadView(unread: unread))
+        draw(before)
+        // Not a moment more: it starts getting brighter right away.
+        let after = phone(CleaningView(capture: capture) {})
+        after.layoutIfNeeded()
+        CATransaction.flush()
+        let (one, other) = (dots(in: whole, of: before), dots(in: whole, of: after))
+        let different = zip(one, other).filter { abs(Int($0) - Int($1)) > 8 }.count
+        let written = one.filter { $0 < 200 }.count
+        MacChecks.check("The screenshot waits right where it's cleaned", one.count == other.count && written > 1000 && different == 0, "\(different) dots of \(one.count / 4) aren't the same, and \(written / 3) are written")
+        MacChecks.check("… and dimmed", (150...185).contains(darkest(in: heading, of: before)), "\(darkest(in: heading, of: before))")
+        MacChecks.check("With a screenshot on screen, only its own clock is there", hidesClock(before) && hidesClock(after))
+        RunLoop.main.run(until: Date().addingTimeInterval(2.4))
+        MacChecks.check("… and the one of the iPhone comes back with the clean image", !hidesClock(after))
+        (before.isHidden, after.isHidden) = (true, true)
+    }
+
+    /// One that comes in over a post waits for the iPhone's clock to go. On the iPhone 13
+    /// it took 0.25 s, and both clocks could be seen, one over the other.
+    static func comingIn(_ capture: Capture) {
+        prepareMac()
+        var new = capture
+        new.isNew = true
+        let window = phone(ZStack { Color(white: 0.5).ignoresSafeArea(); CleaningView(capture: new) {} })
+        window.layoutIfNeeded()
+        CATransaction.flush()
+        let start = Date(), hidden = hidesClock(window)
+        var seen: [(Double, Int)] = []
+        while Date().timeIntervalSince(start) < 1 {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            CATransaction.flush()
+            seen.append((Date().timeIntervalSince(start), darkest(in: heading, of: window)))
+        }
+        // First only its background, over the post. Then the screenshot, up to all its strength.
+        let empty = seen.firstIndex { $0.1 > 250 } ?? 0
+        let comes = seen[empty...].first { $0.1 < 245 }?.0 ?? 0
+        let isFine = hidden && empty > 0 && comes >= 0.24 && comes < 0.45 && (seen.map(\.1).min() ?? 255) < 60
+        MacChecks.check("Over a post, the screenshot waits for the iPhone's clock to go", isFine, String(format: "it comes in after %.2f s", comes))
+        window.isHidden = true
+    }
+
+    /// All of it on the wall, as the button of the Control Center asks for it: the
+    /// screenshot comes in dimmed, gets brighter without moving or going away, and is wiped.
+    static func fromTheWall(_ store: ModelContainer) {
+        prepareMac()
+        let window = phone(WallView(opening: nil).modelContainer(store))
+        draw(window)
+        let start = hidesClock(window)
+        Errand.shared.cleanLast = true
+        var seen: [Int] = [], clocks: [Bool] = []
+        let end = Date().addingTimeInterval(60)
+        // Until it's been wiped: nothing there, all white.
+        while Date() < end, !(seen.contains { $0 < 60 } && seen.suffix(10).allSatisfy { $0 > 250 }) {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            CATransaction.flush()
+            seen.append(darkest(in: heading, of: window))
+            clocks.append(hidesClock(window))
+        }
+        let story = seen.reduce(into: [(Int, Int)]()) { story, now in
+            if let last = story.last, abs(last.0 - now) < 4 { story[story.count - 1].1 += 1 } else { story.append((now, 1)) }
+        }.map { "\($0.0)×\($0.1)" }.joined(separator: " ")
+        let dimmed = seen.firstIndex { (150...185).contains($0) } ?? 0, bright = seen.min().flatMap(seen.firstIndex) ?? 0
+        let isFine = bright - dimmed > 15 && zip(seen[dimmed...bright], seen[dimmed...bright].dropFirst()).allSatisfy { $1 <= $0 + 3 }
+        MacChecks.check("On the wall, the screenshot waits dimmed, and then gets brighter", isFine, story)
+        // It takes a moment to go once the screenshot is there.
+        MacChecks.check("… with its own clock, and nobody else's", !start && isFine && clocks[min(dimmed + 3, bright)...bright].allSatisfy(\.self))
+        RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+        MacChecks.check("… until its post opens", !hidesClock(window) && !SandboxWorld.report.opened.isEmpty)
+        window.isHidden = true
+    }
+
+    /// «Post», at the top of the invented screenshots.
+    private static let heading = CGRect(x: 170, y: 58, width: 50, height: 30)
+
+    private static func draw(_ window: UIWindow) {
+        window.layoutIfNeeded()
+        CATransaction.flush()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+    }
+
+    /// What iOS would do: it asks whoever is in front.
+    private static func hidesClock(_ window: UIWindow) -> Bool {
+        var asked = window.rootViewController
+        while let next = asked?.childForStatusBarHidden { asked = next }
+        return asked?.prefersStatusBarHidden ?? false
+    }
+
+    /// From 0, black, to 255, white.
+    private static func darkest(in place: CGRect, of window: UIWindow) -> Int {
+        let all = dots(in: place, of: window)
+        return stride(from: 0, to: all.count, by: 4).map { (Int(all[$0]) + Int(all[$0 + 1]) + Int(all[$0 + 2])) / 3 }.min() ?? -1
     }
 
     /// How much of that part isn't white.

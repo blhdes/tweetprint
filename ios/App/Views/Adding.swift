@@ -8,20 +8,38 @@ import SwiftUI
     /// Already read. The first one is on screen, being cleaned, and the others
     /// wait for their turn.
     private(set) var captures: [Capture] = []
-    /// How many are being read right now.
-    private(set) var reading = 0
+    /// The ones being read right now, in the order they came.
+    private(set) var unread: [Unread] = []
     var problem: LocalizedStringResource?
     private var collecting = false
 
+    /// The one on screen until it's read, instead of the wall.
+    var waiting: Unread? { unread.first { !$0.isAside } }
+
+    /// Back to the wall. They're still being read, and will open when they're done.
+    func putAside() {
+        for i in unread.indices { unread[i].isAside = true }
+    }
+
     func read(_ item: PhotosPickerItem) async {
-        reading += 1
-        defer { reading -= 1 }
         do {
-            guard let data = try await item.loadTransferable(type: Data.self) else { throw Capture.Problem.cantOpen }
-            captures.append(try await Capture.read(data))
+            captures.append(try await read { try await item.loadTransferable(type: Data.self).flatMap(CGImage.decode) })
         } catch {
             fail(error)
         }
+    }
+
+    /// It's on screen as soon as it's open, and until it's read.
+    private func read(screenshot: String? = nil, isAside: Bool = false, _ open: () async throws -> CGImage?) async throws -> Capture {
+        let one = Unread(isAside: isAside)
+        unread.append(one)
+        defer { unread.removeAll { $0.id == one.id } }
+        guard let image = try await open() else { throw Capture.Problem.cantOpen }
+        let picture = await Unread.Picture(image)
+        if let place = unread.firstIndex(where: { $0.id == one.id }) { unread[place].picture = picture }
+        var capture = try await Capture.read(image, screenshot: screenshot)
+        capture.isNew = !captures.isEmpty || waiting?.id != one.id
+        return capture
     }
 
     func save(_ capture: Capture, in store: ModelContext) -> Post? {
@@ -50,11 +68,10 @@ import SwiftUI
             return nil
         }
         if let known = posts.first(where: { $0.screenshot == last.localIdentifier }) { return known }
-        reading += 1
-        defer { reading -= 1 }
         do {
-            guard case .image(let image) = await Screenshots.open(last, fromCloud: true) else { throw Capture.Problem.cantOpen }
-            captures.append(try await Capture.read(image, screenshot: last.localIdentifier))
+            captures.append(try await read(screenshot: last.localIdentifier) {
+                if case .image(let image) = await Screenshots.open(last, fromCloud: true) { image } else { nil }
+            })
         } catch {
             fail(error)
         }
@@ -63,7 +80,8 @@ import SwiftUI
 
     /// What came through the share menu. It was already seen clean there, so
     /// it opens without the animation. Each one leaves the inbox once it's saved.
-    func collect(in store: ModelContext) async -> Post? {
+    /// If it has to be read, it's on screen meanwhile, but not over an open post.
+    func collect(in store: ModelContext, onWall: Bool = true) async -> Post? {
         guard !collecting else { return nil }
         collecting = true
         defer { collecting = false }
@@ -75,7 +93,7 @@ import SwiftUI
                     newest = try store.keep(Post(item))
                     Inbox.remove(place)
                 case .unread(let data, let place):
-                    newest = try store.keep(Post(try await read(data, from: place)))
+                    newest = try store.keep(Post(try await read(data, from: place, isAside: !onWall)))
                     Inbox.remove(place)
                 }
             } catch let error as Capture.Problem {
@@ -90,17 +108,15 @@ import SwiftUI
 
     /// If the app closes halfway, or Vision doesn't answer, the screenshot
     /// stays in the inbox for the next time. One with nothing to read, doesn't.
-    private func read(_ data: Data, from place: URL) async throws(Capture.Problem) -> Capture {
-        reading += 1
-        defer { reading -= 1 }
+    private func read(_ data: Data, from place: URL, isAside: Bool) async throws -> Capture {
         guard Inbox.canTry(place) else {
             Inbox.remove(place)
-            throw .cantRead
+            throw Capture.Problem.cantRead
         }
         do {
-            return try await Capture.read(data)
+            return try await read(isAside: isAside) { CGImage.decode(data) }
         } catch {
-            if error == .noAnswer { Inbox.forgive(place) } else { Inbox.remove(place) }
+            if case Capture.Problem.noAnswer = error { Inbox.forgive(place) } else { Inbox.remove(place) }
             throw error
         }
     }

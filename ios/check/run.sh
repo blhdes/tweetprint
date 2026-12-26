@@ -15,7 +15,7 @@
 set -e
 paths=("${@:2:a}"); cd "${0:a:h}/.."
 bin=$(mktemp -d); trap 'rm -rf $bin' EXIT
-build() { swiftc -O -parse-as-library -default-isolation MainActor App/Core/*.swift App/Shared/{Capture,Inbox,Shelf}.swift App/Models/{Post,Posts,Post+Inbox,PostStyle}.swift App/Views/{PostCanvas,CleaningView,FramelessPage,WidgetTweet}.swift check/$1.swift -o $bin/$1; }
+build() { swiftc -O -parse-as-library -default-isolation MainActor App/Core/*.swift App/Shared/{Capture,Inbox,Shelf}.swift App/Models/{Post,Posts,Post+Inbox,PostStyle}.swift App/Views/{PostCanvas,WipedScreenshot,WidgetTweet}.swift check/$1.swift -o $bin/$1; }
 case ${1:-test} in
   read) build read; $bin/read $paths ;;
   video) build video; mkdir -p $paths[1]; $bin/video $paths[1] App/Fonts check/captures ;;

@@ -24,16 +24,40 @@ nonisolated struct PixelMap {
         self.height = h
         self.bytes = bytes
 
-        // The background is the most common color down the left edge,
-        // where posts never have anything.
+        background = Self.background(in: bytes, width: w, height: h, x: Self.edge(w))
+    }
+
+    /// The same background, without keeping all the pixels: before it's read, the
+    /// screenshot is already on screen. Nil if there's nothing to see in it.
+    static func background(of image: CGImage) -> CGColor? {
+        let (w, h) = (image.width, image.height)
+        var bytes = [UInt8](repeating: 0, count: h * 4)
+        let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: 1, height: h, bitsPerComponent: 8, bytesPerRow: 4,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            context.draw(image, in: CGRect(x: -edge(w), y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn, w > 40, h > 40 else { return nil }
+        return color(background(in: bytes, width: 1, height: h, x: 0))
+    }
+
+    static func color(_ c: (r: Int, g: Int, b: Int)) -> CGColor { CGColor(red: CGFloat(c.r) / 255, green: CGFloat(c.g) / 255, blue: CGFloat(c.b) / 255, alpha: 1) }
+
+    /// How far the column that's looked at is from the left.
+    private static func edge(_ width: Int) -> Int { max(2, width / 130) }
+
+    /// The most common color down the left edge, where posts never have anything.
+    private static func background(in bytes: [UInt8], width: Int, height: Int, x: Int) -> (r: Int, g: Int, b: Int) {
         var votes: [Int: Int] = [:]
-        let x = max(2, w / 130)
-        for y in stride(from: h / 10, to: h * 9 / 10, by: 3) {
-            let i = (y * w + x) * 4
+        for y in stride(from: height / 10, to: height * 9 / 10, by: 3) {
+            let i = (y * width + x) * 4
             votes[Int(bytes[i]) << 16 | Int(bytes[i + 1]) << 8 | Int(bytes[i + 2]), default: 0] += 1
         }
         let top = votes.max { $0.value < $1.value }?.key ?? 0xFFFFFF
-        background = (top >> 16 & 255, top >> 8 & 255, top & 255)
+        return (top >> 16 & 255, top >> 8 & 255, top & 255)
     }
 
     /// `true` if something is drawn at this pixel.

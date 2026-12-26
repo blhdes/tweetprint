@@ -34,7 +34,9 @@ final class S06_MenuCompartir: SandboxCase {
 
     func test2_closedBeforeItEnds() throws {
         covers("17", "19")
-        try open(startOver: "wall", orders: ["SHARE": Pretend.timeline.id, "READER": "30x9"])
+        try open(startOver: "wall", look: .light, orders: ["SHARE": Pretend.timeline.id, "READER": "30x9"])
+        check("17", "While it's read, the screenshot is there, dimmed", time(upTo: 10) { isWaiting() } != nil)
+        check("17", "… and no circle goes round", !app.activityIndicators.firstMatch.exists)
         let slow = t("Getting ready to read. It can take a minute the first time, and after an update.")
         check("17", "When it takes long, it says why", app.staticTexts[slow].waitForExistence(timeout: 15))
         snap("17", "getting-ready")

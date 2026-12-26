@@ -26,16 +26,23 @@ final class S03_RecienInstalada: SandboxCase {
     }
 
     func test2_whatItSaysMeanwhile() throws {
-        covers("1")
-        try open(orders: ["READER": "8x1"])
+        covers("1", "49")
+        try open(look: .light, orders: ["READER": "10x1"])
         try waitForWall()
+        let before = clock()
         try choose(Pretend.short.id)
+        let start = Date()
         let isReading = time(upTo: 4) { plus.value as? String == t("Reading") }
         check("1", "While it reads, «+» says so", isReading != nil)
-        snap("1", "spinner")
+        check("1", "The screenshot is already there, dimmed", time(upTo: 4) { isWaiting() } != nil)
+        let meanwhile = clock()
+        check("49", "Only its own clock is at the top", before > 100 && meanwhile == 0, "\(before) dark dots of the iPhone's before, \(meanwhile) now")
+        check("1", "… and no circle goes round", !app.activityIndicators.firstMatch.exists)
+        snap("1", "waiting")
         let slow = t("Getting ready to read. It can take a minute the first time, and after an update.")
-        let told = time(upTo: 9) { app.staticTexts[slow].exists }
-        check("1", "When it takes more than 4 seconds, it says why", told != nil && told! > 1.5, told.map { String(format: "%.1f s after the spinner", $0) } ?? "it never said")
+        let isTold = time(upTo: 9) { app.staticTexts[slow].exists } != nil
+        let told = Date().timeIntervalSince(start)
+        check("1", "When it takes more than 4 seconds, it says why", isTold && told > 3, isTold ? String(format: "%.1f s after choosing it", told) : "it never said")
         rest(0.6)   // it fades in
         snap("1", "getting-ready")
         try waitForPost(Pretend.short.text, within: 40)
@@ -43,9 +50,10 @@ final class S03_RecienInstalada: SandboxCase {
     }
 
     func test3_twoAtOnce() throws {
-        covers("2")
-        try open(orders: ["READER": "6x2"])
+        covers("2", "49")
+        try open(look: .light, orders: ["READER": "6x2"])
         try waitForWall()
+        let before = Date()
         try choose(Pretend.short.id)
         try choose(Pretend.photo.id)
         check("2", "The second one can be chosen while the first is being read", try now().world.postCount == 0)
@@ -53,6 +61,11 @@ final class S03_RecienInstalada: SandboxCase {
         let after = try now(within: 60) { $0.world.postCount == 2 }
         rest(2)
         clip("2", "one-after-the-other", since: start)
+        let back = clock()
+        check("49", "With the clean image, the iPhone's is back", back > 100, "\(back) dark dots of it")
+        // To look at: one clock at a time, also when the second one comes in over the first,
+        // and the screenshot doesn't move nor go away until it's clean.
+        clip("49", "from-choosing-to-clean", since: before)
         check("2", "Both are on the wall", after.world.postCount == 2 && Set(after.world.posts.map(\.handle)) == ["ejemplo1", "ejemplo2"], after.world.posts.map(\.summary).joined(separator: " / "))
         try waitForPost()
         try backToWall()
@@ -78,5 +91,28 @@ final class S03_RecienInstalada: SandboxCase {
         clip("4", "opens-and-goes-back", since: start)
         check("4", "The arrow goes to the wall, with both", tile(Pretend.short.text).exists && tile(Pretend.hours.text).exists)
         snap("4", "wall")
+    }
+
+    func test5_backToTheWallMeanwhile() throws {
+        covers("48")
+        try open(startOver: "wall", look: .light, orders: ["READER": "9x1"])
+        try waitForPost()
+        try backToWall()
+        try choose(Pretend.timeline.id)
+        check("48", "The screenshot covers the wall while it's read", time(upTo: 4) { isWaiting() } != nil)
+        snap("48", "waiting")
+        try stayInFront()
+        spot(CGPoint(x: 0.5, y: 0.6)).tap()
+        rest(0.6)
+        let another = tile(Pretend.photo.text)
+        check("48", "A tap on it goes back to the wall", !isWaiting() && another.exists && another.isHittable)
+        check("48", "… and it's still being read", plus.value as? String == t("Reading"))
+        snap("48", "wall")
+        try tap(another, "another post")
+        try waitForPost(Pretend.photo.text)
+        try waitForPost(Pretend.timeline.text, within: 40)
+        check("48", "Once it's read, it comes out clean", try now().world.posts.first?.says(Pretend.timeline) == true)
+        try backToWall()
+        snap("48", "wall-after")
     }
 }

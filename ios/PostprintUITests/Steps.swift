@@ -193,9 +193,24 @@ extension SandboxCase {
 
     // MARK: - Colors
 
-    /// How many dots of the screen are of this color, more or less.
-    func dots(of color: [Int]) -> Int {
-        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return 0 }
+    /// The letters of a light screenshot, and the same ones while it's being read: dimmed.
+    private var letters: [Int] { [15, 20, 25] }
+    private var dimmed: [Int] { [171, 173, 174] }
+
+    /// A screenshot that's being read covers all the screen, but for the buttons at the foot.
+    func isWaiting() -> Bool {
+        let upper = CGRect(x: 0, y: 60, width: screenSize.width, height: screenSize.height * 0.45)
+        return dots(of: dimmed, in: upper) > 1_500 && dots(of: letters, in: upper) < 50
+    }
+
+    /// How much of the iPhone's own clock and battery can be seen, in light mode.
+    func clock() -> Int { dots(of: [0, 0, 0], in: CGRect(x: 0, y: 0, width: screenSize.width, height: 46)) }
+
+    /// How many dots of the screen, or of a part of it, are of this color, more or less.
+    func dots(of color: [Int], in place: CGRect? = nil) -> Int {
+        let picture = XCUIScreen.main.screenshot().image
+        let part = place.map { CGRect(x: $0.minX * picture.scale, y: $0.minY * picture.scale, width: $0.width * picture.scale, height: $0.height * picture.scale) }
+        guard let whole = picture.cgImage, let image = part.map(whole.cropping(to:)) ?? whole else { return 0 }
         let width = image.width, height = image.height
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         let context = CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)

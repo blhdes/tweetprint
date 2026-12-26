@@ -1,6 +1,27 @@
 import CoreGraphics
 import Foundation
 
+/// A screenshot that's being read. It's on screen meanwhile, dimmed.
+struct Unread: Identifiable {
+    struct Picture {
+        let image: CGImage
+        /// Its own, so that it fills the screen as when it's cleaned.
+        let background: CGColor
+
+        init(_ image: CGImage) async {
+            self.image = image
+            background = await Task.detached { PixelMap.background(of: image) }.value ?? Reading().background
+        }
+    }
+
+    let id = UUID()
+    /// Nil until it's here: it can be coming from iCloud.
+    var picture: Picture?
+    /// Not on screen: the person went back to the wall, or has a post open. It's
+    /// still being read.
+    var isAside = false
+}
+
 /// A screenshot and what was read in it.
 struct Capture: Identifiable {
     let id = UUID()
@@ -8,6 +29,8 @@ struct Capture: Identifiable {
     let reading: Reading
     /// Where it is in Photos, when the app took it from there by itself.
     var screenshot: String?
+    /// It wasn't on screen while it was read, so it comes in over something else.
+    var isNew = false
 
     /// Around 150 KB, light enough to keep with every tweet.
     var original: Data? { Self.original(image) }
@@ -27,11 +50,6 @@ struct Capture: Identifiable {
             case .noAnswer: "The iPhone isn't answering. Close the app, open it again and try once more."
             }
         }
-    }
-
-    static func read(_ data: Data) async throws(Problem) -> Capture {
-        guard let image = CGImage.decode(data) else { throw .cantOpen }
-        return try await read(image)
     }
 
     static func read(_ image: CGImage, screenshot: String? = nil) async throws(Problem) -> Capture {

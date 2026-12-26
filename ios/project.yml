@@ -56,7 +56,7 @@ targets:
     sources:
       - Extensions/Share
       - path: App
-        includes: [Core/**, Models/**, Shared/Capture.swift, Shared/Inbox.swift, Shared/Shelf.swift, Fonts/**, Views/PostCanvas.swift, Views/CleaningView.swift, Views/FramelessPage.swift, Views/GettingReady.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
+        includes: [Core/**, Models/**, Shared/Capture.swift, Shared/Inbox.swift, Shared/Shelf.swift, Fonts/**, Views/PostCanvas.swift, Views/CleaningView.swift, Views/WipedScreenshot.swift, Views/UnreadView.swift, Views/FramelessPage.swift, Views/GettingReady.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: agu.postprint.share

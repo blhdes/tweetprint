@@ -27,6 +27,7 @@ struct SharedScreenshot: View {
 
     @Environment(\.colorScheme) private var scheme
     @SavedLook private var look
+    @State private var unread = Unread()
     @State private var capture: Capture?
     @State private var clean = false
     @State private var copied = false
@@ -40,7 +41,9 @@ struct SharedScreenshot: View {
             } else if let problem {
                 Text(problem).font(.title3.weight(.medium)).multilineTextAlignment(.center).padding(.horizontal, 40)
             } else {
-                ProgressView().overlay(alignment: .top) { GettingReady().multilineTextAlignment(.center).dynamicTypeSize(...DynamicTypeSize.overImage).frame(width: 280).offset(y: 32) }
+                UnreadView(unread: unread).overlay(alignment: .bottom) {
+                    GettingReady(onGlass: true).multilineTextAlignment(.center).dynamicTypeSize(...DynamicTypeSize.overImage).padding(.horizontal, 20).padding(.bottom, 8)
+                }
             }
         }
         .overlay(alignment: .bottomLeading) {
@@ -69,7 +72,9 @@ struct SharedScreenshot: View {
         do {
             let place = try Inbox.add(data)
             do {
-                let capture = try await Capture.read(data)
+                guard let image = CGImage.decode(data) else { throw Capture.Problem.cantOpen }
+                unread.picture = await Unread.Picture(image)
+                let capture = try await Capture.read(image)
                 try Inbox.finish(place, as: Inbox.Item(capture))
                 self.capture = capture
             } catch Capture.Problem.noAnswer {

@@ -35,9 +35,10 @@ struct WallView: View {
         NavigationStack(path: $path) {
             wall
                 .background(Color.wall(dark: scheme == .dark))
+                .overlay { waiting }
                 .overlay(alignment: .bottom) {
                     VStack(spacing: 12) {
-                        if adding.reading > 0 { GettingReady(onGlass: true).multilineTextAlignment(.center) }
+                        if isReading { GettingReady(onGlass: true).multilineTextAlignment(.center) }
                         bar.dynamicTypeSize(...DynamicTypeSize.overImage)
                     }
                     .padding(.horizontal, 20)
@@ -74,7 +75,7 @@ struct WallView: View {
             Task { await adding.read(item) }
         }
         .onChange(of: phase, initial: true) { _, phase in
-            if phase == .active { Task { if let post = await adding.collect(in: store) { open(post) } } }
+            if phase == .active { Task { if let post = await adding.collect(in: store, onWall: path.isEmpty && opening == nil) { open(post) } } }
             if phase == .background { Shelf.fill(with: posts) }
         }
         .onChange(of: Errand.shared.cleanLast, initial: true) { _, asked in
@@ -94,6 +95,21 @@ struct WallView: View {
         } message: { Text($0) }
     }
 
+    // MARK: What's being read
+
+    private var isReading: Bool { !adding.unread.isEmpty }
+
+    /// Under the bar, so that another one can be added meanwhile. A tap goes back to
+    /// the wall: the first time after installing the app, reading can take a minute.
+    private var waiting: some View {
+        ZStack {
+            if let unread = adding.waiting {
+                UnreadView(unread: unread).onTapGesture { adding.putAside() }.id(unread.id)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: adding.waiting?.id)
+    }
+
     // MARK: The wall
 
     private var wall: some View {
@@ -101,7 +117,7 @@ struct WallView: View {
             .scrollDismissesKeyboard(.immediately)
             .overlay {
                 if posts.isEmpty {
-                    Welcome(reading: adding.reading > 0) { rescuing = true }
+                    Welcome(reading: isReading) { rescuing = true }
                 } else if shown.isEmpty {
                     Text("Nothing with “\(query)”").font(.title3.weight(.medium)).multilineTextAlignment(.center).padding(.horizontal, 40)
                 }
@@ -151,9 +167,10 @@ struct WallView: View {
     // MARK: The bar
 
     /// Glass, because the images scroll under it. The search shows up once the
-    /// wall no longer fits on the screen.
+    /// wall no longer fits on the screen. While a screenshot covers the wall, there's
+    /// nothing to search nor to choose.
     @ViewBuilder private var bar: some View {
-        if let chosen {
+        if let chosen, adding.waiting == nil {
             HStack {
                 round("xmark", "Stop selecting") { withAnimation { self.chosen = nil } }
                 Spacer()
@@ -166,14 +183,12 @@ struct WallView: View {
         } else {
             HStack(spacing: 12) {
                 round("gearshape", "Settings") { settings = true }
-                if posts.count > 6 || !query.isEmpty { SearchField(query: $query) } else { Spacer() }
-                PhotosPicker(selection: $picked, matching: .screenshots) {
-                    if adding.reading > 0 { ProgressView().frame(width: 32, height: 32) } else { symbol("plus") }
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .accessibilityLabel("Add a screenshot")
-                .accessibilityValue(adding.reading > 0 ? Text("Reading") : Text(verbatim: ""))
+                if adding.waiting == nil, posts.count > 6 || !query.isEmpty { SearchField(query: $query) } else { Spacer() }
+                PhotosPicker(selection: $picked, matching: .screenshots) { symbol("plus") }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .accessibilityLabel("Add a screenshot")
+                    .accessibilityValue(isReading ? Text("Reading") : Text(verbatim: ""))
             }
         }
     }
@@ -205,6 +220,8 @@ struct WallView: View {
     private func open(_ post: Post) {
         query = ""
         chosen = nil
+        // Going back from it, the wall is there, even if another one is being read.
+        adding.putAside()
         opening = path == [post] ? nil : post
     }
 
