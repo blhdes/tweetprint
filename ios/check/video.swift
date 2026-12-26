@@ -16,7 +16,7 @@ import SwiftUI
             let clean = try Exporter.image(PostCanvas(content: PostContent(reading), style: .classic, format: .story, dark: dark))
             let url = URL(fileURLWithPath: "\(args[1])/\(name).mp4")
             try? FileManager.default.removeItem(at: url)
-            let time = try await ContinuousClock().measure { try await CleaningVideo(screenshot: image, reading: reading, clean: clean).write(to: url) }
+            let time = try await ContinuousClock().measure { try await CleaningVideo(screenshot: image, reading: reading, clean: clean, text: reading.text).write(to: url) }
             print(name, time, "original", (image.encoded(as: .heic)?.count ?? 0) / 1024, "KB")
         }
         // Widget sizes of an iPhone 13 and what fits whole in each.

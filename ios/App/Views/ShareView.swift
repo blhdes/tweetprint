@@ -73,7 +73,7 @@ struct LightOrDark: View {
         Button { choose(value) } label: {
             Text(title)
                 .fontWeight(dark == value ? .semibold : .regular)
-                .foregroundStyle(dark == value ? .primary : .secondary)
+                .foregroundStyle(dark == value ? Color.primary : .quiet)
                 .frame(minHeight: 48)
                 .contentShape(.rect)
         }
@@ -88,15 +88,22 @@ struct FormatRow: View {
     let detail: String?
     var symbol: String?
 
+    @Environment(\.dynamicTypeSize) private var textSize
+
     var body: some View {
+        // Side by side, the largest text broke the names into syllables.
+        let isLarge = textSize.isAccessibilitySize
+        let words = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 16))
         HStack(spacing: 16) {
             Rectangle().frame(width: 28 / ratio, height: 28)
                 .overlay { if let symbol { Image(systemName: symbol).font(.system(size: 8)).foregroundStyle(.background) } }
                 .frame(width: 32)
-            Text(title)
-            Spacer()
-            if let detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(.secondary) }
+            words {
+                Text(title).frame(maxWidth: .infinity, alignment: .leading)
+                if let detail { Text(verbatim: detail).font(.subheadline).foregroundStyle(Color.quiet).lineLimit(1).minimumScaleFactor(0.6) }
+            }
         }
+        .padding(.vertical, isLarge ? 10 : 0)
         .frame(minHeight: 54)
         .contentShape(.rect)
     }
@@ -105,7 +112,7 @@ struct FormatRow: View {
 extension Post {
     /// "ejemplo-perder-el-tren", so the file can be found later.
     var fileName: String {
-        let words = text.lowercased().split { !$0.isLetter && !$0.isNumber }.prefix(4)
+        let words = visibleText.lowercased().split { !$0.isLetter && !$0.isNumber }.prefix(4)
         let parts = ([handle] + words.map(String.init)).filter { !$0.isEmpty }
         return parts.isEmpty ? "post" : parts.joined(separator: "-")
     }
@@ -182,7 +189,7 @@ struct SharedVideo: Transferable {
         guard let picture = CGImage.decode(screenshot) else { throw Capture.Problem.cantOpen }
         let reading = try await ScreenshotReader.readInBackground(picture)
         let url = try SharedFiles.new(clean.name, "mp4")
-        try await CleaningVideo(screenshot: picture, reading: reading, clean: Exporter.image(clean.canvas)).write(to: url)
+        try await CleaningVideo(screenshot: picture, reading: reading, clean: Exporter.image(clean.canvas), text: clean.canvas.content.text).write(to: url)
         return SentTransferredFile(url)
     }
 

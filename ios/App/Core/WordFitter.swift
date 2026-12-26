@@ -36,7 +36,7 @@ nonisolated struct WordFitter {
 
     /// As big as fits in `height`, up to `max`. If that is hard to read
     /// (a very long post), the words may use all of `room`.
-    func fit(height: CGFloat, room: CGFloat, max: CGFloat) -> FittedWords {
+    func fit(height: CGFloat, room: CGFloat, max: CGFloat, isBalanced: Bool = true) -> FittedWords {
         // Measured again each time: San Francisco spaces its letters more when
         // it's smaller, so the width doesn't shrink as much as the size.
         var limit = max
@@ -48,8 +48,11 @@ nonisolated struct WordFitter {
         let readable = 3.2 * u
         var size = biggest(upTo: limit, height)
         if size < readable { size = biggest(upTo: min(limit, readable), room) }
-        return FittedWords(size: size, lines: paragraphs.flatMap { balanced($0, size) })
+        return FittedWords(size: size, lines: paragraphs.flatMap { isBalanced ? balanced($0, size) : lines($0, size, width) })
     }
+
+    /// One line as it's written, to know where each of its letters is.
+    func line(_ text: String, at size: CGFloat) -> CTLine { CTLineCreateWithAttributedString(attributed(text, size)) }
 
     private var paragraphs: [String] { text.components(separatedBy: "\n") }
 

@@ -24,6 +24,15 @@ struct WidgetTweet: View {
     let look: Look
 
     private var style: PostStyle { PostStyle(rawValue: tweet.style) ?? .classic }
+    /// As in the image: never in Mono, and nobody's picture once their name is erased.
+    private var hasPicture: Bool {
+        if space.isLockScreen { return false }
+        return switch style {
+        case .classic: !tweet.name.isEmpty || !tweet.handle.isEmpty
+        case .poster: !tweet.handle.isEmpty
+        case .mono: false
+        }
+    }
 
     static func fits(_ tweet: Shelf.Tweet, in space: Space, look: Look) -> Bool {
         fitted(tweet, space, look) != nil
@@ -49,7 +58,7 @@ struct WidgetTweet: View {
             }
             Spacer(minLength: space.gap)
             HStack(spacing: 6) {
-                if !space.isLockScreen, style == .classic, let avatar = tweet.avatar.flatMap(CGImage.decode) {
+                if hasPicture, let avatar = tweet.avatar.flatMap(CGImage.decode) {
                     Image(decorative: avatar, scale: 1).resizable().scaledToFill().frame(width: space.foot, height: space.foot).clipShape(.circle)
                 }
                 if !tweet.handle.isEmpty { OneLine(text: AttributedString("@" + tweet.handle), face: style.signatureFace(look.font), size: 11).opacity(0.6) }

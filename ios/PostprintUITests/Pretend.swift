@@ -63,7 +63,7 @@ struct World: Decodable {
     struct Row: Decodable {
         let text: String, name: String, handle: String, style: String
         let hasPhoto: Bool, hasOriginal: Bool
-        let dark: Bool?
+        let dark: Bool?, phrase: String?
     }
 
     let recipe: String

@@ -33,4 +33,6 @@ struct WallGrid<Item: Identifiable, Header: View, Tile: View>: View {
 extension Color {
     /// Behind the images: a light gray, or almost black.
     static func wall(dark: Bool) -> Color { Color(white: dark ? 0.06 : 0.94) }
+    /// The gray texts of a sheet: on its glass, `.secondary` is too faint in dark.
+    static let quiet = Color(.secondaryLabel)
 }

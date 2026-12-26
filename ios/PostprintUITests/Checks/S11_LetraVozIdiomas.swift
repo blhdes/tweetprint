@@ -104,6 +104,30 @@ final class S11_LetraVozIdiomas: SandboxCase {
         note(id, "Everything can be read and nothing is cut off (\(look.name), searching)", .review, "Look at the pictures")
     }
 
+    func test9_phraseInLargestText() throws {
+        covers("40")
+        try choosing("40", .largestText)
+    }
+
+    func test10_phraseInOtherLanguages() throws {
+        covers("43")
+        try choosing("43", .inLanguage("de"))
+        try choosing("43", .inLanguage("ja"))
+    }
+
+    /// A long post, and choosing what to keep of it.
+    private func choosing(_ id: String, _ look: Look) throws {
+        try open(startOver: "wall", look: look)
+        try waitForPost()
+        try backToWall()
+        try openLong(Pretend.long.text)
+        try self.look(id, at: "long", look)
+        try choosePhrase()
+        try self.look(id, at: "phrase", look)
+        check(id, "Both buttons can be reached (\(look.name))", app.buttons[t("Whole post")].firstMatch.isHittable && app.buttons[t("Done")].firstMatch.isHittable)
+        note(id, "Everything can be read and nothing is cut off (\(look.name), a phrase)", .review, "Look at the pictures")
+    }
+
     func test8_whatVoiceOverSays() throws {
         covers("41")
         try open(startOver: "wall")

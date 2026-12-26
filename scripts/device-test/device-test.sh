@@ -178,10 +178,33 @@ build() {
 
 # ── The robot ────────────────────────────────────────────────────────────────
 
+# One robot at a time on this Mac, from before building until the report. Two that
+# start together don't see each other while they build, and then each one opens its
+# app over the other's. A link, because it's made in one go: where it points says who has it.
+turn="${DEVICE_TEST_TURN:-$HOME/Library/Caches/device-test.turn}"
+
+take_turn() {
+  local who mine="$$ «${scheme}», since $(date +%H:%M)"
+  if ! ln -sn "$mine" "$turn" 2>/dev/null; then
+    who="$(readlink "$turn" || true)"
+    if ps -p "${who%% *}" -o command= 2>/dev/null | grep -q "device-test"; then stop "another robot is using an iPhone from this Mac, ${who#* }: wait for it"; fi
+    # Whoever had it ended without giving it back.
+    rm -f "$turn"
+    ln -sn "$mine" "$turn" 2>/dev/null || stop "another robot has just started: wait for it"
+  fi
+  trap 'rm -f "$turn"' EXIT
+}
+
+# One launched from Xcode, or by a script from before the turns.
+nobody_else() {
+  if pgrep -f "xcodebuild (test|test-without-building) " >/dev/null; then stop "another robot is using an iPhone from this Mac: wait for it"; fi
+}
+
 run_robot() {
   local run="$1" only=() check
   for check in "${wanted[@]}"; do only+=("-only-testing:$target/$check"); done
   printf '%s\n' "${wanted[@]}" >"$run/wanted.txt"
+  nobody_else
   echo "== on the iPhone: ${wanted[*]}"
   echo "   Leave it unlocked and don't touch it. The first time, iOS asks for its code."
   # It says no when a check fails, and that's for the report.
@@ -190,6 +213,9 @@ run_robot() {
     -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
     2>&1 | tee "$run/xcodebuild.log" | grep -E "error:|Test Case .*(passed|failed)|\*\* TEST" || true
   [ -d "$run/run.xcresult" ] || stop "Xcode left no results: $run/xcodebuild.log says why"
+  if grep -q "Timed out while enabling automation mode" "$run/xcodebuild.log"; then
+    stop "the robot didn't start: the iPhone was locked, or asked for its code and nobody typed it within a minute"
+  fi
   xcrun xcresulttool get test-results tests --path "$run/run.xcresult" >"$run/tests.json"
   copy_log "$testBundle" "$run/sandbox.log"
 }
@@ -259,7 +285,8 @@ case "$mode" in
     git check-ignore -q test-results/x || stop "test-results/ has to be in .gitignore first"
     free="$(df -m . | awk 'NR == 2 { print $4 }')"
     if [ "$free" -lt 10240 ]; then stop "there are only $((free / 1024)) GB free, and the recordings of a pass take several: «clean» first"; fi
-    if pgrep -f "xcodebuild (test|test-without-building) " >/dev/null; then stop "another robot is using an iPhone from this Mac: wait for it"; fi
+    nobody_else
+    take_turn
     run="test-results/$(date +%Y-%m-%d-%H%M)"
     [ ! -e "$run" ] || run="$run-$(date +%S)"
     mkdir -p "$run"

@@ -16,3 +16,28 @@ struct FramelessPage<Content: View>: View {
         .background(dark ? Color.black : .white)
     }
 }
+
+/// A post as its screen shows it, without the buttons.
+struct PostPage: View {
+    let post: Post
+
+    @Environment(\.colorScheme) private var scheme
+    @SavedLook private var look
+
+    var body: some View {
+        let dark = post.dark ?? (scheme == .dark)
+        FramelessPage(dark: dark) { width in
+            PostImage(canvas: PostCanvas(content: post.content, style: post.style, dark: dark, look: look), width: width)
+        }
+        // As one thing when it goes: over the same image, it would turn grey halfway.
+        .compositingGroup()
+        .preferredColorScheme(post.dark.map { $0 ? .dark : .light })
+        .accessibilityHidden(true)
+    }
+}
+
+extension DynamicTypeSize {
+    /// As big as the buttons over the images get. With more, the icons don't fit in
+    /// their circles, and some buttons cover others.
+    static let overImage = accessibility2
+}

@@ -40,7 +40,7 @@ struct SharedScreenshot: View {
             } else if let problem {
                 Text(problem).font(.title3.weight(.medium)).multilineTextAlignment(.center).padding(.horizontal, 40)
             } else {
-                ProgressView().overlay(alignment: .top) { GettingReady().multilineTextAlignment(.center).frame(width: 280).offset(y: 32) }
+                ProgressView().overlay(alignment: .top) { GettingReady().multilineTextAlignment(.center).dynamicTypeSize(...DynamicTypeSize.overImage).frame(width: 280).offset(y: 32) }
             }
         }
         .overlay(alignment: .bottomLeading) {
@@ -58,7 +58,7 @@ struct SharedScreenshot: View {
     }
 
     private func label(_ text: LocalizedStringKey) -> some View {
-        Text(text).fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
+        Text(text).fontWeight(.semibold).dynamicTypeSize(...DynamicTypeSize.overImage).frame(minHeight: 44).contentShape(.rect)
     }
 
     private func receive() async {

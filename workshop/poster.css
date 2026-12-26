@@ -1,0 +1,21 @@
+/* Workshop of the picture in Poster. Page, controls and iPhone come from app.css. */
+.stagebox { position: absolute; inset: calc(96 * var(--pt)) 0 calc(88 * var(--pt)); display: grid; place-items: center; }
+.phone button:disabled { cursor: default; }
+.gray .av { filter: grayscale(1); }
+.rounded .av { border-radius: 22%; }
+.square .av { border-radius: 0; }
+.poster { position: absolute; display: grid; }
+.foot { display: flex; min-width: 0; font-weight: 500; }
+.foot.at-beside { align-items: center; }
+.foot.at-right { align-items: end; justify-content: space-between; }
+.foot.at-above { flex-direction: column; }
+
+.grid { position: absolute; inset: 0; overflow: hidden; padding: calc(70 * var(--pt)) calc(16 * var(--pt)); display: flex; gap: calc(11 * var(--pt)); align-items: start; }
+.grid > div { flex: 1; display: grid; gap: calc(11 * var(--pt)); }
+.grid .page { border-radius: calc(4.5 * var(--pt)); }
+figcaption .still { font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+#controls [hidden] { display: none; }
+#formats { align-items: end; }
+/* All five at once: the real size is right below. */
+#places { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 28px 24px; }
+#places .page { width: 100% !important; }

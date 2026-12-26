@@ -6,7 +6,7 @@ extension Shelf {
     /// wouldn't fit, and tweets are never shown cut.
     static func fill(with posts: [Post]) {
         put(posts.lazy.filter { $0.photo == nil && !$0.text.isEmpty }.prefix(100).map { post in
-            Tweet(text: post.text, name: post.name, handle: post.handle, avatar: Pictures.image(post.avatar)?.small?.encoded(as: .png), style: post.style.rawValue, dark: post.dark, date: post.createdAt)
+            Tweet(text: post.visibleText, name: post.name, handle: post.handle, avatar: Pictures.image(post.avatar)?.small?.encoded(as: .png), style: post.style.rawValue, dark: post.dark, date: post.createdAt)
         })
     }
 }

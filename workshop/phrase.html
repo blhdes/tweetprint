@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller de la frase</title>
+<meta name="claude:search" content="Taller interactivo para decidir cómo una app de iPhone se queda con una sola frase de una publicación larga. Compara la imagen entera con la de la frase, deja elegirla con el dedo en tres pantallas de iPhone, enseña el muro antes y después, y da una línea para copiar con los valores. Prototipo de app, estudio de diseño, subrayador, mockup.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="phrase.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taller de la frase</h1>
+    <p>Un post largo sale con la letra pequeña. Aquí te quedas con una frase y se ve grande. El post se guarda entero siempre. Pulsa el nombre de lo que prefieras y copia la línea. Los textos son inventados.</p>
+  </header>
+  <div class="cols">
+    <div class="stage">
+      <section><h2>Qué queda en la imagen</h2><div class="phones" id="results"></div></section>
+      <section><h2>Cómo se entra y se elige</h2><div class="phones" id="enters"></div></section>
+      <section><h2>El muro</h2><div class="phones" id="walls"></div></section>
+    </div>
+    <aside>
+      <h2>Ajustes</h2>
+      <div id="controls"></div>
+      <h2>Línea para pegar</h2>
+      <code id="line"></code>
+      <button id="copy" class="strong">Copiar</button> <span id="copied" role="status"></span>
+    </aside>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="styles.js"></script>
+<script src="phrase.js"></script>
+</body>
+</html>

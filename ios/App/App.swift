@@ -55,11 +55,6 @@ import SwiftUI
 /// The posts are still on the iPhone, and deleting the app would lose them.
 private struct CantOpen: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Your posts can't be opened").font(.largeTitle.bold())
-            Text("They are still on this iPhone, so don't delete the app. Restart the iPhone, or see if the app has an update.").foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 28)
+        Message("Your posts can't be opened", "They are still on this iPhone, so don't delete the app. Restart the iPhone, or see if the app has an update.")
     }
 }

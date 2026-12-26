@@ -24,7 +24,10 @@ struct CorrectView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .frame(minHeight: 44)
-                Button("Done") { dismiss() }
+                Button("Done") {
+                    post.save()
+                    dismiss()
+                }
                     .fontWeight(.semibold)
                     .frame(minHeight: 44)
             }
@@ -34,5 +37,6 @@ struct CorrectView: View {
         .padding(.top, 24)
         .padding(.bottom, 8)
         .onAppear { writing = true }
+        .onChange(of: post.text) { old, new in post.phrase = post.phrase.flatMap { PhrasePicker.follow($0, from: old, to: new) } }
     }
 }

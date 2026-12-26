@@ -19,6 +19,8 @@ enum SandboxWorld {
             var text, name, handle, style: String
             var hasPhoto, hasOriginal: Bool
             var dark: Bool?
+            /// The only part that's shown, if one was chosen.
+            var phrase: String?
         }
 
         var recipe = ""
@@ -60,9 +62,11 @@ enum SandboxWorld {
         } catch {
             fatalError("[sandbox] the invented data can't be made: \(error)")
         }
-        // Everyone who saves says so: the app's own, and this one.
+        // Everyone who saves says so: the app's own, and this one. What was shared
+        // leaves the inbox right after it's saved, so it's looked at again then.
         NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { refresh() }
+            DispatchQueue.main.async { refresh() }
         }
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { refresh() }
@@ -208,7 +212,7 @@ enum SandboxWorld {
             var first = FetchDescriptor<Post>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
             first.fetchLimit = 30
             new.posts = try store.fetch(first).map { post in
-                .init(text: post.text, name: post.name, handle: post.handle, style: post.style.rawValue, hasPhoto: post.photo != nil, hasOriginal: post.original != nil, dark: post.dark)
+                .init(text: post.text, name: post.name, handle: post.handle, style: post.style.rawValue, hasPhoto: post.photo != nil, hasOriginal: post.original != nil, dark: post.dark, phrase: post.phrase)
             }
         } catch {
             print("[sandbox] the wall can't be read: \(error)")

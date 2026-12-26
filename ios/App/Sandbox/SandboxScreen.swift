@@ -10,6 +10,8 @@ enum SandboxScreen {
     private static var question: UIWindow?
     private static var covering: UIWindow?
     private static var world = "null"
+    /// Light or dark, as the robot asked for it. Nil: as the iPhone is.
+    private static var wanted: UIUserInterfaceStyle?
     /// Waiting for the first window: asked before there was one.
     private static var waiting: [(UIWindowScene) -> Void] = []
 
@@ -24,7 +26,7 @@ enum SandboxScreen {
         guard let scene, self.scene == nil else { return }
         self.scene = scene
         // Only this app: the iPhone's own light or dark mode stays as it is.
-        if let look { scene.traitOverrides.userInterfaceStyle = look == "dark" ? .dark : .light }
+        if let look { turn(dark: look == "dark") }
         // One point in the corner, so it covers nothing and takes no taps.
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -38,14 +40,30 @@ enum SandboxScreen {
         window.isHidden = false
         line = window
         // How the app really looks, so the robot can tell that the order worked.
-        controller.registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]) { (_: UIViewController, _) in write() }
+        controller.registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]) { (_: UIViewController, _) in
+            keepLook()
+            write()
+        }
         write()
         waiting.forEach { $0(scene) }
         waiting = []
     }
 
     /// Light or dark while the app is open, as if someone changed it in Settings.
-    static func turn(dark: Bool) { scene?.traitOverrides.userInterfaceStyle = dark ? .dark : .light }
+    static func turn(dark: Bool) {
+        wanted = dark ? .dark : .light
+        scene?.traitOverrides.userInterfaceStyle = dark ? .dark : .light
+    }
+
+    /// A screen that can choose its own light or dark (`preferredColorScheme`) gives
+    /// it back to the iPhone when it closes, and takes the robot's away with it.
+    private static func keepLook() {
+        guard let scene, let wanted else { return }
+        let isSet = scene.traitOverrides.contains(UITraitUserInterfaceStyle.self)
+        let now = isSet ? scene.traitOverrides.userInterfaceStyle : .unspecified
+        guard now == .unspecified else { return }
+        scene.traitOverrides.userInterfaceStyle = wanted
+    }
 
     /// Another screen over the whole app, once the app has been on screen for a
     /// moment. It gets what closes it.

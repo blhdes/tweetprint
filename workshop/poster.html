@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller de la foto en Póster</title>
+<meta name="claude:search" content="Taller interactivo para decidir dónde va la foto de perfil en el estilo Póster de una app de iPhone que convierte publicaciones en imágenes. Compara cinco sitios, deja ajustar tamaño, forma y color, lo enseña en el iPhone, en el muro y en cada formato, y da una línea para copiar con los valores. Estudio de diseño, avatar, firma, mockup.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="poster.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taller de la foto en Póster</h1>
+    <p>El Póster enseña las palabras y el usuario. Aquí eliges dónde va la foto de perfil. Pulsa el nombre del sitio que prefieras, ajústalo y copia la línea. Los textos son inventados y las fotos son cuadros antiguos.</p>
+  </header>
+  <div class="cols">
+    <div class="stage">
+      <section><h2>Dónde va la foto</h2><div id="places"></div></section>
+      <section><h2>En la app</h2><div class="phones" id="screens"></div></section>
+      <section><h2>En los otros tamaños</h2><div class="phones" id="formats"></div></section>
+    </div>
+    <aside>
+      <h2>Ajustes</h2>
+      <div id="controls"></div>
+      <h2>Línea para pegar</h2>
+      <code id="line"></code>
+      <button id="copy" class="strong">Copiar</button> <span id="copied" role="status"></span>
+    </aside>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="styles.js"></script>
+<script src="poster.js"></script>
+</body>
+</html>

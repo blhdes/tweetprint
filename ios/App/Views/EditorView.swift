@@ -1,7 +1,12 @@
 import SwiftUI
 
-/// One image, full screen. Swipe for another style, tap to fix the words.
+/// One image, full screen. Swipe for another style, tap to fix the words. In a
+/// long post, also what to keep of it.
 struct EditorView: View {
+    /// Under this, a post is long: its letters are smaller than 20 points on an
+    /// iPhone 390 wide. In u. From the design workshop: enter=word below=20
+    private static let small: CGFloat = 20 / 3.9
+
     @Bindable var post: Post
 
     @Environment(\.dismiss) private var dismiss
@@ -10,6 +15,7 @@ struct EditorView: View {
     @State private var shown: PostStyle?
     @State private var correcting = false
     @State private var sharing = false
+    @State private var choosing = false
 
     init(post: Post) {
         self.post = post
@@ -17,6 +23,11 @@ struct EditorView: View {
     }
 
     private var dark: Bool { post.dark ?? (scheme == .dark) }
+
+    /// Always by the first style, so it doesn't come and go when swiping.
+    private var isLong: Bool {
+        PostCanvas(content: post.content, style: .classic, dark: dark, look: look).letterSize.map { $0 < Self.small } ?? false
+    }
 
     var body: some View {
         FramelessPage(dark: dark) { width in
@@ -38,6 +49,8 @@ struct EditorView: View {
                 .scrollTargetLayout()
             }
             .scrollTargetBehavior(.paging)
+            // It opens where it was left. Only with the position it always opened in Classic.
+            .defaultScrollAnchor(post.style.place, for: .initialOffset)
             .scrollPosition(id: $shown)
             .scrollIndicators(.hidden)
         }
@@ -54,12 +67,33 @@ struct EditorView: View {
             }
             .padding(.trailing, 24)
         }
+        .overlay(alignment: .bottomLeading) {
+            if post.phrase != nil || isLong {
+                Button(action: choosePhrase) { Text("Phrase").frame(minHeight: 44).contentShape(.rect) }
+                    .accessibilityHint("Keeps only a part of the text")
+                    .padding(.leading, 24)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.overImage)
         .buttonStyle(.plain)
         .foregroundStyle(dark ? Color.white : .black)
         .toolbar(.hidden, for: .navigationBar)
         .preferredColorScheme(post.dark.map { $0 ? .dark : .light })
         .onChange(of: shown) { _, style in if let style { post.style = style } }
         .fullScreenCover(isPresented: $correcting) { CorrectView(post: post) }
+        .fullScreenCover(isPresented: $choosing) { PhraseView(post: post, dark: dark) }
         .sheet(isPresented: $sharing) { ShareView(post: post, dark: dark) }
     }
+
+    /// It comes up by itself, over the image, instead of sliding in.
+    private func choosePhrase() {
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { choosing = true }
+    }
+}
+
+private extension PostStyle {
+    /// Of the three side by side: 0 is the first one, and 1 the last.
+    var place: UnitPoint { UnitPoint(x: Double(Self.allCases.firstIndex(of: self) ?? 0) / Double(Self.allCases.count - 1), y: 0) }
 }

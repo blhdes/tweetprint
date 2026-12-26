@@ -15,12 +15,22 @@ struct CleaningView: View {
     var body: some View {
         ZStack {
             Color(cgColor: capture.reading.background).ignoresSafeArea()
-            WipedScreenshot(capture: capture, wiped: wiped).ignoresSafeArea().opacity(clean ? 0 : 1)
+            WipedScreenshot(capture: capture, wiped: wiped)
+                // It goes away with its cover, as one thing. Each on its own, what was
+                // wiped showed through again for a moment.
+                .compositingGroup()
+                .opacity(clean ? 0 : 1)
+                // Without this it's placed inside the safe area and then grows: on
+                // an iPhone it came out 19 points to the right, and cut off there.
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .ignoresSafeArea()
             FramelessPage(dark: scheme == .dark) { width in
                 PostImage(canvas: PostCanvas(content: PostContent(capture.reading), style: .classic, dark: scheme == .dark, look: look), width: width)
             }
             .opacity(clean ? 1 : 0)
         }
+        // As one thing too when it goes: over the same image, it turned grey halfway.
+        .compositingGroup()
         .task {
             // Long enough to recognize the screenshot before it changes.
             if !reduceMotion {

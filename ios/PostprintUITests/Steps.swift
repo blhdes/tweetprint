@@ -40,6 +40,27 @@ extension SandboxCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", String(text.prefix(18)))).firstMatch
     }
 
+    // MARK: - One phrase of a long post
+
+    /// From the wall, by the words that it shows now.
+    func openLong(_ words: String) throws {
+        let post = tile(words)
+        if !post.isHittable { try reveal(post, "the long post") }
+        try tap(post, "the long post")
+        try waitForPost(words)
+    }
+
+    var phraseButton: XCUIElement { app.buttons[t("Phrase")].firstMatch }
+
+    func choosePhrase() throws {
+        try tap(phraseButton, "«Frase»")
+        try need(app.staticTexts[t("Tap a sentence, or drag across the words.")].firstMatch, "all the words")
+        rest(0.6)
+    }
+
+    /// The one with these words, among all that can be chosen.
+    func sentence(_ words: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch }
+
     // MARK: - Adding
 
     /// Chooses an invented screenshot with «+».

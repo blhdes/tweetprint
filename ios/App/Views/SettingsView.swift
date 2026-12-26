@@ -7,6 +7,8 @@ struct SettingsView: View {
     @AppStorage(Ink.key, store: .group) private var hex = ""
     @AppStorage(FontChoice.key, store: .group) private var font = FontChoice.original
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var textSize
+    @ScaledMetric private var nameSize: CGFloat = 19
 
     var body: some View {
         ScrollView {
@@ -29,25 +31,25 @@ struct SettingsView: View {
 
     private var fonts: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Font").foregroundStyle(.secondary)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 2), spacing: 0) {
+            Text("Font").foregroundStyle(Color.quiet)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: textSize.isAccessibilitySize ? 1 : 2), spacing: 0) {
                 ForEach(FontChoice.allCases) { choice in
                     Button { font = choice } label: {
                         Text(verbatim: choice.title)
-                            .font(Font(choice.or(.sanFrancisco).font(19, font == choice ? .bold : .regular)))
+                            .font(Font(choice.or(.sanFrancisco).font(nameSize, font == choice ? .bold : .regular)))
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(.rect)
                     }
                     .accessibilityAddTraits(font == choice ? .isSelected : [])
                 }
             }
-            Text("Mono keeps its own font.").font(.footnote).foregroundStyle(.secondary)
+            Text("Mono keeps its own font.").font(.footnote).foregroundStyle(Color.quiet)
         }
     }
 
     private var colors: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Color of hashtags and mentions").foregroundStyle(.secondary)
+            Text("Color of hashtags and mentions").foregroundStyle(Color.quiet)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 12) {
                 ForEach(Ink.palette, id: \.hex) { ink in swatch(ink.hex, ink.name) }
             }

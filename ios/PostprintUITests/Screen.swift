@@ -98,14 +98,30 @@ extension SandboxCase {
         throw lost("«\(text)» isn't in the list")
     }
 
-    /// Scrolls down until it's there and can be tapped.
+    /// Between the bar on top and the keyboard: what's under them can say it's there, and even that
+    /// it can be tapped, but the touch would go to them.
+    var openArea: (top: CGFloat, bottom: CGFloat) {
+        let top = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? 0
+        let keyboard = app.keyboards.firstMatch
+        // The keyboard's own row of suggestions isn't in its frame.
+        return (top, keyboard.exists ? min(keyboard.frame.minY - 50, screenSize.height) : screenSize.height)
+    }
+
+    /// Scrolls until it's there and can be tapped. Down, or back up if it has gone past it.
     @discardableResult
     func reveal(_ element: XCUIElement, _ what: String) throws -> XCUIElement {
         step = "scrolling to \(what)"
-        for _ in 0..<10 {
-            if element.exists, element.isHittable { return element }
-            try drag(from: CGPoint(x: 0.5, y: 0.72), to: CGPoint(x: 0.5, y: 0.42), hold: 0.2)
+        for _ in 0..<14 {
+            let (top, bottom) = openArea
+            let isThere = element.exists
+            if isThere, element.isHittable, (top...max(top, bottom)).contains(element.frame.midY) { return element }
+            let isAbove = isThere && element.frame.midY < top
+            let low = min(0.72, bottom / screenSize.height - 0.03), high = low - 0.3
+            // Slow, because iOS adds the finger's push: a quick one goes past what it was looking for.
+            try drag(from: CGPoint(x: 0.5, y: isAbove ? high : low), to: CGPoint(x: 0.5, y: isAbove ? low : high), speed: 300, hold: 0.3)
         }
+        // At one end, with nowhere further to scroll, it can be nearer the edge.
+        if element.exists, element.isHittable { return element }
         throw lost("\(what) isn't anywhere on this screen")
     }
 

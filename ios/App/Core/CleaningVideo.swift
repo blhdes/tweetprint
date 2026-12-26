@@ -14,12 +14,14 @@ nonisolated struct CleaningVideo: @unchecked Sendable {
     let reading: Reading
     /// The clean image, already drawn at `size`.
     let clean: CGImage
+    /// What it says: the whole post, or one phrase of it.
+    let text: String
 
     // Seconds. Long enough to recognize the screenshot before it changes.
     private let wipe = 0.9...1.5, move = 1.7...2.7
     /// The clean image stays as long as it takes to read it.
     private var length: Double {
-        let words = reading.text.split(whereSeparator: \.isWhitespace).count
+        let words = text.split(whereSeparator: \.isWhitespace).count
         return move.upperBound + min(max(Double(words) / 3, 2.5), 8)
     }
 

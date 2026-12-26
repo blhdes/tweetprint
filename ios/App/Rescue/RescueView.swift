@@ -53,6 +53,7 @@ struct RescueView: View {
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .accessibilityLabel("Close without saving")
+            .dynamicTypeSize(...DynamicTypeSize.overImage)
             .padding(.leading, 20)
             .padding(.bottom, 8)
         }
@@ -65,6 +66,7 @@ struct RescueView: View {
                 }
             }
             .buttonStyle(.glass)
+            .dynamicTypeSize(...DynamicTypeSize.overImage)
             .padding(.trailing, 20)
             .padding(.bottom, 8)
         }
@@ -143,7 +145,7 @@ struct RescueView: View {
     // MARK: After saving
 
     private var saved: some View {
-        message("\(rescue.savedIDs.count) posts on your wall", "The screenshots are still in Photos. If you delete them, you can get them back for 30 days in Recently Deleted.") {
+        Message("\(rescue.savedIDs.count) posts on your wall", "The screenshots are still in Photos. If you delete them, you can get them back for 30 days in Recently Deleted.") {
             Button { Task { await delete() } } label: { row("Delete \(rescue.savedIDs.count) screenshots") }
             Button { dismiss() } label: { row("Keep them") }
         }
@@ -165,20 +167,10 @@ struct RescueView: View {
     // MARK: No access
 
     private var denied: some View {
-        message("The app can't see your screenshots", "Give it access to Photos in the iPhone's Settings. Nothing leaves this iPhone.") {
+        Message("The app can't see your screenshots", "Give it access to Photos in the iPhone's Settings. Nothing leaves this iPhone.") {
             Button { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } label: { row("Open Settings") }
             Button { dismiss() } label: { row("Not now") }
         }
-    }
-
-    private func message<Actions: View>(_ title: LocalizedStringKey, _ note: LocalizedStringKey, @ViewBuilder actions: () -> Actions) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.largeTitle.bold())
-            Text(note).foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 0) { actions() }.padding(.top, 12)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 28)
     }
 
     private func row(_ text: LocalizedStringKey) -> some View {

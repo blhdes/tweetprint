@@ -274,6 +274,20 @@ def box_problems():
         print(f"   ⚠️ {len(waiting)} are the robot's in the list and have none yet: {', '.join(waiting)}")
 
 
+def recording_problems():
+    """Xcode deletes the recordings of the tests that pass, unless the scheme says
+    no. Then the gestures have no pictures, and it isn't seen until they're needed."""
+    ours = settings()
+    project = place(ours["project"])
+    schemes = [file for folder in (project, *project.parent.glob("*.xcodeproj")) for file in folder.glob(f"xcshareddata/xcschemes/{ours['scheme']}.xcscheme")]
+    if not schemes:
+        yield f"the scheme «{ours['scheme']}» isn't in xcshareddata/xcschemes/, so only one Mac has it"
+        return
+    test = re.search(r"<TestAction\b[^>]*>", schemes[0].read_text())
+    if not test or 'systemAttachmentLifetime = "keepAlways"' not in test[0] or 'preferredScreenCaptureFormat = "screenshots"' in test[0]:
+        yield f"the scheme «{ours['scheme']}» doesn't keep the recordings of what goes well: systemAttachmentLifetime = \"keepAlways\" (in XcodeGen, deleteScreenshotsWhenEachTestSucceeds: false)"
+
+
 def private_problems():
     """An iPhone's ID must never be in a repo. (`\\b` means nothing to git on a Mac.)"""
     found = subprocess.run(["git", "grep", "-lE", "--untracked", r"(^|[^0-9A-Fa-f-])[0-9A-F]{8}-[0-9A-F]{16}($|[^0-9A-Fa-f])"], cwd=ROOT, capture_output=True, text=True)
@@ -329,10 +343,12 @@ def main():
         flat = {key: ours[key] for key in ("app", "testBundle", "realBundle", "scheme", "product", "robot")}
         flat |= {"project": project, "projectFlag": "-workspace" if project.endswith(".xcworkspace") else "-project", "keepRuns": str(ours.get("keepRuns", 1))}
         flat |= {"macLeaveOut": "\n".join(ours.get("macChecks", {}).get("leaveOut", [])), "macFlags": " ".join(ours.get("macChecks", {}).get("flags", [])), "code": "\n".join(ours["code"])}
+        store = ours.get("store", {})
+        flat |= {"shotsFolder": store.get("folder", "store/screenshots/raw"), "shotPhotos": str(Path(store["photos"]).expanduser()) if store.get("photos") else ""}
         for key, value in flat.items():
             print(f"{key}={shlex.quote(value)}")
     elif what == "robot":
-        problems = [*robot_problems(), *box_problems(), *private_problems()]
+        problems = [*robot_problems(), *box_problems(), *recording_problems(), *private_problems()]
         for problem in problems:
             print(f"   ❌ {problem}")
         sys.exit(1 if problems else 0)

@@ -168,4 +168,4 @@ schemes:
       config: Sandbox
       targets: [PostprintUITests]
       preferredScreenCaptureFormat: screenRecording
-      systemAttachmentLifetime: keepAlways
+      deleteScreenshotsWhenEachTestSucceeds: false

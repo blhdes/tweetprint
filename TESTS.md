@@ -45,9 +45,9 @@ Además:
 ### Recién instalada
 
 - [ ] **1 ★** 🤖✋ Nada más abrirla, toca **+** y elige una captura. Cuenta los segundos hasta que salga limpia. Si tarda más de 4 o 5, aparece «Preparando la lectura…» y el **+** es una ruedecita. Segundos: `___`
-- [ ] **2 ★** 🤖 Mientras esperas, toca **+** otra vez y elige otra. Salen las dos, una detrás de otra, y las dos quedan en el muro.
-- [ ] **3** 🤖 Añade una tercera. Ahora tiene que ir mucho más rápido. Segundos: `___`
-- [ ] **4** 🤖 Cierra la app del todo y ábrela. Sale tu último post a pantalla completa, y la flecha de arriba lleva al muro.
+- [x] **2 ★** 🤖 Mientras esperas, toca **+** otra vez y elige otra. Salen las dos, una detrás de otra, y las dos quedan en el muro.
+- [x] **3** 🤖 Añade una tercera. Ahora tiene que ir mucho más rápido. Segundos: `2,4`
+- [x] **4** 🤖 Cierra la app del todo y ábrela. Sale tu último post a pantalla completa, y la flecha de arriba lleva al muro.
 
 ### Leer bien
 
@@ -59,27 +59,27 @@ Además:
   - [ ] 🤖✋ solo foto: los dos del mismo autor se quedan en el muro
   - [ ] 🤖✋ con emojis: no se leen de la imagen, se añaden a mano
   - [ ] 🤖✋ con horas o números: nada cortado
-  - [ ] 🤖✋ con un post citado: nunca se ha probado, apunta qué hace
+  - [ ] 🤖✋ con un post citado: sale solo el texto principal, sin la cita
   - [ ] 🤖✋ cuenta verificada: el nombre, sin la insignia
   - [ ] 🤖✋ modo oscuro
   - [ ] 🤖✋ timeline: sale el primero que se ve con su autor
   - [ ] 🤖✋ otro idioma
   - [ ] 🤖✋ con «Mostrar traducción» encima del texto: el botón no entra
   - [ ] 🤖✋ con una foto tan alta que tapa la fecha: sale entera y sin la caja de responder
-- [ ] **6** 🤖 Añade una captura que ya tenías. No se repite: se abre la de antes.
-- [ ] **7** 🤖 Toca la imagen, corrige una palabra y pulsa «Listo». Añade otra vez la misma captura: no se repite y conserva tu corrección.
+- [x] **6** 🤖 Añade una captura que ya tenías. No se repite: se abre la de antes.
+- [x] **7** 🤖 Toca la imagen, corrige una palabra y pulsa «Listo». Añade otra vez la misma captura: no se repite y conserva tu corrección.
 - [ ] **8** ✋ Pon el modo avión y añade una captura. Funciona igual.
 
 ### Buscar posts en tus capturas
 
 - [ ] **9 ★** 🤖✋ Toca la rueda dentada → «Buscar posts en mis capturas» y da acceso a todas las fotos. El contador avanza, el muro se llena solo y la pantalla no se apaga. Capturas: `___` Minutos: `___`
-- [ ] **10 ★** 🤖 Pulsa «Parar» a la mitad. Para al momento y se queda con lo encontrado.
-- [ ] **11 ★** 🤖 Toca los que no quieras y pulsa «Guardar». Solo después ofrece borrar las capturas.
-- [ ] **12** 🤖 Pulsa «Borrar», con capturas que no te importe perder. iOS pregunta: si dices que no, no se borra nada; si dices que sí, están 30 días en Eliminado.
-- [ ] **13** 🤖 Busca otra vez. Sigue con las que faltaban y no repite ninguna. Cuando no queda nada: «No hay posts nuevos entre tus capturas».
-- [ ] **14** 🤖 Con más de 100 capturas por mirar, cierra la app a media búsqueda y busca de nuevo. No empieza de cero.
-- [ ] **15** 🤖 Si dice que hay más solo en tu iCloud, tócalo: las descarga y las mira.
-- [ ] **16** 🤖 En los Ajustes del iPhone, quítale el acceso a Fotos y busca. Lo dice y te lleva a Ajustes. Con acceso solo a algunas fotos, avisa de que ha mirado solo esas.
+- [x] **10 ★** 🤖 Pulsa «Parar» a la mitad. Para al momento y se queda con lo encontrado.
+- [x] **11 ★** 🤖 Toca los que no quieras y pulsa «Guardar». Solo después ofrece borrar las capturas.
+- [x] **12** 🤖 Pulsa «Borrar», con capturas que no te importe perder. iOS pregunta: si dices que no, no se borra nada; si dices que sí, están 30 días en Eliminado.
+- [x] **13** 🤖 Busca otra vez. Sigue con las que faltaban y no repite ninguna. Cuando no queda nada: «No hay posts nuevos entre tus capturas».
+- [x] **14** 🤖 Con más de 100 capturas por mirar, cierra la app a media búsqueda y busca de nuevo. No empieza de cero.
+- [x] **15** 🤖 Si dice que hay más solo en tu iCloud, tócalo: las descarga y las mira.
+- [x] **16** 🤖 En los Ajustes del iPhone, quítale el acceso a Fotos y busca. Lo dice y te lleva a Ajustes. Con acceso solo a algunas fotos, avisa de que ha mirado solo esas.
 
 ### Menú Compartir
 
@@ -94,23 +94,26 @@ Además:
 - [ ] **22 ★** 🤖✋ Añade el botón al Centro de control y tócalo. Se abre la app con tu última captura ya limpia.
 - [ ] **23** ✋ Lo mismo desde la pantalla bloqueada, la app Atajos y el botón de acción, si tu iPhone lo tiene.
 - [ ] **24** ✋ Dile a Siri «Limpia la última captura con Postprint».
-- [ ] **25** 🤖 Úsalo dos veces con la misma captura. La segunda abre el post que ya tenías.
+- [x] **25** 🤖 Úsalo dos veces con la misma captura. La segunda abre el post que ya tenías.
 
 ### Ver, buscar y cambiar
 
-- [ ] **26** 🤖 Desliza un post hacia los lados: Clásico, Póster y Mono. Al volver a entrar, sigue el que dejaste.
-- [ ] **27** 📸 En los ajustes de la app, cambia la fuente y el color. Cambian los hashtags y las menciones, y «Sin color» los deja como el resto. Mono conserva su fuente.
-- [ ] **28** 📸 Pasa el iPhone a modo oscuro. La app cambia con él.
-- [ ] **29** 🤖 Con 7 posts o más aparece el buscador. Busca una palabra sin tildes y un autor.
+- [x] **26** 🤖 Desliza un post hacia los lados: Clásico, Póster y Mono. Al volver a entrar, sigue el que dejaste.
+- [x] **27** 📸 En los ajustes de la app, cambia la fuente y el color. Cambian los hashtags y las menciones, y «Sin color» los deja como el resto. Mono conserva su fuente.
+- [x] **28** 📸 Pasa el iPhone a modo oscuro. La app cambia con él.
+- [x] **29** 🤖 Con 7 posts o más aparece el buscador. Busca una palabra sin tildes y un autor.
 - [ ] **30** 🤖✋ Con el muro lleno, sube y baja deprisa. No se atasca. Posts: `___`
+- [x] **45** 🤖 En un post largo, abajo a la izquierda sale «Frase» (en uno corto, no). Toca una frase → «Listo»: queda solo ella, más grande. «Post entero» lo devuelve como estaba.
+- [x] **46** 🤖 Ahí mismo, pasa el dedo por varias palabras: se quedan esas. Al corregir el texto sale el post entero, y la frase sigue.
+- [x] **47** 📸 En Póster, la foto de perfil sale al pie, junto al usuario. En Mono no sale.
 
 ### Sacar las imágenes
 
 - [ ] **31 ★** 🤖✋ Abre un post → «Compartir» → Vertical, Cuadrado e Historia, y guárdalas en Fotos. Salen enteras y nítidas.
-- [ ] **32** 🤖 «Para imprimir» da una hoja A4.
-- [ ] **33** 📸 «Vídeo, de la captura a la imagen» dura de 5 a 11 segundos y acaba con el post entero.
-- [ ] **34** 🤖 Elige «Oscuro» en ese menú y comparte. La imagen sale oscura.
-- [ ] **35** 🤖 En el muro, mantén pulsado un post → «Seleccionar varios», elige tres y compártelos. «Carrusel» da tres imágenes en orden. «Juntos, para imprimir», una hoja A4 con las tres.
+- [x] **32** 🤖 «Para imprimir» da una hoja A4.
+- [x] **33** 📸 «Vídeo, de la captura a la imagen» dura de 5 a 11 segundos y acaba con el post entero.
+- [x] **34** 🤖 Elige «Oscuro» en ese menú y comparte. La imagen sale oscura.
+- [x] **35** 🤖 En el muro, mantén pulsado un post → «Seleccionar varios», elige tres y compártelos. «Carrusel» da tres imágenes en orden. «Juntos, para imprimir», una hoja A4 con las tres.
 
 ### Widget
 
@@ -121,10 +124,10 @@ Además:
 
 ### Letra grande, VoiceOver e idiomas
 
-- [ ] **40 ★** 📸 Letra al máximo (Accesibilidad → Pantalla y tamaño del texto → Texto más grande). En «Compartir» no se corta nada y se puede deslizar. Mira también los ajustes de la app y la búsqueda en tus capturas.
-- [ ] **41 ★** 🤖 VoiceOver. En el muro lee el texto, el autor y «Con una foto». Si solo hay foto, dice «Foto». Al abrir un post dice también el estilo.
+- [x] **40 ★** 📸 Letra al máximo (Accesibilidad → Pantalla y tamaño del texto → Texto más grande). En «Compartir» no se corta nada y se puede deslizar. Mira también los ajustes de la app, la búsqueda en tus capturas y «Frase» en un post largo.
+- [x] **41 ★** 🤖 VoiceOver. En el muro lee el texto, el autor y «Con una foto». Si solo hay foto, dice «Foto». Al abrir un post dice también el estilo.
 - [ ] **42** ✋ «Reducir movimiento». La captura pasa a la imagen limpia sin la animación larga.
-- [ ] **43** 📸 Pon la app en alemán y en japonés (Ajustes → Apps → Postprint → Idioma; si no sale, añade otro idioma en General → Idioma y región). No hay textos cortados ni en inglés.
+- [x] **43** 📸 Pon la app en alemán y en japonés (Ajustes → Apps → Postprint → Idioma; si no sale, añade otro idioma en General → Idioma y región). No hay textos cortados ni en inglés.
 
 ### Actualizar
 
@@ -149,5 +152,7 @@ Además:
 | 24/12/2026 | Mac | Con la app de pruebas ya hecha: M1 a M5 bien, y la app de la App Store es igual que antes. Capturas inventadas: 42 bien; la de emojis los lee como letras sueltas (casilla 5). Post citado: sale solo el texto principal. El lector de Apple se bloqueó en 3 de 4 vueltas de esa prueba, y ninguna en M1. Sin explicar: se mira en la prueba 1, en el iPhone |
 | 24/12/2026 | iPhone 13 | Primera pasada del robot, solo «Recién instalada»: la app se congeló al abrirse el primer post. Casillas 1 a 4 sin probar |
 | 25/12/2026 | Mac | Arreglados el bloqueo y el lector. 60 capturas reales: de las 50 normales, 43 perfectas (antes 23) y 49 con texto y foto bien (antes 32). Inventadas: 17 de 17. Repetidas después de los arreglos: M1, las siete OK; M2, dibujos, vídeos y widgets iguales que antes, píxel a píxel; M3, sin avisos, y sin nada del robot dentro. Falta el iPhone |
+| 25/12/2026 | iPhone 13 | Pasada entera del robot, secciones 3 a 11, con el código final: 53 casillas comprobadas y ningún fallo. Marcadas las 27 que son solo suyas; a otras 26 les falta la mitad a mano. Por el camino se arreglaron cosas de la app: la letra al máximo, los grises en oscuro, un título cortado en alemán, VoiceOver en «Frase», la animación de limpieza, la vuelta al muro y un post que salía en el estilo de otro. Lo corregido se guarda ahora al momento: antes se perdía si la app se cerraba enseguida |
+| 26/12/2026 | Mac | Repetidas con ese mismo código: M1, las siete OK; M2, nada cortado, y vídeos de 5,2 a 10,7 segundos; M3, sin avisos y sin nada del robot dentro; M4, 16 bien; M5, solo la falsa alarma |
 
 Después de esto vienen TestFlight y la tienda: [`store/RELEASE.md`](store/RELEASE.md).

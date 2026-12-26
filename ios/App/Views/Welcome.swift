@@ -27,9 +27,11 @@ struct Welcome: View {
         .overlay(alignment: .bottom) {
             if !reading {
                 Button(action: findTweets) {
-                    Text("Find posts in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
+                    Text("Find posts in my screenshots").fontWeight(.semibold).multilineTextAlignment(.center).frame(minHeight: 44).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .dynamicTypeSize(...DynamicTypeSize.overImage)
+                .padding(.horizontal, 24)
                 .padding(.bottom, 84)
             }
         }

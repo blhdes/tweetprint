@@ -13,6 +13,8 @@ final class S05_Buscar: SandboxCase {
         try open(isSlow: true)
         try waitForWall()
         try startSearch()
+        try need(app.buttons["sandbox.access.all"].firstMatch, "the question about Photos")
+        rest(0.5)
         snap("9", "permission")
         try answer("sandbox.access.all", "access to Photos")
         let start = Date()

@@ -15,6 +15,9 @@ import UniformTypeIdentifiers
     var screenshot: String?
     /// The screenshot itself, small, to make the video even if it's deleted from Photos.
     @Attribute(.externalStorage) var original: Data?
+    /// The only part of a long post that's shown, if the person chose one. The
+    /// rest is still in `text`.
+    var phrase: String?
     private var styleName: String
     /// Nil follows the iPhone's light or dark mode.
     var dark: Bool?
@@ -50,8 +53,17 @@ import UniformTypeIdentifiers
         set { styleName = newValue.rawValue }
     }
 
+    /// On the disk, right away. By itself iOS waits about 15 seconds, and what was
+    /// just written would be lost if the app closed before then.
+    func save() {
+        do { try modelContext?.save() } catch { print("Post: saving a change failed: \(error)") }
+    }
+
+    /// The words of the image, the wall, the widget and what's shared.
+    var visibleText: String { phrase ?? text }
+
     var content: PostContent {
-        PostContent(text: text, name: name, handle: handle, avatar: Pictures.image(avatar), photo: Pictures.image(photo))
+        PostContent(text: visibleText, name: name, handle: handle, avatar: Pictures.image(avatar), photo: Pictures.image(photo))
     }
 }
 

@@ -14,11 +14,16 @@ struct MacChecks {
     @MainActor
     static func main() async {
         do {
-            try await recipes()
-            try opening()
-            try await reading()
-            try await searching()
-            try await shareMenu()
+            // With this Mac's memory full, Apple's reader stops answering. The first part
+            // doesn't need it, and the others can go one at a time: MAC_CHECKS=reading …/run.sh
+            let part = ProcessInfo.processInfo.environment["MAC_CHECKS"]
+            if part == nil || part == "screens" {
+                try await recipes()
+                try opening()
+            }
+            if part == nil || part == "reading" { try await reading() }
+            if part == nil || part == "searching" { try await searching() }
+            if part == nil || part == "sharing" { try await shareMenu() }
         } catch {
             check("Nothing stopped halfway", false, "\(error)")
         }
@@ -58,7 +63,14 @@ struct MacChecks {
         let store = try start("six")
         guard let app, let post = try store.fetch(FetchDescriptor<Post>()).first else { return check("There's a post to open", false) }
         OpenPost.inEveryStyle(post, app)
+        OpenPost.cover(post, app)
         try empty(store)
+        let capture = SandboxWorld.capture("foto")
+        guard let picture = CGImage.decode(capture.file()) else { return check("The invented screenshot can be opened", false) }
+        OpenPost.cleaning(Capture(image: picture, reading: capture.reading))
+        OpenPost.title()
+        try Phrases.all(store)
+        try Posters.all()
     }
 
     // MARK: - Each kind of screenshot

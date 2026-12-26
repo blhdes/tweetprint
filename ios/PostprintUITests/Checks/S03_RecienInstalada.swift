@@ -36,6 +36,7 @@ final class S03_RecienInstalada: SandboxCase {
         let slow = t("Getting ready to read. It can take a minute the first time, and after an update.")
         let told = time(upTo: 9) { app.staticTexts[slow].exists }
         check("1", "When it takes more than 4 seconds, it says why", told != nil && told! > 1.5, told.map { String(format: "%.1f s after the spinner", $0) } ?? "it never said")
+        rest(0.6)   // it fades in
         snap("1", "getting-ready")
         try waitForPost(Pretend.short.text, within: 40)
         check("1", "Then it comes out clean, and the note is gone", !app.staticTexts[slow].exists)
@@ -66,11 +67,15 @@ final class S03_RecienInstalada: SandboxCase {
         try add(Pretend.short)
         try backToWall()
         try add(Pretend.hours)
+        let start = Date()
         try open(startOver: nil)
         try waitForPost(Pretend.hours.text)
         check("4", "It opens on the last post, full screen", true)
         snap("4", "last-post")
         try backToWall()
+        rest(0.5)
+        // To look at: the wall doesn't flash by, and going back the image goes to its place.
+        clip("4", "opens-and-goes-back", since: start)
         check("4", "The arrow goes to the wall, with both", tile(Pretend.short.text).exists && tile(Pretend.hours.text).exists)
         snap("4", "wall")
     }

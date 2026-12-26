@@ -11,7 +11,10 @@ struct WallView: View {
     @SavedLook private var look
     @Query(sort: \Post.createdAt, order: .reverse) private var posts: [Post]
     @Namespace private var zoom
-    @State private var path: [Post]
+    @State private var path: [Post] = []
+    /// The image that's opening, unless it was tapped on the wall. It covers
+    /// everything until its screen is underneath.
+    @State private var opening: Post?
     @State private var adding = Adding()
     @State private var picked: PhotosPickerItem?
     @State private var query = ""
@@ -25,7 +28,7 @@ struct WallView: View {
     @State private var rescueNext = false
 
     init(opening newest: Post?) {
-        _path = State(initialValue: newest.map { [$0] } ?? [])
+        _opening = State(initialValue: newest)
     }
 
     var body: some View {
@@ -35,7 +38,7 @@ struct WallView: View {
                 .overlay(alignment: .bottom) {
                     VStack(spacing: 12) {
                         if adding.reading > 0 { GettingReady(onGlass: true).multilineTextAlignment(.center) }
-                        bar
+                        bar.dynamicTypeSize(...DynamicTypeSize.overImage)
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 8)
@@ -57,6 +60,10 @@ struct WallView: View {
                 }
         }
         .overlay {
+            if let opening { PostPage(post: opening) }
+        }
+        .task(id: opening) { await openUnderneath() }
+        .overlay {
             if let capture = adding.captures.first {
                 CleaningView(capture: capture) { finish(capture) }.id(capture.id)
             }
@@ -74,7 +81,7 @@ struct WallView: View {
             guard asked else { return }
             Errand.shared.cleanLast = false
             // Whatever was open closes: the image takes the whole screen.
-            (settings, rescuing, sharing) = (false, false, false)
+            (settings, rescuing, sharing, opening) = (false, false, false, nil)
             go(to: [])
             Task { if let post = await adding.cleanLast(saved: posts) { open(post) } }
         }
@@ -187,13 +194,33 @@ struct WallView: View {
     /// The clean image is already on screen: open its editor underneath.
     private func finish(_ capture: Capture) {
         if let post = adding.save(capture, in: store) { open(post) }
-        withAnimation(.easeOut(duration: 0.3).delay(0.1)) { adding.next(after: capture) }
+        Task {
+            // What's underneath changes first, all at once: together, the one that
+            // was open could be seen going away.
+            try? await Task.sleep(for: .seconds(0.1))
+            withAnimation(.easeOut(duration: 0.3)) { adding.next(after: capture) }
+        }
     }
 
     private func open(_ post: Post) {
         query = ""
         chosen = nil
-        go(to: [post])
+        opening = path == [post] ? nil : post
+    }
+
+    /// The wall goes first, with the image already in its place. Without that, going
+    /// back, the image had nowhere to go and faded away in the middle. It also closes
+    /// the one that was open: its screen was used again, in the style of that one.
+    private func openUnderneath() async {
+        guard let opening else { return }
+        go(to: [])
+        try? await Task.sleep(for: .seconds(0.05))
+        // Another one is opening instead.
+        if Task.isCancelled { return }
+        go(to: [opening])
+        try? await Task.sleep(for: .seconds(0.1))
+        if Task.isCancelled { return }
+        withAnimation(.easeOut(duration: 0.2)) { self.opening = nil }
     }
 
     private func go(to place: [Post]) {

@@ -72,9 +72,10 @@ final class S09_SacarImagenes: SandboxCase {
         try need(row(t("Carousel")), "the menu for several")
         rest(0.8)
         snap("35", "menu-of-several")
-        let images = try file(of: t("Carousel"), "35", within: 60).components(separatedBy: "\n")
+        // By their names: the line breaks between them get here as spaces.
+        let images = try file(of: t("Carousel"), "35", within: 60).matches(of: #/\d\d-\S+ · \d+ × \d+/#).map { String($0.output) }
         let isInOrder = images.count == 3 && images[0].hasPrefix("01-ejemplo1-perder") && images[1].hasPrefix("02-ejemplo2-mañana") && images[2].hasPrefix("03-ejemplo3-mi-abuela")
-        check("35", "The carousel is three images, in the order they were tapped", isInOrder && images.allSatisfy { $0.contains("1080 × 1350") }, images.joined(separator: " / "))
+        check("35", "The carousel is three images, in the order they were tapped", isInOrder && images.allSatisfy { $0.hasSuffix("1080 × 1350") }, images.joined(separator: " / "))
         let sheet = try file(of: t("Together, for printing"), "35")
         check("35", "Together, one A4", sheet.contains("1 pages · 595 × 842 pt"), sheet)
     }

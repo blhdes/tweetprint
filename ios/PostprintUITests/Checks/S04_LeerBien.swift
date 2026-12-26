@@ -105,8 +105,9 @@ final class S04_LeerBien: SandboxCase {
         // A number, so that the keyboard doesn't correct it.
         app.typeText(" 2026")
         try tap(app.buttons[t("Done")].firstMatch, "«Listo»")
-        let fixed = try now(within: 15) { $0.world.posts.first?.text.contains("2026") == true }.world.posts.first?.text ?? ""
-        check("7", "What was corrected is saved", fixed.contains("2026"), fixed)
+        // At once: by itself iOS takes 15 seconds, and the app may close before.
+        let fixed = try now(within: 4) { $0.world.posts.first?.text.contains("2026") == true }.world.posts.first?.text ?? ""
+        check("7", "What was corrected is saved at once", fixed.contains("2026"), fixed)
         try waitForPost()
         snap("7", "corrected")
         try backToWall()
