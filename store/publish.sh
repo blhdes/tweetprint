@@ -16,9 +16,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-app=DECIDE                  # Apple ID: asc apps list --bundle-id <bundle id>
+app=6853333847              # Apple ID: asc apps list --bundle-id <bundle id>
 version=1.0                 # the one in the listing, like 1.0.0. It has to be MARKETING_VERSION
-versionID=DECIDE            # asc versions list --app <app>
+versionID=98967a28-3066-4f23-92f7-4eaff8c026ac   # asc versions list --app <app>
 project=ios/Postprint.xcodeproj  # App.xcodeproj, from the repo
 scheme=Postprint
 archive="store/build/$scheme.xcarchive"

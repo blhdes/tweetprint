@@ -9,35 +9,34 @@
 |---|---|
 | Store name | `Postprint: Clean Screenshots` (name decided 2026-12-23) |
 | Home-screen name | `Postprint` |
-| Bundle ID | `agu.postprint` (`.share`, `.widgets`, group `group.agu.postprint`). Registered on Apple's developer site by Xcode itself, the three of them, with App Groups (seen 2026-12-28, id `7LSGP7BVP8`). No app record yet; permanent once there is one |
-| Apple ID (App Store Connect) | |
-| SKU | |
+| Bundle ID | `agu.postprint` (`.share`, `.widgets`, group `group.agu.postprint`). Registered on Apple's developer site by Xcode itself, the three of them, with App Groups (seen 2026-12-28, id `7LSGP7BVP8`). Permanent since the app record exists (2026-12-28) |
+| Apple ID (App Store Connect) | `6853333847` · store version `1.0` id `98967a28-3066-4f23-92f7-4eaff8c026ac` |
+| SKU | `postprint-ios` |
 | Team | `56BK7T2JG7` (same as VILLE) |
 | Primary language | English (U.S.) |
 | Listing locales | en-US, es-ES, de-DE, fr-FR, it, ja, pt-BR, zh-Hans |
 | Devices / orientation | iPhone only, portrait |
 | Minimum iOS | 26.2 |
 | Version (build) | 1.0 (1) |
-| Price | Free (plan) |
-| Category | Proposal: Photo & Video, secondary Productivity |
-| Privacy label | Data Not Collected (checked in the code: no network at all) |
-| Privacy policy URL | planned: https://blhdes.github.io/postprint/privacy.html (**not live**) |
-| Support URL | planned: https://blhdes.github.io/postprint/ (**not live**) |
+| Price | Free (set 2026-12-28, your OK) |
+| Category | Photo & Video, secondary Productivity (set 2026-12-28, your OK) |
+| Privacy label | Data Not Collected, published 2026-12-28 (checked in the code: no network at all) |
+| Privacy policy URL | https://blhdes.github.io/postprint/privacy.html (live since 2026-12-28) |
+| Support URL | https://blhdes.github.io/postprint/ (live since 2026-12-28) |
 
 ## Decisions
 
 - 2026-12-23: the app is called **Postprint** (the user). Project, identifiers and texts changed. The repo and the console version are still `tweetprint`.
 - 2026-12-23: the app says "post" too, in its 8 languages, like the listing.
 - 2026-12-23: only X for now, no other networks (the user).
-- 2026-12-28: on the website, X's official logo, and Instagram only in words and in another place: Meta's rules ask not to show it next to other networks, nor to suggest a relationship.
+- 2026-12-28: a logo only for the services our apps already work with (the user). The rest, in words, as a possible future integration. So on the website, X with its official logo, and Instagram only mentioned
 - 2026-12-23: no "tweet" or "Twitter" in the listing: it says "post", and names X once, in the description, with "not affiliated".
 
 ## 1. Foundations
 
-- ⬜ Program License Agreement accepted (Account Holder)
-- ⬜ Paid Applications Schedule accepted (App Store Connect → Business)
+- ✅ Agreements: no banners in App Store Connect (2026-12-28)
 - ✅ Explicit App ID registered (by Xcode's automatic signing, seen 2026-12-28)
-- ⬜ App record created in App Store Connect
+- ✅ App record created in Chrome (2026-12-28, your OK)
 - ✅ API key: the team's, `asc auth status --validate` → works (2026-12-28)
 
 ## 2. Project readiness
@@ -47,15 +46,16 @@
 - ✅ Export compliance key
 - ✅ Devices and orientation
 - ✅ Release build compiles
-- ⬜ Third-party content: basis for the rights answer written under Risks
+- ✅ Third-party content: basis for the rights answer written under Risks
 
 ## 3. Product page
 
 - ✅ Copy written in `store/metadata/` (8 locales, `asc metadata validate`: 0 errors). On 2026-12-28 the user didn't want to read it and left it to Claude: minimalist, short, attractive, kind, straight to the strong points. Description cut to less than half (es 1,558 → 700). The 6 locales besides en and es were not checked by a native speaker
-- ⏳ Privacy policy and support pages written in `store/site/` (en + es), not live. GitHub Pages needs a public repo. This one is public since 2026-12-24, but its address would be `blhdes.github.io/tweetprint/`: for `/postprint/`, use a small one only for the pages
-- ⏳ Listing done in the 8 languages on 2026-12-28 (last paragraph of the description). Website written, not live. Asked by the user on 2026-12-28: say that **for now it only works with X**, and that other networks may come, perhaps Instagram. On the website with the official logos, unmodified and from each company's own brand page, as Culla Music's does with Apple Music's. In the listing without logos and without promising Instagram: Apple can refuse a page that announces what the app doesn't do yet
+- ✅ Privacy policy and support pages live since 2026-12-28 (your OK), en + es: public repo `blhdes/postprint`, a copy of `store/site/` (`~/Claude/postprint` on this Mac). To change them: here first, then copy and push there
+- ✅ «For now, only X»: in the listing (last paragraph, 8 languages, no logos) and on the website with X's official logo, untouched
 - ⬜ Metadata pushed (`asc metadata apply`)
-- ⬜ Category, age rating, App Privacy, content rights, price and availability
+- ✅ Category, age rating (4+, everything «no», the two new questions too), App Privacy, content rights («no third-party content»), price, copyright and manual release (2026-12-28, your OK)
+- ✅ Availability: 174 countries, all but China mainland. ⏳ China is being looked at (Risks)
 
 ## 4. Screenshots
 
@@ -84,6 +84,10 @@
 - **Name.** Why not Tweetprint: TWEET is a registered trademark of X Corp. (US 4338963, live according to a third-party tracker; a cancellation is being disputed since December 2025). Postprint, Separata and Quoteprint were free in the App Store search of us, es, de and jp on 2026-12-23. Trademark registers: the user looked at TMview and says it's clear (told 2026-12-28).
 - **Third-party content (5.2.2 and the rights question).** The app has no content of its own: the person brings screenshots they took. The author always shows. Screenshots of the listing use invented posts.
 - **A username cut short (seen 2026-12-28, not fixed).** On the iPhone, in Japanese, `@karu_tabun` lost everything after the `_`, in the two posts that have it. The same picture is read right on the Mac, so the cause isn't known. It can be corrected by hand by tapping the image.
+- **China mainland (asked by the user on 2026-12-28).** Out for now. It doesn't hold back the first version: a country can be added later without a new build. What's known:
+  - Apple asks every app sold there for two declarations, in App Store Connect → App Compliance: AI-generated content, and security assessment. An app without AI and without encrypted chat answers «No» to both. Apps already on sale there have until 2027-01-31 ([Apple](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/)).
+  - China's filing number (ICP): Apple says «some apps» need it, without saying which. A company or a partner in China has to ask for it. Consultants say an app that never uses the internet is exempt; nothing official found that says so.
+  - Postprint has no AI-generated content, no chat and no internet. X is blocked in China, so few people there would use it.
 - The public contact is the personal Gmail, as in VILLE and Warket. Confirmed by the user on 2026-12-28.
 
 ## Log
