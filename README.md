@@ -107,3 +107,16 @@ cargo test
 - Tweets citados (quote tweets): aún no se dibujan.
 - Vídeos: se usa el fotograma de portada.
 - El endpoint de X responde «403 Forbidden» (visto el 23/12/2026; el 29/11 funcionaba): ahora todos los tweets llegan por FxTwitter, un servicio de terceros.
+
+## Licencia
+
+El código es [MIT](LICENSE): puedes usarlo, cambiarlo y repartirlo, también en algo de pago, si mantienes el aviso de autoría.
+
+Lo que no es mío sigue con sus propias condiciones, y la MIT no lo cubre:
+
+- **Fuentes Inter y JetBrains Mono:** OFL, junto a sus archivos.
+- **Datos de los emojis** (`ios/App/Emojis.txt`): licencia de Unicode, junto al archivo.
+- **Insignias de verificado de X** (`ios/App/Badges/`, `workshop/badges/`): son marcas de X Corp.
+- **Posts de ejemplo del taller** (`workshop/samples.js`, `workshop/media/`): sus textos y fotos son de quienes los publicaron.
+
+Postprint no está afiliada a X.
