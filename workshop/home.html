@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller de la portada</title>
+<meta name="claude:search" content="Taller interactivo para rediseñar la primera pantalla de una app de iPhone que convierte capturas de publicaciones en imágenes limpias. Compara bienvenidas, muros y botones en pantallas de iPhone que se tocan, prueba el recorrido entero y copia una línea con lo elegido. Estudio de diseño, prototipo, mockup, onboarding.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taller de la portada</h1>
+    <p>Pulsa el nombre de lo que prefieras en cada fila. El primer iPhone lo junta todo: tócalo como si fuera la app. Los textos y las cuentas son inventados.</p>
+  </header>
+  <div class="cols">
+    <div class="stage">
+      <section id="together"><h2>Tu elección, para probarla</h2><div id="flow"></div></section>
+      <section><h2>La primera vez</h2><div class="phones" id="firsts"></div></section>
+      <section><h2>Cuando ya hay posts guardados</h2><div class="phones" id="walls"></div></section>
+      <section><h2>El botón de añadir</h2><div class="phones" id="adds"></div></section>
+      <section><h2>Al abrir la app</h2><div class="phones" id="opens"></div></section>
+    </div>
+    <aside>
+      <h2>Ajustes</h2>
+      <div id="controls"></div>
+      <h2>Línea para pegar</h2>
+      <code id="line"></code>
+      <button id="copy" class="strong">Copiar</button> <span id="copied" role="status"></span>
+    </aside>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="styles.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

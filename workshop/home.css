@@ -1,0 +1,74 @@
+/* Workshop of the front page. Page, controls and iPhone come from app.css. */
+#together { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 40px; align-items: start; }
+#together h2 { grid-column: 1 / -1; }
+#flow { display: contents; }
+#together .say { max-width: 52ch; color: var(--soft); padding-top: 24px; }
+#together .say p { margin: 0 0 8px; min-height: 3em; }
+#together .say h3 { font-size: 16px; font-weight: 600; color: var(--ink); margin: 40px 0 8px; }
+#together .say ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+#together .say b { color: var(--ink); font-weight: 600; }
+#controls input[type=text] { font: 16px/1.4 Inter, system-ui, sans-serif; color: var(--ink); background: light-dark(#fff, #000); border: 0; border-radius: 8px; padding: 10px; width: 100%; }
+.phone button { line-height: 1.25; }
+.phone .page { width: 100% !important; }
+
+/* First time: a sentence, the screenshot being cleaned, one button. */
+.first { position: absolute; inset: calc(76 * var(--pt)) calc(24 * var(--pt)) calc(34 * var(--pt)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.first h3 { margin: 0; padding-right: calc(48 * var(--pt)); font-size: calc(31 * var(--pt)); line-height: 1.12; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+.first .demo { align-self: center; justify-self: center; width: calc(300 * var(--pt)); position: relative; }
+.first .grid { width: calc(330 * var(--pt)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(11 * var(--pt)); }
+.first .buttons { display: grid; gap: calc(4 * var(--pt)); }
+.phone .solid { background: var(--fg); color: var(--wall); border-radius: 999px; font-weight: 600; min-height: calc(54 * var(--pt)); padding: 0 calc(22 * var(--pt)); }
+.phone .plain { font-weight: 500; }
+.phone .gear { position: absolute; z-index: 3; top: calc(62 * var(--pt)); right: calc(14 * var(--pt)); }
+.today { position: absolute; inset: 0; display: grid; place-items: center; }
+.today .page { width: calc(402 * var(--pt)) !important; }
+.today .plain { position: absolute; bottom: calc(96 * var(--pt)); font-weight: 600; }
+
+/* The screenshot: the clean image with everything that has to go on top. */
+.raw { position: relative; border-radius: calc(var(--round, 14) * var(--pt)); overflow: hidden; }
+.extra { position: absolute; inset: 0; font: 500 3.1cqw/1.2 system-ui, -apple-system, sans-serif; color: #7a7a7a; transition: opacity var(--pace) ease-in-out; transition-delay: calc(var(--n, 0) * .28s); }
+.extra > * { position: absolute; }
+.extra .clock { top: 4cqw; left: 7cqw; right: 7cqw; display: flex; justify-content: space-between; font-weight: 600; color: var(--on); }
+.extra .date { white-space: nowrap; left: 10cqw; }
+.extra .title { top: 13cqw; left: 10cqw; font-size: 4.4cqw; font-weight: 700; color: var(--on); }
+.extra .follow { right: 10cqw; transform: translateY(-50%); background: var(--on); color: var(--off); border-radius: 9cqw; padding: 1.8cqw 3.6cqw; font-weight: 700; }
+.extra .icons { left: 10cqw; right: 10cqw; display: flex; justify-content: space-between; }
+.extra .icons b { width: 12cqw; height: 3.6cqw; border-radius: 2cqw; background: #8885; }
+.extra .reply { left: 10cqw; right: 10cqw; display: grid; grid-template-columns: 9cqw 1fr; gap: 2.4cqw 3cqw; }
+.extra .reply i { grid-row: span 3; width: 9cqw; height: 9cqw; border-radius: 50%; background: #8885; }
+.extra .reply b { height: 2.8cqw; border-radius: 1cqw; background: #8884; }
+.extra .reply b:nth-of-type(1) { width: 38%; } .extra .reply b:nth-of-type(3) { width: 70%; }
+.wiped .extra { opacity: 0; }
+
+.finger .extra { clip-path: inset(0 0 0 var(--x)); transition: none; }
+.finger::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--x); width: calc(3 * var(--pt)); margin-left: calc(-1.5 * var(--pt)); background: var(--fg); opacity: var(--edge, 1); pointer-events: none; }
+.finger input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.finger:focus-within { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+/* The wall */
+.scroller { --round: 5; }
+.wall { gap: calc(11 * var(--pt)); }
+.wall > div { gap: calc(11 * var(--pt)); }
+.scroller { padding: calc(66 * var(--pt)) calc(16 * var(--pt)) calc(110 * var(--pt)); }
+.phone .tile { border-radius: calc(5 * var(--pt)); position: relative; }
+.phone .tile.big { margin-bottom: calc(11 * var(--pt)); }
+.tile .do { position: absolute; left: 50%; bottom: calc(10 * var(--pt)); transform: translateX(-50%); background: var(--fg); color: var(--wall); border-radius: 99px; padding: calc(7 * var(--pt)) calc(15 * var(--pt)); font-size: calc(15 * var(--pt)); font-weight: 600; transition: opacity .2s; }
+.tile .wiped + .do { opacity: 0; }
+
+.phone .bar { position: absolute; z-index: 2; left: calc(20 * var(--pt)); right: calc(20 * var(--pt)); bottom: calc(28 * var(--pt)); display: flex; gap: calc(12 * var(--pt)); align-items: center; }
+.phone .bar .solid { min-height: calc(50 * var(--pt)); white-space: nowrap; }
+.phone .bar .push { margin-left: auto; }
+.phone .bar .grow { flex: 1; }
+.phone .bar .field { display: flex; align-items: center; justify-content: flex-start; gap: calc(8 * var(--pt)); padding: 0 calc(16 * var(--pt)); color: var(--dim); width: auto; flex: 1; }
+.phone .bar .field svg { margin: 0; width: calc(20 * var(--pt)); }
+.phone.cut { height: calc(230 * var(--pt)); border-radius: 0 0 calc(56 * var(--pt)) calc(56 * var(--pt)); }
+.phone.cut .inside { position: absolute; left: 0; right: 0; bottom: 0; height: calc(874 * var(--pt)); }
+
+/* A post open, and the whole-screen cleaning. */
+.open { position: absolute; inset: 0; z-index: 4; background: var(--paper); display: grid; place-items: center; animation: come .3s ease-out; }
+.open .page { width: calc(402 * var(--pt)) !important; }
+.open .raw { border-radius: 0; }
+@keyframes come { from { opacity: 0; } }
+@media (max-width: 720px) { #together { grid-template-columns: minmax(0, 1fr); gap: 20px 0; } }
+@media (prefers-reduced-motion: reduce) { .extra { transition: none; } .open { animation: none; } }
+#controls [hidden] { display: none; }

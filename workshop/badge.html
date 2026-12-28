@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller de insignias y estilos</title>
+<meta name="claude:search" content="Taller interactivo para dos decisiones de una app de iPhone que convierte publicaciones en imágenes: en qué estilos sale la insignia de cuenta verificada y cómo se ve que hay tres estilos para elegir. Compara opciones en pantallas de iPhone que se pueden tocar y deslizar, deja ajustar tamaños y da una línea para copiar. Estudio de diseño, mockup, menú de compartir.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="badge.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taller de insignias y estilos</h1>
+    <p>Dos decisiones: dónde sale la insignia de verificado y cómo se descubre que hay tres estilos. Pulsa el nombre de lo que prefieras y copia la línea. Los textos y las cuentas son inventados.</p>
+  </header>
+  <div class="cols">
+    <div class="stage">
+      <section><h2>Dónde sale la insignia</h2><div id="scopes"></div></section>
+      <section><h2>Los tres tipos de cuenta</h2><div id="kinds"></div></section>
+      <section><h2>El post abierto: cómo se ve que hay más estilos</h2><div class="phones" id="posts"></div></section>
+      <section><h2>Al compartir</h2><div class="phones" id="sheets"></div></section>
+    </div>
+    <aside>
+      <h2>Ajustes</h2>
+      <div id="controls"></div>
+      <h2>Línea para pegar</h2>
+      <code id="line"></code>
+      <button id="copy" class="strong">Copiar</button> <span id="copied" role="status"></span>
+    </aside>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="styles.js"></script>
+<script src="badge.js"></script>
+</body>
+</html>
