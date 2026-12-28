@@ -17,9 +17,9 @@ Además:
 
 ## En el Mac
 
-- [x] 📋 **M1 ★ Lector, guardado y buscador.** Las siete dicen `OK`. La primera lectura de cada una puede tardar de 1 a 3 minutos.
+- [x] 📋 **M1 ★ Lector, guardado y buscador.** Las ocho dicen `OK`. La primera lectura de cada una puede tardar de 1 a 3 minutos.
   ```sh
-  for t in test wall keep whole find badges screens; do echo "## $t"; ios/check/run.sh $t; done
+  for t in test wall keep whole find badges emojis screens; do echo "## $t"; ios/check/run.sh $t; done
   ```
 - [x] 📋 **M2 Dibujos.** Nada cortado en las imágenes, las hojas A4 y los widgets. Los vídeos duran de 5 a 11 segundos.
   ```sh
@@ -44,12 +44,13 @@ Además:
 
 ### Recién instalada
 
-- [ ] **1 ★** 🤖✋ Nada más abrirla, toca **+** y elige una captura. Se ve al momento, atenuada, y se enciende al estar leída. Cuenta los segundos hasta que salga limpia. Si tarda más de 4 o 5, aparece «Preparando la lectura…». Segundos: `___`
-- [x] **2 ★** 🤖 Mientras esperas, toca **+** otra vez y elige otra. Salen las dos, una detrás de otra, y las dos quedan en el muro.
+- [x] **1 ★** 🤖✋ Nada más abrirla, toca «Elegir una captura» y elige una. Se ve al momento, atenuada, y se enciende al estar leída. Cuenta los segundos hasta que salga limpia. Si tarda más de 4 o 5, aparece «Preparando la lectura…». Segundos: `___`
+- [x] **2 ★** 🤖 Mientras esperas, toca «Añadir captura» y elige otra. Salen las dos, una detrás de otra, y las dos quedan en el muro.
 - [x] **3** 🤖 Añade una tercera. Ahora tiene que ir mucho más rápido. Segundos: `2,4`
-- [x] **4** 🤖 Cierra la app del todo y ábrela. Sale tu último post a pantalla completa, y la flecha de arriba lleva al muro.
+- [x] **4** 🤖 Cierra la app del todo y ábrela. Se abre en el muro, con tu último post el primero.
 - [x] **48** 🤖 Mientras se lee una captura, tócala: vuelves al muro y puedes usarlo. Cuando está leída, sale limpia igual.
 - [x] **49** 📸 Con la captura en pantalla, arriba solo está su reloj. El del iPhone vuelve con la imagen limpia.
+- [x] **53 ★** 📸 Recién instalada, la captura de ejemplo se limpia sola, y otra vez si la tocas. Debajo están «Elegir una captura» y «Buscar posts en mis capturas». No pide ningún permiso hasta que tocas la segunda.
 
 ### Leer bien
 
@@ -59,10 +60,10 @@ Además:
   - [ ] 🤖✋ con foto
   - [ ] 🤖✋ con varias fotos: salen juntas, como en X
   - [ ] 🤖✋ solo foto: los dos del mismo autor se quedan en el muro
-  - [ ] 🤖✋ con emojis: no se leen de la imagen, se añaden a mano
+  - [x] 🤖✋ con emojis: salen los mismos y en su sitio, también los del nombre
   - [ ] 🤖✋ con horas o números: nada cortado
   - [ ] 🤖✋ con un post citado: sale solo el texto principal, sin la cita
-  - [ ] 🤖✋ cuenta verificada: el nombre, sin la insignia
+  - [ ] 🤖✋ cuenta verificada: el nombre y su insignia, azul, dorada o gris
   - [ ] 🤖✋ modo oscuro
   - [ ] 🤖✋ timeline: sale el primero que se ve con su autor
   - [ ] 🤖✋ otro idioma
@@ -70,11 +71,12 @@ Además:
   - [ ] 🤖✋ con una foto tan alta que tapa la fecha: sale entera y sin la caja de responder
 - [x] **6** 🤖 Añade una captura que ya tenías. No se repite: se abre la de antes.
 - [x] **7** 🤖 Toca la imagen, corrige una palabra y pulsa «Listo». Añade otra vez la misma captura: no se repite y conserva tu corrección.
-- [ ] **8** ✋ Pon el modo avión y añade una captura. Funciona igual.
+- [x] **50 ★** 🤖✋ La insignia de una cuenta verificada sale en los tres estilos: junto al nombre en Clásico, y junto al usuario en Póster y Mono. Azul, dorada y gris. Si cambias el nombre o el usuario, se quita.
+- [x] **8** ✋ Pon el modo avión y añade una captura. Funciona igual.
 
 ### Buscar posts en tus capturas
 
-- [ ] **9 ★** 🤖✋ Toca la rueda dentada → «Buscar posts en mis capturas» y da acceso a todas las fotos. El contador avanza, el muro se llena solo y la pantalla no se apaga. Capturas: `___` Minutos: `___`
+- [x] **9 ★** 🤖✋ Toca la rueda dentada → «Buscar posts en mis capturas» y da acceso a todas las fotos. El contador avanza, el muro se llena solo y la pantalla no se apaga. Capturas: `___` Minutos: `___`
 - [x] **10 ★** 🤖 Pulsa «Parar» a la mitad. Para al momento y se queda con lo encontrado.
 - [x] **11 ★** 🤖 Toca los que no quieras y pulsa «Guardar». Solo después ofrece borrar las capturas.
 - [x] **12** 🤖 Pulsa «Borrar», con capturas que no te importe perder. iOS pregunta: si dices que no, no se borra nada; si dices que sí, están 30 días en Eliminado.
@@ -103,19 +105,25 @@ Además:
 - [x] **26** 🤖 Desliza un post hacia los lados: Clásico, Póster y Mono. Al volver a entrar, sigue el que dejaste.
 - [x] **27** 📸 En los ajustes de la app, cambia la fuente y el color. Cambian los hashtags y las menciones, y «Sin color» los deja como el resto. Mono conserva su fuente.
 - [x] **28** 📸 Pasa el iPhone a modo oscuro. La app cambia con él.
-- [x] **29** 🤖 Con 7 posts o más aparece el buscador. Busca una palabra sin tildes y un autor.
-- [ ] **30** 🤖✋ Con el muro lleno, sube y baja deprisa. No se atasca. Posts: `___`
+- [x] **29** 🤖 Con 7 posts o más aparece la lupa. Tócala y busca una palabra sin tildes y un autor. La cruz devuelve los botones.
+- [x] **30** 🤖✋ Con el muro lleno, sube y baja deprisa. No se atasca. Posts: `___`
 - [x] **45** 🤖 En un post largo, abajo a la izquierda sale «Frase» (en uno corto, no). Toca una frase → «Listo»: queda solo ella, más grande. «Post entero» lo devuelve como estaba.
 - [x] **46** 🤖 Ahí mismo, pasa el dedo por varias palabras: se quedan esas. Al corregir el texto sale el post entero, y la frase sigue.
 - [x] **47** 📸 En Póster, la foto de perfil sale al pie, junto al usuario. En Mono no sale.
+- [x] **54 ★** 🤖 Con acceso a todas las fotos, si tienes capturas nuevas con un post que no está en el muro, espera la última, la primera del muro. «Limpiar» la limpia ahí mismo. Al momento entra la siguiente en su sitio, y así hasta la última. Las que haces con la app abierta salen solas. Si borras una, o si la mantienes pulsada y eliges «Ocultar», no vuelve. Sin acceso no sale nada, ni lo pide.
+- [x] **51** 🤖 Con un post abierto, arriba hay tres puntos: dicen en qué estilo estás, y al tocarlos cambias.
+- [ ] **56 ★** 🤖✋ Con el iPhone en claro, pasa un post a «Oscuro» y vuelve al muro. Entra y sal otra vez. Solo cambia ese post: el muro no parpadea en ningún momento, y el reloj se lee siempre. Al revés, igual.
+- [ ] **57 ★** ✋ Haz tres capturas seguidas de posts distintos y vuelve a la app enseguida, con la miniatura aún en pantalla. Al irse, sale la última. La limpias, y sale la siguiente.
 
 ### Sacar las imágenes
 
-- [ ] **31 ★** 🤖✋ Abre un post → «Compartir» → Vertical, Cuadrado e Historia, y guárdalas en Fotos. Salen enteras y nítidas.
+- [x] **31 ★** 🤖✋ Abre un post → «Compartir» → Vertical, Cuadrado e Historia, y guárdalas en Fotos. Salen enteras y nítidas.
 - [x] **32** 🤖 «Para imprimir» da una hoja A4.
 - [x] **33** 📸 «Vídeo, de la captura a la imagen» dura de 5 a 11 segundos y acaba con el post entero.
 - [x] **34** 🤖 Elige «Oscuro» en ese menú y comparte. La imagen sale oscura.
 - [x] **35** 🤖 En el muro, mantén pulsado un post → «Seleccionar varios», elige tres y compártelos. «Carrusel» da tres imágenes en orden. «Juntos, para imprimir», una hoja A4 con las tres.
+- [x] **52 ★** 🤖 En «Compartir» salen los tres estilos en pequeño, con tu post. Tocas uno, y cambian la imagen que sacas y el post de detrás.
+- [x] **55 ★** ✋ «Compartir» → «Historia» → Instagram → historia. Se abre Instagram con la imagen puesta, sin el aviso «Content currently unavailable». No hace falta publicarla. «Guardar imagen» la deja en Fotos.
 
 ### Widget
 
@@ -126,7 +134,7 @@ Además:
 
 ### Letra grande, VoiceOver e idiomas
 
-- [x] **40 ★** 📸 Letra al máximo (Accesibilidad → Pantalla y tamaño del texto → Texto más grande). En «Compartir» no se corta nada y se puede deslizar. Mira también los ajustes de la app, la búsqueda en tus capturas y «Frase» en un post largo.
+- [x] **40 ★** 📸 Letra al máximo (Accesibilidad → Pantalla y tamaño del texto → Texto más grande). En «Compartir» no se corta nada y se puede deslizar. Mira también la bienvenida, los ajustes de la app, la búsqueda en tus capturas y «Frase» en un post largo.
 - [x] **41 ★** 🤖 VoiceOver. En el muro lee el texto, el autor y «Con una foto». Si solo hay foto, dice «Foto». Al abrir un post dice también el estilo.
 - [ ] **42** ✋ «Reducir movimiento». La captura pasa a la imagen limpia sin la animación larga.
 - [x] **43** 📸 Pon la app en alemán y en japonés (Ajustes → Apps → Postprint → Idioma; si no sale, añade otro idioma en General → Idioma y región). No hay textos cortados ni en inglés.
@@ -144,7 +152,8 @@ Además:
 **Límites conocidos:**
 
 - En capturas pequeñas en japonés o chino puede fallar la última letra de una mención.
-- Algún emoji puede dejar un signo o un número suelto en el texto (⚽️, 🚀). Se quita a mano.
+- Un emoji más nuevo que el iPhone no se reconoce, y alguno puede faltar o salir uno casi igual. Se corrige a mano.
+- Los posts guardados antes de leer los emojis siguen sin ellos. Se corrigen a mano, o se borra el post y se añade otra vez la captura.
 
 ## Resultados
 
@@ -158,5 +167,14 @@ Además:
 | 26/12/2026 | Mac | Repetidas con ese mismo código: M1, las siete OK; M2, nada cortado, y vídeos de 5,2 a 10,7 segundos; M3, sin avisos y sin nada del robot dentro; M4, 16 bien; M5, solo la falsa alarma |
 | 26/12/2026 | Mac | Sin ruedecitas y con un solo reloj: cambian la 1 y la 17, la 2 pierde la marca y entran la 48 y la 49. Repetidas M1 y M3, y las pruebas de la app en el Mac: bien. De M2, solo la duración de los vídeos; M4 y M5, no. En M1, `screens` se quedó dos veces sin respuesta del lector de Apple y a la tercera pasó, con el mismo código |
 | 26/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: secciones 3, 4, 6 y 7 y la casilla 26, sin fallos. En el vídeo de la 49, con un post abierto, los dos relojes se pisaban un cuarto de segundo al entrar la captura: arreglado, y repetidas la 2, la 7, la 22, la 25, la 48 y la 49. Marcadas la 2, la 48 y la 49. En el Mac, otra vez con ese código: M3 y las pruebas de la app menos la búsqueda, bien; de M1, solo `test` |
+| 27/12/2026 | Mac | Insignia de verificado dentro de la imagen, y los tres estilos a la vista (puntos y «Compartir»): entran la 50, la 51 y la 52, y pierden la marca la 40, la 41 y la 43. Repetidas M1, M2 y M3 y las pruebas de la app en el Mac: bien. En M1, `screens` se quedó dos veces sin respuesta del lector de Apple y a la tercera pasó; `badges` avisa de una tilde perdida («Ángela» → «Angela») en 2 de 216 dibujos, que es del lector. Las 60 capturas reales, igual que antes: 43 perfectas de 50. No hay ninguna gris real entre ellas. Sin probar en el iPhone |
+| 27/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: secciones 4, 8, 9 y 11, sin fallos de la app. Insignia azul, dorada y gris en su sitio, y se va al cambiar el nombre. Los puntos y las miniaturas de «Compartir», también en alemán, en japonés y con la letra al máximo. Marcadas la 40, la 41, la 43, la 51 y la 52; a la 5 y a la 50 les falta la mitad a mano. La 7 se paró por el robot, que preguntó por «Volver» mientras cambiaba la pantalla: arreglado y repetida, bien |
+| 27/12/2026 | Mac | Portada nueva: la bienvenida se limpia sola, la última captura espera en el muro y la app se abre en él. Entran la 53 y la 54, y pierden la marca la 2, la 4, la 29, la 40, la 41, la 43 y la 48. Repetidas M3 y las pruebas de la app en el Mac: bien. De M1, cinco de siete OK (sin `badges` ni `screens`: el lector no ha cambiado). De M2, solo que las imágenes se dibujan todas; ni vídeos ni widgets. M4 y M5, no. Arreglado por el camino: en el muro, la captura salía estrecha y sin el post a la vista, y sobre una captura oscura no se veía el botón. Sin probar en el iPhone |
+| 27/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot, la portada nueva: secciones 3 y 5 a 11 y la mitad de la 7. Marcadas la 2, la 4, la 29, la 40, la 41, la 43, la 48, la 53 y la 54. Arreglado en la app: en los ajustes se transparentaba el botón de debajo, y en alemán «Añadir captura» salía con un «+» en vez de su nombre. Una vez, en alemán, los ajustes se cerraron a medio segundo: fue un toque de Ale en el iPhone, no un fallo. La app de pruebas apunta ahora quién cierra cada pantalla. El informe no contaba las pruebas que se paran a medias dentro de una función común: arreglado |
+| 27/12/2026 | Mac | Del rato de Ale con la app real: todo bien menos dos cosas, ya cambiadas. Compartir a Instagram daba «Content currently unavailable»: la app hace ahora el archivo antes, y a Instagram le llega la imagen misma (entra la 55, que solo puede comprobar Ale). Y los emojis se leen, en el texto y en el nombre. Pierden la marca la 31, la 32, la 33, la 34 y la 35, porque ahora se comparte de otra manera. Repetidas M1, con una prueba más, y M3: bien. En los posts inventados salen 410 de 411 emojis. En las 63 capturas reales solo cambian los emojis. Las pruebas de la app en el Mac, bien; la búsqueda y la portada, a la segunda, porque el lector de Apple no respondía. Sin probar en el iPhone |
+| 27/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot, los emojis y compartir: secciones 4 y 9. Arreglado en la app: el menú «Compartir» podía abrirse demasiado bajo, con los tamaños cortados. Repetidas las cuatro pruebas afectadas, bien. Marcadas la 32, la 33, la 34 y la 35; a la 31 le falta la mitad a mano. Dos paradas que no eran de la app: un toque de Ale, sin querer, y la primera lectura tras instalar, que una vez pasó de 90 segundos (al repetir, bien) |
+| 27/12/2026 | iPhone 13, a mano | Ale, con la app real instalada a las 21:34: Instagram recibe la imagen, «Guardar imagen» la deja en Fotos y los emojis de su captura salen bien. Marcadas la 5.6, la 31 y la 55. Sin probar: «Vertical» como publicación de Instagram. Encuentra dos cosas nuevas: el muro cambia de claro a oscuro un momento al entrar y salir de un post con modo propio, y las capturas nuevas no siempre salen, y de una en una |
+| 28/12/2026 | Mac | Arregladas las dos: un post en oscuro ya no cambia la app entera, solo su pantalla y su reloj (entra la 56), y la app se entera de las capturas que llegan con ella abierta y las pone en cola (cambia la 54, que pierde la marca, y entra la 57). La prueba nueva del muro falla con el código de antes y pasa con este. Repetidas M3 y las pruebas de la app en el Mac: bien, menos la búsqueda, que se quedó sin respuesta del lector de Apple. M1 no: el lector no ha cambiado. Sin probar en el iPhone |
+| 28/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: secciones 5 y 7, y con el código final la 4, la 8 y la 9, sin fallos pendientes. Marcada la 54; a la 56 le falta la mitad a mano. En los vídeos, el muro no parpadea al entrar y salir de un post con modo propio. Arreglado en la app: sobre un post oscuro, el menú «Compartir» seguía claro y casi no se leía, y al corregir el texto el teclado no iba a juego con la pantalla. Sin explicar: una vez, la captura en espera no salió en un minuto. En 88 intentos seguidos no se ha repetido. Después, en el Mac, `screens` y `front`: bien |
 
 Después de esto vienen TestFlight y la tienda: [`store/RELEASE.md`](store/RELEASE.md).
