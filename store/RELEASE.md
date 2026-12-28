@@ -53,9 +53,9 @@
 - ✅ Copy written in `store/metadata/` (8 locales, `asc metadata validate`: 0 errors). On 2026-12-28 the user didn't want to read it and left it to Claude: minimalist, short, attractive, kind, straight to the strong points. Description cut to less than half (es 1,558 → 700). The 6 locales besides en and es were not checked by a native speaker
 - ✅ Privacy policy and support pages live since 2026-12-28 (your OK), en + es: public repo `blhdes/postprint`, a copy of `store/site/` (`~/Claude/postprint` on this Mac). To change them: here first, then copy and push there
 - ✅ «For now, only X»: in the listing (last paragraph, 8 languages, no logos) and on the website with X's official logo, untouched
-- ⬜ Metadata pushed (`asc metadata apply`)
+- ✅ Texts sent in the 8 languages (2026-12-28, your OK). Rehearsed again afterwards: no changes left
 - ✅ Category, age rating (4+, everything «no», the two new questions too), App Privacy, content rights («no third-party content»), price, copyright and manual release (2026-12-28, your OK)
-- ✅ Availability: 174 countries, all but China mainland. ⏳ China is being looked at (Risks)
+- ✅ Availability: 174 countries, all but China mainland. China: see Risks
 
 ## 4. Screenshots
 
@@ -67,17 +67,17 @@
 - ✅ Size and transparency checked by `compose.sh`
 - ✅ Japanese and Chinese taken again on 2026-12-28 (21:59): 14 of 14 posts in both, so the fix of the search works on the iPhone too. Composed, nine each
 - ✅ Japanese once more, at 22:30: in picture 4 the app had cut an invented username short, and what was left is a real person's. The invented one is now `@karudatabun` (free on X on 2026-12-28), and it's read right. Composed. The usernames in picture 4 were looked at in all eight languages: right
-- ⬜ Uploaded
+- ✅ Uploaded (2026-12-28, your OK): 72, nine in each language, all `COMPLETE`
 
 ## 5. Build and submit
 
 - ✅ The real app of `main` installed on the iPhone 13 on 2026-12-28 at 22:33, over the one before and without opening it (your OK)
 - ✅ Final testing on the iPhone (2026-12-28): [`TESTS.md`](../TESTS.md)
-- ⬜ Archive and upload
-- ⬜ TestFlight check
-- ⬜ Review notes
-- ⬜ Submitted
-- ⬜ Released
+- ✅ 1.0 (1) archived from `d006c83` and uploaded (2026-12-28, 22:53, your OK). Processed: `VALID`, build id `9e82b8b2-cb18-45e3-938c-bc2fea4d6274`
+- ➖ TestFlight: skipped, as in Warket (2026-12-28, your OK)
+- ✅ Review notes, contact and an invented post as an example (`ios/check/captures/post.png`) sent (2026-12-28, your OK)
+- ✅ Submitted for review on 2026-12-28 at 23:05, manual release (your OK). Submission `9bf63d99-3f49-408d-9d1e-ae3a1b3e9827`
+- ⬜ Released: `store/publish.sh release --go`, only when the user says
 
 ## Risks and open questions
 
@@ -88,6 +88,7 @@
   - Apple asks every app sold there for two declarations, in App Store Connect → App Compliance: AI-generated content, and security assessment. An app without AI and without encrypted chat answers «No» to both. Apps already on sale there have until 2027-01-31 ([Apple](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/)).
   - China's filing number (ICP): Apple says «some apps» need it, without saying which. A company or a partner in China has to ask for it. Consultants say an app that never uses the internet is exempt; nothing official found that says so.
   - Postprint has no AI-generated content, no chat and no internet. X is blocked in China, so few people there would use it.
+  - The user's other apps: Culla, Culla Music and doppio were already on sale there, and have both declarations answered «No» since 2026-12-28 (your OK). ville. and Warket stay out: they depend on the internet.
 - The public contact is the personal Gmail, as in VILLE and Warket. Confirmed by the user on 2026-12-28.
 
 ## Log
@@ -98,3 +99,4 @@
 - 2026-12-24: the repo is public (the user). Every test, on the Mac and on the iPhone, is now in `TESTS.md`; the next session runs them. Fixed on the way: the "Getting ready to read" note covered the button of the first screen.
 - 2026-12-28: MIT licence, everything merged to `main`. Screenshots start on `feat/postprint-capturas`, with the user's changes: realistic posts, meme pictures, the Home Screen widget, a minimalist style with strong captions, and Apple's frame. The new posts showed a fault of the app, fixed: in German and French, a line could start with the closing quotation mark of the one before.
 - 2026-12-28: the nine pictures, composed in the 8 languages. Taking them showed two faults of the app, fixed: the search skipped some posts (the quick look didn't see small gray words: now it looks by thirds, 0 missed of 1,680 on the Mac), and some names lost their last letter, taken for a company's logo ("nuria", "佐藤"). With the user's 60 real screenshots, 45 of 50 perfect, before 43. **Not checked on the iPhone yet**, nor is the app installed there up to date.
+- 2026-12-28: website live, app record, texts, 72 pictures, review notes and build 1.0 (1) sent to App Store Connect, each with the user's yes. Sent for review at 23:05, with manual release. Next: Apple's answer, and then the user decides when it goes out.
