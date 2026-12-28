@@ -49,17 +49,17 @@ enum Posters {
 
     private static func widget() throws {
         let post = Post(SandboxWorld.capture("colores").reading)
-        for (style, isLock, handle, expected) in [(PostStyle.classic, false, "ejemplo3", true), (.poster, false, "ejemplo3", true), (.mono, false, "ejemplo3", false), (.poster, true, "ejemplo3", false), (.poster, false, "", false)] {
+        for (style, handle, expected) in [(PostStyle.classic, "ejemplo3", true), (.poster, "ejemplo3", true), (.mono, "ejemplo3", false), (.poster, "", false)] {
             post.style = style
             post.handle = handle
             Shelf.fill(with: [post])
             guard let tweet = Shelf.tweets().first else { return MacChecks.check("The widget has the post", false) }
-            let space = WidgetTweet.Space(size: isLock ? CGSize(width: 160, height: 72) : CGSize(width: 138, height: 138), isLockScreen: isLock)
+            let space = WidgetTweet.Space(size: CGSize(width: 138, height: 138))
             let renderer = ImageRenderer(content: WidgetTweet(tweet: tweet, space: space, dark: false, look: Look()))
             renderer.scale = 3
             guard let image = renderer.cgImage else { return MacChecks.check("The widget can be drawn", false) }
             let isThere = Pixels(image).violet(in: CGRect(x: 0, y: 0, width: 100, height: 100 * CGFloat(image.height) / CGFloat(image.width))) > 0.003
-            MacChecks.check("The widget in \(style.rawValue)\(isLock ? ", on the Lock Screen" : "")\(handle.isEmpty ? ", without the user" : ""): \(expected ? "with" : "without") the picture", isThere == expected)
+            MacChecks.check("The widget in \(style.rawValue)\(handle.isEmpty ? ", without the user" : ""): \(expected ? "with" : "without") the picture", isThere == expected)
         }
     }
 

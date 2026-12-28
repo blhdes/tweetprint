@@ -44,16 +44,16 @@ enum Badges {
 
     private static func widget() {
         let post = Post(SandboxWorld.capture("verificada").reading)
-        for (style, isLock) in [(PostStyle.classic, false), (.poster, false), (.mono, false), (.classic, true)] {
+        for style in PostStyle.allCases {
             post.style = style
             Shelf.fill(with: [post])
             guard let tweet = Shelf.tweets().first else { return MacChecks.check("The widget has the post", false) }
-            let space = WidgetTweet.Space(size: isLock ? CGSize(width: 160, height: 72) : CGSize(width: 138, height: 138), isLockScreen: isLock)
+            let space = WidgetTweet.Space(size: CGSize(width: 138, height: 138))
             let renderer = ImageRenderer(content: WidgetTweet(tweet: tweet, space: space, dark: false, look: Look()))
             renderer.scale = 3
             guard let image = renderer.cgImage else { return MacChecks.check("The widget can be drawn", false) }
             let isThere = Posters.Pixels(image).painted(.blue, in: CGRect(x: 0, y: 0, width: 100, height: 100 * CGFloat(image.height) / CGFloat(image.width))) > 0.001
-            MacChecks.check("The widget in \(style.rawValue)\(isLock ? ", on the Lock Screen" : ""): \(isLock ? "without" : "with") the badge", isThere == !isLock)
+            MacChecks.check("The widget in \(style.rawValue): with the badge", isThere)
         }
     }
 }

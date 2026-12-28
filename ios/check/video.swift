@@ -20,14 +20,14 @@ import SwiftUI
             print(name, time, "original", (image.encoded(as: .heic)?.count ?? 0) / 1024, "KB")
         }
         // Widget sizes of an iPhone 13 and what fits whole in each.
-        for (name, w, h, lock) in [("pequeno", 158.0, 158.0, false), ("mediano", 338, 158, false), ("grande", 338, 354, false), ("bloqueo", 160, 72, true)] {
+        for (name, w, h) in [("pequeno", 158.0, 158.0), ("mediano", 338, 158), ("grande", 338, 354)] {
             for (i, content) in contents.enumerated() {
                 let tweet = Shelf.Tweet(text: content.text, name: content.name, handle: content.handle, badge: Badge.allCases[i % 3], avatar: content.avatar?.encoded(as: .png), style: PostStyle.allCases[i % 3].rawValue, date: .now)
-                let space = WidgetTweet.Space(size: CGSize(width: w - (lock ? 0 : 32), height: h - (lock ? 6 : 32)), isLockScreen: lock), look = Look(ink: Ink("#FF4500")), dark = i % 2 == 1
+                let space = WidgetTweet.Space(size: CGSize(width: w - 32, height: h - 32)), look = Look(ink: Ink("#FF4500")), dark = i % 2 == 1
                 let fits = WidgetTweet.fits(tweet, in: space, look: look)
                 print("widget", name, i, fits ? "cabe" : "no cabe")
                 guard fits else { continue }
-                let renderer = ImageRenderer(content: WidgetTweet(tweet: tweet, space: space, dark: dark, look: look).frame(width: w, height: h).background(dark && !lock ? .black : .white).clipShape(.rect(cornerRadius: lock ? 0 : 22)))
+                let renderer = ImageRenderer(content: WidgetTweet(tweet: tweet, space: space, dark: dark, look: look).frame(width: w, height: h).background(dark ? .black : .white).clipShape(.rect(cornerRadius: 22)))
                 renderer.scale = 2
                 try renderer.cgImage?.encoded(as: .png)?.write(to: URL(fileURLWithPath: "\(args[1])/widget-\(name)-\(i).png"))
             }

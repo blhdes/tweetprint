@@ -2845,48 +2845,48 @@
         }
       }
     },
-    "One of your posts, a different one every few hours.": {
+    "One of your posts, a different one every half hour.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uno de tus posts, distinto cada pocas horas."
+            "value": "Uno de tus posts, distinto cada media hora."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einer deiner Posts, alle paar Stunden ein anderer."
+            "value": "Einer deiner Posts, jede halbe Stunde ein anderer."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un de vos posts, différent toutes les quelques heures."
+            "value": "Un de vos posts, différent toutes les demi-heures."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uno dei tuoi post, diverso ogni poche ore."
+            "value": "Uno dei tuoi post, diverso ogni mezz’ora."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存した投稿を、数時間ごとに入れ替えて表示します。"
+            "value": "保存した投稿を、30分ごとに入れ替えて表示します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um dos seus posts, diferente a cada poucas horas."
+            "value": "Um dos seus posts, diferente a cada meia hora."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你保存的一条帖子，每隔几小时更换。"
+            "value": "你保存的一条帖子，每半小时更换。"
           }
         }
       }
