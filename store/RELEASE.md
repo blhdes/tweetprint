@@ -7,9 +7,9 @@
 
 | | |
 |---|---|
-| Store name | `Postprint: Clean Screenshots` (name decided 2026-12-23; the rest of the listing, to approve) |
+| Store name | `Postprint: Clean Screenshots` (name decided 2026-12-23) |
 | Home-screen name | `Postprint` |
-| Bundle ID | `agu.postprint` (`.share`, `.widgets`, group `group.agu.postprint`). **Not registered in the store yet**; permanent once it is |
+| Bundle ID | `agu.postprint` (`.share`, `.widgets`, group `group.agu.postprint`). Registered on Apple's developer site by Xcode itself, the three of them, with App Groups (seen 2026-12-28, id `7LSGP7BVP8`). No app record yet; permanent once there is one |
 | Apple ID (App Store Connect) | |
 | SKU | |
 | Team | `56BK7T2JG7` (same as VILLE) |
@@ -29,19 +29,20 @@
 - 2026-12-23: the app is called **Postprint** (the user). Project, identifiers and texts changed. The repo and the console version are still `tweetprint`.
 - 2026-12-23: the app says "post" too, in its 8 languages, like the listing.
 - 2026-12-23: only X for now, no other networks (the user).
+- 2026-12-28: on the website, X's official logo, and Instagram only in words and in another place: Meta's rules ask not to show it next to other networks, nor to suggest a relationship.
 - 2026-12-23: no "tweet" or "Twitter" in the listing: it says "post", and names X once, in the description, with "not affiliated".
 
 ## 1. Foundations
 
 - ⬜ Program License Agreement accepted (Account Holder)
 - ⬜ Paid Applications Schedule accepted (App Store Connect → Business)
-- ⬜ Explicit App ID registered
+- ✅ Explicit App ID registered (by Xcode's automatic signing, seen 2026-12-28)
 - ⬜ App record created in App Store Connect
-- ⬜ API key created and `asc auth status --validate` passes
+- ✅ API key: the team's, `asc auth status --validate` → works (2026-12-28)
 
 ## 2. Project readiness
 
-- ⬜ `audit.sh` has no ❌
+- ✅ `audit.sh` (2026-12-28): one ❌, a false alarm. `creationDate` is a photo's (`PHAsset`), not a file's
 - ✅ Privacy manifest
 - ✅ Export compliance key
 - ✅ Devices and orientation
@@ -50,9 +51,9 @@
 
 ## 3. Product page
 
-- ⏳ Copy written in `store/metadata/` (8 locales, `asc metadata validate`: 0 errors). 👉 To approve. The 6 locales besides en and es were not checked by a native speaker
+- ✅ Copy written in `store/metadata/` (8 locales, `asc metadata validate`: 0 errors). On 2026-12-28 the user didn't want to read it and left it to Claude: minimalist, short, attractive, kind, straight to the strong points. Description cut to less than half (es 1,558 → 700). The 6 locales besides en and es were not checked by a native speaker
 - ⏳ Privacy policy and support pages written in `store/site/` (en + es), not live. GitHub Pages needs a public repo. This one is public since 2026-12-24, but its address would be `blhdes.github.io/tweetprint/`: for `/postprint/`, use a small one only for the pages
-- ⬜ Asked by the user on 2026-12-28: say that **for now it only works with X**, and that other networks may come, perhaps Instagram. On the website with the official logos, unmodified and from each company's own brand page, as Culla Music's does with Apple Music's. In the listing without logos and without promising Instagram: Apple can refuse a page that announces what the app doesn't do yet
+- ⏳ Listing done in the 8 languages on 2026-12-28 (last paragraph of the description). Website written, not live. Asked by the user on 2026-12-28: say that **for now it only works with X**, and that other networks may come, perhaps Instagram. On the website with the official logos, unmodified and from each company's own brand page, as Culla Music's does with Apple Music's. In the listing without logos and without promising Instagram: Apple can refuse a page that announces what the app doesn't do yet
 - ⬜ Metadata pushed (`asc metadata apply`)
 - ⬜ Category, age rating, App Privacy, content rights, price and availability
 
@@ -64,11 +65,13 @@
 - ✅ The captions of the other 7 languages and Apple's frame: `store/screenshots/compose/compose.sh` leaves nine in each language at 1206 × 2622 in `store/screenshots/final/`, out of git
 - ⚠️ X's blue badge is in them (asked for by the user). If Apple refuses it: empty `SandboxStore.verified`, take them again (`device-test.sh shots --go`), compose and send again
 - ✅ Size and transparency checked by `compose.sh`
-- ⬜ Japanese and Chinese, picture 4 (`found`): it says 13 and 11 posts, and the others 14. The cause is fixed in the app; take those two again (`IPHONE="13" bash scripts/device-test/device-test.sh shots --go ja zh-Hans`, 7 minutes, with the user's yes), then `compose.sh ja zh-Hans`. They can be uploaded as they are if there's no time
+- ✅ Japanese and Chinese taken again on 2026-12-28 (21:59): 14 of 14 posts in both, so the fix of the search works on the iPhone too. Composed, nine each
+- ✅ Japanese once more, at 22:30: in picture 4 the app had cut an invented username short, and what was left is a real person's. The invented one is now `@karudatabun` (free on X on 2026-12-28), and it's read right. Composed. The usernames in picture 4 were looked at in all eight languages: right
 - ⬜ Uploaded
 
 ## 5. Build and submit
 
+- ✅ The real app of `main` installed on the iPhone 13 on 2026-12-28 at 22:33, over the one before and without opening it (your OK)
 - ✅ Final testing on the iPhone (2026-12-28): [`TESTS.md`](../TESTS.md)
 - ⬜ Archive and upload
 - ⬜ TestFlight check
@@ -78,9 +81,10 @@
 
 ## Risks and open questions
 
-- **Name.** Why not Tweetprint: TWEET is a registered trademark of X Corp. (US 4338963, live according to a third-party tracker; a cancellation is being disputed since December 2025). Postprint, Separata and Quoteprint were free in the App Store search of us, es, de and jp on 2026-12-23. Trademark registers **not checked**: TMview refuses automatic queries.
+- **Name.** Why not Tweetprint: TWEET is a registered trademark of X Corp. (US 4338963, live according to a third-party tracker; a cancellation is being disputed since December 2025). Postprint, Separata and Quoteprint were free in the App Store search of us, es, de and jp on 2026-12-23. Trademark registers: the user looked at TMview and says it's clear (told 2026-12-28).
 - **Third-party content (5.2.2 and the rights question).** The app has no content of its own: the person brings screenshots they took. The author always shows. Screenshots of the listing use invented posts.
-- The public contact is the personal Gmail, as in VILLE. Confirm before publishing the pages.
+- **A username cut short (seen 2026-12-28, not fixed).** On the iPhone, in Japanese, `@karu_tabun` lost everything after the `_`, in the two posts that have it. The same picture is read right on the Mac, so the cause isn't known. It can be corrected by hand by tapping the image.
+- The public contact is the personal Gmail, as in VILLE and Warket. Confirmed by the user on 2026-12-28.
 
 ## Log
 

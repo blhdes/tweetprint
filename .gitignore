@@ -21,3 +21,7 @@ __pycache__/
 # The App Store screenshots: there are photos in them that aren't of the repo
 /store/screenshots/raw/
 /store/screenshots/final/
+# The App Store: the contact for App Review, and what's built to send
+/store/contact.env
+/store/demo.env
+/store/build/
