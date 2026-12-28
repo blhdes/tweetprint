@@ -59,8 +59,9 @@
 ## 4. Screenshots
 
 - ✅ Demo content: 14 invented posts in each of the 8 languages, public-domain paintings and the user's own photos. Usernames free on X on 2026-12-28. Pictures and licences in `~/Pictures/Postprint capturas/`, out of the repo
-- ⏳ Robot (`device-test.sh shots`, [`StoreShots.swift`](../ios/PostprintUITests/StoreShots.swift)): written, not run yet. 👉 Needs a yes for that iPhone
-- ⬜ Workshop with Apple's frame and the captions, then `compose.sh`, as in Warket
+- ✅ Robot (`device-test.sh shots`, [`StoreShots.swift`](../ios/PostprintUITests/StoreShots.swift)): run on 2026-12-28, 17 captures in each of the 8 languages, all looked at
+- ⏳ Workshop, in Spanish first (the user): [`compose/workshop.html`](screenshots/compose/workshop.html), published privately. 👉 The user picks pictures, order, captions and look, and pastes the line back
+- ⬜ That line into `DEFAULTS`, the captions of the other 7 languages, and `compose.sh` with Apple's frame, as in Warket
 - ⬜ Validated and uploaded
 
 ## 5. Build and submit

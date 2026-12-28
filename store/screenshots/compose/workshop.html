@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capturas de Postprint</title>
+<meta name="claude:search" content="Taller para elegir las capturas de la App Store de Postprint: qué pantallas van, en qué orden, con qué frase y con qué fondo y letra. Enseña las capturas en fila, cómo salen en los resultados de búsqueda en claro y en oscuro, y termina en una línea para copiar. En blanco y negro. Editor de App Store screenshots.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif&family=Newsreader:opsz,wght@6..72,400..800&display=swap">
+<link rel="stylesheet" href="shots.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e9e9,#1c1c1c);--text:light-dark(#000,#fff);--soft:light-dark(#fff,#2e2e2e);--grey:light-dark(#555,#adadad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+main{max-width:1240px;margin:auto;padding:36px max(16px,3vw)}
+.top{font-size:36px;font-weight:600;letter-spacing:-.035em;line-height:1.05;margin:0 0 10px}
+main>p{margin:0 0 20px;color:var(--grey);max-width:64ch}
+h2{font-size:21px;font-weight:600;letter-spacing:-.02em;margin:52px 0 6px}
+h2+p{margin-bottom:14px}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:10px;background:var(--soft);min-height:44px;padding:8px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;margin:22px calc(-1*max(16px,3vw)) 0;padding:4px max(16px,3vw) 18px}
+#strip>article{flex:none;width:clamp(220px,24vw,270px);scroll-snap-align:center;display:grid;gap:8px;align-content:start}
+.picture{border-radius:18px;overflow:hidden}
+#strip input{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:8px 12px;font-size:16px}
+.tools{display:grid;grid-template-columns:44px 44px 1fr;gap:6px}
+.tools button{padding:6px 8px;font-size:14px}
+#strip .other{font-size:14px;width:100%}
+#out-of{display:flex;gap:12px;overflow-x:auto;padding:4px 0 12px}
+#out-of button{flex:none;width:124px;padding:0;background:none;text-align:start;font-size:14px;line-height:1.3}
+#out-of img{display:block;width:100%;border-radius:12px;margin-bottom:6px}
+.store{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-top:14px}
+.result{border-radius:22px;padding:18px;background:#fff;color:#000}.result.night{background:#000;color:#fff}
+.app{display:flex;align-items:center;gap:12px;margin-bottom:14px}.app img{width:60px;height:60px;border-radius:14px;box-shadow:0 0 0 1px #00000018}
+.app div{flex:1;line-height:1.3}.app b{display:block;font-weight:600}.app small{font-size:13px;opacity:.65}
+.app span{background:#8883;color:#0a7aff;font-weight:700;font-size:14px;border-radius:15px;padding:4px 14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three>div{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #8885}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 32px;margin-top:14px}
+.set>b{display:block;font-weight:500;margin-bottom:8px}
+input[type=range]{width:100%;height:44px;accent-color:var(--text)}
+#out{position:fixed;inset:auto 0 0;background:var(--text);color:var(--bg);padding:12px max(16px,3vw);display:flex;gap:12px;align-items:center}
+#out code{flex:1;font:13px/1.35 ui-monospace,monospace;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#out button{background:var(--bg);color:var(--text);font-weight:600;flex:none}
+</style></head><body>
+<main>
+<h1 class="top">Capturas de Postprint</h1>
+<p>Elige un punto de partida y retoca lo que quieras debajo de cada captura. En las frases, la barra / marca dónde empieza la segunda línea. El marco de aquí es provisional: las definitivas llevan el del iPhone, de Apple.</p>
+<div class="row" id="starts"></div>
+<div id="strip" tabindex="0" aria-label="Las capturas que van, en orden"></div>
+<h2>Las que se quedan fuera</h2>
+<p id="count"></p>
+<div id="out-of"></div>
+<h2>Así sale al buscar</h2>
+<p>Solo se ven las tres primeras: son las que más pesan.</p>
+<div class="store" id="store"></div>
+<h2>Frases y aspecto</h2>
+<div class="grid" id="controls"></div>
+</main>
+<div id="out"><code id="line"></code><button id="copy">Copiar</button></div>
+<script type="module">
+import { CAPTIONS, DEFAULTS, IDEAS, MOST, ideaOf, line, shot } from "./shots.js";
+const $ = (id) => document.getElementById(id);
+const STARTS = {
+  "Primera en negro": { ground: "first" },
+  "Todo blanco": { ground: "white" },
+  "Negro con las oscuras": { ground: "match", shots: ["split-dark", "wall", "poster", "widget", "found", "phrase", "share", "look-post", "several"] },
+  "Editorial, con serif": { ground: "white", font: "Newsreader", weight: 500, size: 5, lower: false, align: "start" },
+};
+const CHOICES = {
+  ground: ["Fondo", { first: "Primera en negro", white: "Blanco", soft: "Gris del muro", match: "Según la pantalla", black: "Negro" }],
+  font: ["Letra", { Inter: "Inter", Newsreader: "Newsreader", "Instrument Serif": "Instrument Serif" }],
+  align: ["Texto", { center: "Centrado", start: "A la izquierda" }],
+  lower: ["Mayúsculas", { true: "Todo en minúsculas", false: "Primera en mayúscula" }],
+};
+const SETS = { hook: "Con gancho", plain: "Descriptivas", search: "Con palabras que se buscan" };
+const NAMES = { split: "Antes y después", wall: "Muro", widget: "Widget", found: "Los encuentra", poster: "Póster", phrase: "Una frase", share: "Compartir", look: "Fuente y color", several: "Varios a la vez", waiting: "La última espera", post: "El post limpio" };
+const OTHER = { split: "Ver en oscuro", "split-dark": "Ver en claro", wall: "Ver en oscuro", "wall-dark": "Ver en claro", poster: "Ver en claro", "poster-light": "Ver en oscuro", phrase: "Ver la frase ya hecha", "phrase-done": "Ver cómo se elige", look: "Ver un post con ella", "look-post": "Ver los ajustes", several: "Ver el menú", "several-share": "Ver la selección" };
+const KEY = "postprint-shots-1";
+const fresh = () => ({ ...DEFAULTS, shots: [...DEFAULTS.shots], captions: { ...DEFAULTS.captions } });
+let style = fresh();
+
+const button = (text, on, act) => { const one = document.createElement("button"); one.textContent = text; if (on !== null) one.setAttribute("aria-pressed", on); one.onclick = act; return one; };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const picture = (place) => shot(place, { ...style, frame: "plain" }, { screens: "screens", ext: "webp" });
+const three = () => style.shots.slice(0, 3).map((_, place) => `<div>${picture(place)}</div>`).join("");
+const result = (night) => `<div class="result${night ? " night" : ""}"><div class="app"><img src="icon.png" alt=""><div><b>Postprint</b><small>Capturas de posts, limpias</small></div><span>Obtener</span></div><div class="three">${three()}</div></div>`;
+
+function pictures() {
+  document.querySelectorAll("#strip .picture").forEach((box, place) => { box.innerHTML = picture(place); });
+  $("store").innerHTML = result(false) + result(true);
+  $("line").textContent = line(style);
+  try { localStorage.setItem(KEY, JSON.stringify(style)); } catch {}
+}
+function set(change) { style = { ...style, ...change }; draw(); }
+const swap = (place, screen) => set({ shots: style.shots.with(place, screen) });
+function move(place, by) {
+  const shots = [...style.shots], [one] = shots.splice(place, 1);
+  shots.splice(place + by, 0, one);
+  set({ shots });
+  $("strip").children[place + by].querySelector(by < 0 ? ".before" : ".after").focus({ preventScroll: true });
+}
+function card(screen, place) {
+  const box = document.createElement("article"), shown = document.createElement("div"), input = document.createElement("input"), tools = document.createElement("div");
+  const idea = ideaOf(screen), last = style.shots.length - 1;
+  shown.className = "picture"; tools.className = "tools";
+  Object.assign(input, { id: `caption-${idea}`, value: style.captions[idea], maxLength: 48, ariaLabel: `Frase de «${NAMES[idea]}»` });
+  input.oninput = () => { style.captions = { ...style.captions, [idea]: input.value }; pictures(); };
+  const before = button("←", null, () => move(place, -1)), after = button("→", null, () => move(place, 1)), out = button("Quitar", null, () => set({ shots: style.shots.filter((one) => one !== screen) }));
+  before.className = "before"; after.className = "after";
+  before.ariaLabel = `Mover «${NAMES[idea]}» antes`; after.ariaLabel = `Mover «${NAMES[idea]}» después`; out.ariaLabel = `Quitar «${NAMES[idea]}»`;
+  before.disabled = place === 0; after.disabled = place === last; out.disabled = last < 3;
+  tools.append(before, after, out);
+  box.append(shown, input, tools);
+  if (OTHER[screen]) {
+    const other = button(OTHER[screen], null, () => swap(place, IDEAS[idea].find((one) => one !== screen)));
+    other.className = "other"; box.append(other);
+  }
+  return box;
+}
+function draw() {
+  const at = $("strip").scrollLeft;
+  $("starts").replaceChildren(...Object.entries(STARTS).map(([name, change]) => {
+    const all = { ...fresh(), ...change, captions: style.captions };
+    return button(name, same(all, style), () => set(all));
+  }));
+  $("strip").replaceChildren(...style.shots.map(card));
+  const outside = Object.keys(IDEAS).filter((idea) => !style.shots.some((screen) => ideaOf(screen) === idea)), full = style.shots.length >= MOST;
+  $("count").textContent = `Van ${style.shots.length} de ${MOST}, el máximo de la App Store. ${full ? "Quita una para poder añadir otra." : "Toca una para añadirla al final."}`;
+  $("out-of").replaceChildren(...outside.map((idea) => {
+    const one = button("", null, () => set({ shots: [...style.shots, IDEAS[idea][0]] })), image = document.createElement("img");
+    Object.assign(image, { src: `screens/${IDEAS[idea][0]}.webp`, alt: "" });
+    one.disabled = full; one.append(image, NAMES[idea]);
+    return one;
+  }));
+  const sets = document.createElement("div"), title = document.createElement("b"), row = document.createElement("div");
+  sets.className = "set"; row.className = "row"; title.textContent = "Frases";
+  row.append(...Object.entries(SETS).map(([key, name]) => button(name, same(CAPTIONS[key], style.captions), () => set({ captions: { ...CAPTIONS[key] } }))));
+  sets.append(title, row);
+  const groups = Object.entries(CHOICES).map(([key, [name, all]]) => {
+    const box = document.createElement("div"), head = document.createElement("b"), line = document.createElement("div");
+    box.className = "set"; line.className = "row"; head.textContent = name;
+    line.append(...Object.entries(all).map(([value, text]) => button(text, String(style[key]) === value, () => set({ [key]: key === "lower" ? value === "true" : value }))));
+    box.append(head, line);
+    return box;
+  });
+  const slides = [["size", "Tamaño de la letra", 4, 6, 0.1], ["weight", "Grosor", 400, 800, 100]].map(([key, name, min, max, step]) => {
+    const box = document.createElement("div"), head = document.createElement("b"), input = document.createElement("input");
+    box.className = "set"; Object.assign(input, { type: "range", id: key, min, max, step, value: style[key], ariaLabel: name });
+    head.textContent = `${name}: ${style[key]}`;
+    input.oninput = () => { style[key] = Number(input.value); head.textContent = `${name}: ${style[key]}`; pictures(); };
+    box.append(head, input);
+    return box;
+  });
+  $("controls").replaceChildren(sets, ...groups, ...slides);
+  pictures();
+  $("strip").scrollLeft = at;
+}
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(line(style)); $("copy").textContent = "Copiada"; }
+  catch { getSelection().selectAllChildren($("line")); $("copy").textContent = "Cópiala a mano"; }
+  setTimeout(() => ($("copy").textContent = "Copiar"), 1800);
+};
+const start = (kept) => {
+  let saved = kept;
+  if (!saved?.shots) try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (saved?.shots?.length >= 3 && saved.shots.every(ideaOf)) style = { ...fresh(), ...saved, captions: { ...DEFAULTS.captions, ...saved.captions } };
+  draw();
+};
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => style);
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+</script>
+</body></html>
