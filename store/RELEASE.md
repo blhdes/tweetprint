@@ -64,6 +64,7 @@
 - ✅ The captions of the other 7 languages and Apple's frame: `store/screenshots/compose/compose.sh` leaves nine in each language at 1206 × 2622 in `store/screenshots/final/`, out of git
 - ⚠️ X's blue badge is in them (asked for by the user). If Apple refuses it: empty `SandboxStore.verified`, take them again (`device-test.sh shots --go`), compose and send again
 - ✅ Size and transparency checked by `compose.sh`
+- ⬜ Japanese and Chinese, picture 4 (`found`): it says 13 and 11 posts, and the others 14. The cause is fixed in the app; take those two again (`IPHONE="13" bash scripts/device-test/device-test.sh shots --go ja zh-Hans`, 7 minutes, with the user's yes), then `compose.sh ja zh-Hans`. They can be uploaded as they are if there's no time
 - ⬜ Uploaded
 
 ## 5. Build and submit
@@ -88,3 +89,4 @@
 - 2026-12-23: general review, 13 fixes (saving before deleting, repeated posts, posts that came out cut, the first reading, privacy page, accessibility). Checked on the Mac only. On the iPhone, look first at how long the first reading takes after installing.
 - 2026-12-24: the repo is public (the user). Every test, on the Mac and on the iPhone, is now in `TESTS.md`; the next session runs them. Fixed on the way: the "Getting ready to read" note covered the button of the first screen.
 - 2026-12-28: MIT licence, everything merged to `main`. Screenshots start on `feat/postprint-capturas`, with the user's changes: realistic posts, meme pictures, the Home Screen widget, a minimalist style with strong captions, and Apple's frame. The new posts showed a fault of the app, fixed: in German and French, a line could start with the closing quotation mark of the one before.
+- 2026-12-28: the nine pictures, composed in the 8 languages. Taking them showed two faults of the app, fixed: the search skipped some posts (the quick look didn't see small gray words: now it looks by thirds, 0 missed of 1,680 on the Mac), and some names lost their last letter, taken for a company's logo ("nuria", "佐藤"). With the user's 60 real screenshots, 45 of 50 perfect, before 43. **Not checked on the iPhone yet**, nor is the app installed there up to date.

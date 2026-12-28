@@ -63,8 +63,9 @@ nonisolated extension PostParser {
             } }
             return Double(strong) > Double(ink) * 0.3
         }
-        // A black logo has the color of the name, but no letter is a full square.
-        if letters.count > 1, let last = letters.last {
+        // A black logo has the color of the name, but it's a full square and it comes
+        // after the badge. Without a badge before it, it's a letter: "藤", or a bold "a".
+        if letters.count > 1, let last = letters.last, let at = pieces.firstIndex(of: last), pieces[at - 1] != letters[letters.count - 2] {
             let inked = rows.filter { y in last.contains { map.isInk($0, y) } }
             if let y0 = inked.first, let y1 = inked.last {
                 let ratio = Double(last.count) / Double(y1 - y0 + 1)

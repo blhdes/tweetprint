@@ -89,19 +89,28 @@ nonisolated enum ScreenshotReader {
         return many(0x4E00...0x9FFF) ? ["zh-Hans", "zh-Hant", "en-US"] : nil
     }
 
-    /// A quick look, about ten times faster than reading: every post has an "@". It can
-    /// miss that whole line, in one of every fifteen pages, and then the date or the title
-    /// is enough: what doesn't pass here is never read, and nobody would know.
+    /// A quick look, about ten times faster than reading: every post has an "@". What
+    /// doesn't pass here is never read, and nobody would know. In a whole page it skips
+    /// small gray words now and then, more so among Chinese or Japanese ones, and in a
+    /// third of it it doesn't: first by thirds, and then whole, just in case.
     static func mayHoldPost(_ image: CGImage) throws -> Bool {
-        let found = try Patience.recognize(image, cpuOnly: false) { request in
+        let third = image.height / 3, extra = image.width / 20
+        // Each one goes a bit into the one before, so that no line is cut in two.
+        let thirds = (0..<3).lazy.compactMap { image.cropping(to: CGRect(x: 0, y: max(0, $0 * third - extra), width: image.width, height: third + extra)) }
+        return try thirds.contains { try quickLook($0).contains { isFromPost($0.text) } }
+            || quickLook(image).contains { isFromPost($0.text) || $0.isOnTop && PostParser.titles.contains($0.text) }
+    }
+
+    private static func isFromPost(_ text: String) -> Bool { text.contains(PostParser.handle) || PostParser.isDate(text) }
+
+    private static func quickLook(_ image: CGImage) throws -> [(text: String, isOnTop: Bool)] {
+        try Patience.recognize(image, cpuOnly: false) { request in
             request.recognitionLevel = .fast
             request.usesLanguageCorrection = false
-        }
-        return found.contains {
-            guard let text = $0.topCandidates(1).first?.string else { return false }
+        }.compactMap {
             // From 0 to 1, from the bottom left corner.
             let isOnTop = $0.boundingBox.minY > 0.88 && abs($0.boundingBox.midX - 0.5) < 0.03
-            return text.contains(PostParser.handle) || PostParser.isDate(text) || isOnTop && PostParser.titles.contains(text)
+            return $0.topCandidates(1).first.map { ($0.string, isOnTop) }
         }
     }
 
