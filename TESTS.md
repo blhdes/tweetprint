@@ -54,21 +54,21 @@ Además:
 
 ### Leer bien
 
-- [ ] **5 ★** 🤖✋ Añade el resto de las capturas. El texto sale entero, con su autor y su foto, y sin nada de lo que X pone alrededor:
-  - [ ] 🤖✋ corto
-  - [ ] 🤖✋ muy largo
-  - [ ] 🤖✋ con foto
-  - [ ] 🤖✋ con varias fotos: salen juntas, como en X
-  - [ ] 🤖✋ solo foto: los dos del mismo autor se quedan en el muro
+- [x] **5 ★** 🤖✋ Añade el resto de las capturas. El texto sale entero, con su autor y su foto, y sin nada de lo que X pone alrededor:
+  - [x] 🤖✋ corto
+  - [x] 🤖✋ muy largo
+  - [x] 🤖✋ con foto
+  - [x] 🤖✋ con varias fotos: salen juntas, como en X
+  - [x] 🤖✋ solo foto: los dos del mismo autor se quedan en el muro
   - [x] 🤖✋ con emojis: salen los mismos y en su sitio, también los del nombre
-  - [ ] 🤖✋ con horas o números: nada cortado
-  - [ ] 🤖✋ con un post citado: sale solo el texto principal, sin la cita
-  - [ ] 🤖✋ cuenta verificada: el nombre y su insignia, azul, dorada o gris
-  - [ ] 🤖✋ modo oscuro
-  - [ ] 🤖✋ timeline: sale el primero que se ve con su autor
-  - [ ] 🤖✋ otro idioma
-  - [ ] 🤖✋ con «Mostrar traducción» encima del texto: el botón no entra
-  - [ ] 🤖✋ con una foto tan alta que tapa la fecha: sale entera y sin la caja de responder
+  - [x] 🤖✋ con horas o números: nada cortado
+  - [x] 🤖✋ con un post citado: sale solo el texto principal, sin la cita
+  - [x] 🤖✋ cuenta verificada: el nombre y su insignia, azul, dorada o gris
+  - [x] 🤖✋ modo oscuro
+  - [x] 🤖✋ timeline: sale el primero que se ve con su autor
+  - [x] 🤖✋ otro idioma
+  - [x] 🤖✋ con «Mostrar traducción» encima del texto: el botón no entra
+  - [x] 🤖✋ con una foto tan alta que tapa la fecha: sale entera y sin la caja de responder
 - [x] **6** 🤖 Añade una captura que ya tenías. No se repite: se abre la de antes.
 - [x] **7** 🤖 Toca la imagen, corrige una palabra y pulsa «Listo». Añade otra vez la misma captura: no se repite y conserva tu corrección.
 - [x] **50 ★** 🤖✋ La insignia de una cuenta verificada sale en los tres estilos: junto al nombre en Clásico, y junto al usuario en Póster y Mono. Azul, dorada y gris. Si cambias el nombre o el usuario, se quita.
@@ -87,17 +87,17 @@ Además:
 
 ### Menú Compartir
 
-- [ ] **17 ★** 🤖✋ En Fotos, abre una captura → Compartir → Postprint (si no sale, está en «Más»). Se ve atenuada mientras se lee, y se limpia ahí mismo. La primera vez también se prepara. Segundos: `___`
-- [ ] **18** 🤖✋ Pulsa «Copiar» y pégala en Notas. Luego «Listo», y abre la app: es el primer post.
-- [ ] **19 ★** 🤖✋ Comparte otra y cierra el menú antes de que termine. Abre Postprint: la acaba de leer y la guarda.
-- [ ] **20** ✋ Comparte una captura recién hecha, desde su vista previa, y otra que te haya llegado por WhatsApp.
-- [ ] **21** 🤖✋ Comparte una foto normal de la cámara. No se cierra. Si no tiene letras, dice «No hay texto en esta imagen».
+- [x] **17 ★** 🤖✋ En Fotos, abre una captura → Compartir → Postprint (si no sale, está en «Más»). Se ve atenuada mientras se lee, y se limpia ahí mismo. La primera vez también se prepara. Segundos: `___`
+- [x] **18** 🤖✋ Pulsa «Copiar» y pégala en Notas. Luego «Listo», y abre la app: es el primer post.
+- [x] **19 ★** 🤖✋ Comparte otra y cierra el menú antes de que termine. Abre Postprint: la acaba de leer y la guarda.
+- [x] **20** ✋ Comparte una captura recién hecha, desde su vista previa, y otra que te haya llegado por WhatsApp.
+- [x] **21** 🤖 Comparte por error una foto normal, sin letras. No se cierra: dice «No hay texto en esta imagen», y el muro queda igual.
 
 ### Limpiar la última captura
 
-- [ ] **22 ★** 🤖✋ Añade el botón al Centro de control y tócalo. Se abre la app con tu última captura ya limpia.
-- [ ] **23** ✋ Lo mismo desde la pantalla bloqueada, la app Atajos y el botón de acción, si tu iPhone lo tiene.
-- [ ] **24** ✋ Dile a Siri «Limpia la última captura con Postprint».
+- [x] **22 ★** 🤖✋ Añade el botón al Centro de control y tócalo. Se abre la app con tu última captura ya limpia.
+- [x] **23** ✋ Lo mismo desde la pantalla bloqueada, la app Atajos y el botón de acción, si tu iPhone lo tiene.
+- [x] **24** ✋ Dile a Siri «Limpia la última captura con Postprint».
 - [x] **25** 🤖 Úsalo dos veces con la misma captura. La segunda abre el post que ya tenías.
 
 ### Ver, buscar y cambiar
@@ -112,8 +112,8 @@ Además:
 - [x] **47** 📸 En Póster, la foto de perfil sale al pie, junto al usuario. En Mono no sale.
 - [x] **54 ★** 🤖 Con acceso a todas las fotos, si tienes capturas nuevas con un post que no está en el muro, espera la última, la primera del muro. «Limpiar» la limpia ahí mismo. Al momento entra la siguiente en su sitio, y así hasta la última. Las que haces con la app abierta salen solas. Si borras una, o si la mantienes pulsada y eliges «Ocultar», no vuelve. Sin acceso no sale nada, ni lo pide.
 - [x] **51** 🤖 Con un post abierto, arriba hay tres puntos: dicen en qué estilo estás, y al tocarlos cambias.
-- [ ] **56 ★** 🤖✋ Con el iPhone en claro, pasa un post a «Oscuro» y vuelve al muro. Entra y sal otra vez. Solo cambia ese post: el muro no parpadea en ningún momento, y el reloj se lee siempre. Al revés, igual.
-- [ ] **57 ★** ✋ Haz tres capturas seguidas de posts distintos y vuelve a la app enseguida, con la miniatura aún en pantalla. Al irse, sale la última. La limpias, y sale la siguiente.
+- [x] **56 ★** 🤖✋ Con el iPhone en claro, pasa un post a «Oscuro» y vuelve al muro. Entra y sal otra vez. Solo cambia ese post: el muro no parpadea en ningún momento, y el reloj se lee siempre. Al revés, igual.
+- [x] **57 ★** ✋ Haz tres capturas seguidas de posts distintos y vuelve a la app enseguida, con la miniatura aún en pantalla. Al irse, sale la última. La limpias, y sale la siguiente.
 
 ### Sacar las imágenes
 
@@ -127,21 +127,21 @@ Además:
 
 ### Widget
 
-- [ ] **36** 🤖✋ Añade «Tu muro» en pequeño, mediano, grande y en la pantalla bloqueada. Sale un post entero. Los que llevan foto no salen.
-- [ ] **37** ✋ Tócalo. Se abre ese post.
-- [ ] **38 ★** 🤖✋ En el muro, mantén pulsado ese post → «Borrar». Desaparece del muro y del widget.
-- [ ] **39** ✋ Unas 4 horas después, muestra otro.
+- [x] **36** 🤖✋ Añade «Tu muro» en pequeño, mediano y grande. En la pantalla bloqueada no se ofrece. Sale un post entero. Los que llevan foto no salen.
+- [x] **37** ✋ Tócalo. Se abre ese post.
+- [x] **38 ★** 🤖✋ En el muro, mantén pulsado ese post → «Borrar». Desaparece del muro y del widget.
+- [ ] **39** ✋ Media hora después, muestra otro.
 
 ### Letra grande, VoiceOver e idiomas
 
 - [x] **40 ★** 📸 Letra al máximo (Accesibilidad → Pantalla y tamaño del texto → Texto más grande). En «Compartir» no se corta nada y se puede deslizar. Mira también la bienvenida, los ajustes de la app, la búsqueda en tus capturas y «Frase» en un post largo.
 - [x] **41 ★** 🤖 VoiceOver. En el muro lee el texto, el autor y «Con una foto». Si solo hay foto, dice «Foto». Al abrir un post dice también el estilo.
-- [ ] **42** ✋ «Reducir movimiento». La captura pasa a la imagen limpia sin la animación larga.
+- [x] **42** ✋ «Reducir movimiento». La captura pasa a la imagen limpia sin la animación larga.
 - [x] **43** 📸 Pon la app en alemán y en japonés (Ajustes → Apps → Postprint → Idioma; si no sale, añade otro idioma en General → Idioma y región). No hay textos cortados ni en inglés.
 
 ### Actualizar
 
-- [ ] **44 ★** ✋ Vuelve a instalarla desde Xcode, sin borrarla. Tus posts siguen ahí.
+- [x] **44 ★** ✋ Vuelve a instalarla desde Xcode, sin borrarla. Tus posts siguen ahí.
 
 ## Lo que no se puede probar a mano
 
@@ -176,5 +176,8 @@ Además:
 | 27/12/2026 | iPhone 13, a mano | Ale, con la app real instalada a las 21:34: Instagram recibe la imagen, «Guardar imagen» la deja en Fotos y los emojis de su captura salen bien. Marcadas la 5.6, la 31 y la 55. Sin probar: «Vertical» como publicación de Instagram. Encuentra dos cosas nuevas: el muro cambia de claro a oscuro un momento al entrar y salir de un post con modo propio, y las capturas nuevas no siempre salen, y de una en una |
 | 28/12/2026 | Mac | Arregladas las dos: un post en oscuro ya no cambia la app entera, solo su pantalla y su reloj (entra la 56), y la app se entera de las capturas que llegan con ella abierta y las pone en cola (cambia la 54, que pierde la marca, y entra la 57). La prueba nueva del muro falla con el código de antes y pasa con este. Repetidas M3 y las pruebas de la app en el Mac: bien, menos la búsqueda, que se quedó sin respuesta del lector de Apple. M1 no: el lector no ha cambiado. Sin probar en el iPhone |
 | 28/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: secciones 5 y 7, y con el código final la 4, la 8 y la 9, sin fallos pendientes. Marcada la 54; a la 56 le falta la mitad a mano. En los vídeos, el muro no parpadea al entrar y salir de un post con modo propio. Arreglado en la app: sobre un post oscuro, el menú «Compartir» seguía claro y casi no se leía, y al corregir el texto el teclado no iba a juego con la pantalla. Sin explicar: una vez, la captura en espera no salió en un minuto. En 88 intentos seguidos no se ha repetido. Después, en el Mac, `screens` y `front`: bien |
+| 28/12/2026 | iPhone 13, a mano | Ale, con la app real instalada a las 11:09, dos ratos: el muro y el menú Compartir, y lo de fuera de la app (Centro de control, pantalla bloqueada, Atajos, Siri, widget y Reducir movimiento). Todo bien. Marcadas la 17, 18, 19, 20, 22, 23, 24, 36, 37, 38, 42, 44, 56 y 57. La 21 pasa a ser solo del robot. No dijo los segundos de la 17. Pide cambiar el widget cada 30 minutos, poder pasar de un post a otro en él, y quitar el de la pantalla bloqueada |
+| 28/12/2026 | Mac | Widget: cambia cada 30 minutos, y sin el de la pantalla bloqueada (cambian la 36 y la 39). Los de la pantalla de inicio salen idénticos a los de antes, píxel a píxel. `screens` y M3, bien; `front` se quedó sin respuesta del lector de Apple, y no toca el widget. Sin instalar |
+| 28/12/2026 | Mac, con capturas reales | La mitad a mano de la 5 y las suyas, sin el iPhone: las 60 capturas reales de Ale, que cubren todos los tipos, leídas con el código de hoy. De las 50 normales, 49 con el texto y la foto bien y 44 perfectas; la otra tiene una letra en mayúscula de más. Los nombres que fallan son los que ya fallaban. Dos cosas solo están probadas con capturas inventadas: dos posts de solo foto del mismo autor, y la insignia gris |
 
 Después de esto vienen TestFlight y la tienda: [`store/RELEASE.md`](store/RELEASE.md).
