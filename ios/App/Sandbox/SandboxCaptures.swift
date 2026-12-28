@@ -41,6 +41,15 @@ nonisolated struct SandboxCapture: Sendable {
     /// What X writes around it, in the language of the iPhone.
     var title = "Post", date = "18:42 · 23 dic 2026 · 48 mil visualizaciones"
 
+    /// The rest of what surrounds a post, for the App Store's before and after.
+    struct Around: Sendable {
+        let follow: String, answer: String
+        let replies: [(author: Author, text: String)]
+    }
+    var around: Around?
+    /// Only what the app keeps, each thing in its place: the other half of that picture.
+    var isClean = false
+
     // MARK: - The ones the list asks for
 
     static let named: [(id: String, capture: SandboxCapture)] = [
@@ -130,8 +139,10 @@ nonisolated struct SandboxCapture: Sendable {
     private static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> UIColor { UIColor(red: r / 255, green: g / 255, blue: b / 255, alpha: 1) }
 
     private func drawPage() {
-        write("18:42", 40, 22, 17, .semibold)
-        write(title, 183, 60, 17, .bold)
+        if !isClean {
+            write("18:42", 40, 22, 17, .semibold)
+            write(title, 183, 60, 17, .bold)
+        }
         Self.face(author, in: CGRect(x: 16, y: 96, width: 40, height: 40))
         let end = write(author.name, 64, 97, 16, .bold)
         drawBadge(at: end.x + 3, 98.5)
@@ -149,11 +160,33 @@ nonisolated struct SandboxCapture: Sendable {
         if !photos.isEmpty { y = drawPhotos(at: y) + 12 }
         if let picture = Self.stored(picture) { y = draw(picture, at: y) + 12 }
         if let quote { y = draw(quote, at: y) + 12 }
+        if isClean { return }
+        if let around { return draw(around, at: y) }
         write(date, 16, y + 2, 15, color: dim)
         for (i, count) in ["312", "1.204", "9.871", "540"].enumerated() { write(count, 16 + CGFloat(i) * 110, y + 48, 14, color: dim) }
         // Someone's answer, that must not come in.
         guard y < 640 else { return }
         drawInLine(.init(name: "Quien contesta", handle: "ejemplo9", hue: 0.9), "Yo ni lo intento, la verdad.", at: y + 100)
+    }
+
+    /// The button to follow, the counts with their symbols (Apple's), the answers and the box for one more.
+    private func draw(_ around: Around, at y: CGFloat) {
+        let label = around.follow as NSString, font: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 15, weight: .bold)]
+        let width = label.size(withAttributes: font).width + 32
+        fill(CGRect(x: 386 - width, y: 99, width: width, height: 34), ink, radius: 17)
+        write(around.follow, 386 - width + 16, 107, 15, .bold, color: isDark ? .black : .white)
+        write(date, 16, y + 2, 15, color: dim)
+        for (i, one) in [("bubble.left", "312"), ("arrow.2.squarepath", "1,2k"), ("heart", "9,8k"), ("bookmark", "540")].enumerated() {
+            let x = 16 + CGFloat(i) * 98
+            UIImage(systemName: one.0, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16))?.withTintColor(dim, renderingMode: .alwaysOriginal).draw(at: CGPoint(x: x, y: y + 42))
+            write(one.1, x + 27, y + 44, 14, color: dim)
+        }
+        var next = y + 88
+        for reply in around.replies where next < 705 { next = drawInLine(reply.author, reply.text, at: next, counts: ["2", "8", "146", "3,1k"]) + 12 }
+        (isDark ? UIColor.black : .white).setFill()
+        UIRectFill(CGRect(x: 0, y: 770, width: 402, height: 104))
+        fill(CGRect(x: 16, y: 782, width: 370, height: 38), isDark ? Self.rgb(32, 35, 39) : Self.rgb(239, 243, 244), radius: 19)
+        write(around.answer, 32, 792, 15, color: dim)
     }
 
     private func drawTimeline() {
@@ -164,7 +197,7 @@ nonisolated struct SandboxCapture: Sendable {
 
     /// As in the timeline: name, handle and time in one line.
     @discardableResult
-    private func drawInLine(_ author: Author, _ words: String, at y: CGFloat, badge: Badge? = nil) -> CGFloat {
+    private func drawInLine(_ author: Author, _ words: String, at y: CGFloat, badge: Badge? = nil, counts: [String] = ["12", "34", "560", "7,8 mil"]) -> CGFloat {
         Self.face(author, in: CGRect(x: 16, y: y, width: 40, height: 40))
         var end = write(author.name, 64, y + 1, 16, .bold).x
         if badge != nil {
@@ -173,7 +206,7 @@ nonisolated struct SandboxCapture: Sendable {
         }
         write("@\(author.handle) · 2 h", end + 4, y + 1, 16, color: dim)
         let bottom = write(words, 64, y + 23, 17).y
-        for (i, count) in ["12", "34", "560", "7,8 mil"].enumerated() { write(count, 84 + CGFloat(i) * 80, bottom + 12, 14, color: dim) }
+        for (i, count) in counts.enumerated() { write(count, 84 + CGFloat(i) * 80, bottom + 12, 14, color: dim) }
         return bottom + 36
     }
 

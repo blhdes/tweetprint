@@ -45,6 +45,18 @@ enum SandboxStore {
         )
     }
 
+    /// The first post in X, with everything around it, and with only what the app keeps.
+    static func beforeAndAfter(dark: Bool) -> (before: UIImage, after: UIImage) {
+        let voice = voice
+        var before = capture(.selfie), after = before
+        before.isDark = dark
+        before.around = .init(follow: voice.follow, answer: voice.answer, replies: zip([6, 7], voice.replies).map { place, text in
+            (.init(name: voice.people[place].name, handle: voice.people[place].handle, hue: 0, picture: "cara-\(place + 1).jpg"), text)
+        })
+        after.isClean = true
+        return (before.image(), after.image())
+    }
+
     static func fillWall(in store: ModelContext, but last: String?, from day: Date) throws {
         for (i, one) in wall.enumerated() where one.role.rawValue != last {
             let capture = capture(one.role)
@@ -61,6 +73,36 @@ enum SandboxStore {
     static func tweet(_ role: Role) -> Shelf.Tweet {
         let reading = capture(role).reading, chosen = wall.first { $0.role == role }!
         return .init(text: reading.text, name: reading.name, handle: reading.handle, badge: reading.badge, avatar: reading.avatar?.encoded(as: .png), style: chosen.style.rawValue, dark: chosen.isDark, date: .distantPast)
+    }
+}
+
+/// The same screenshot in two halves, before and after: «La limpias tú», from the workshop
+/// of the front page (`workshop/home.html`, first=finger). The app does it by itself, all at
+/// once, so this is only to tell it in one picture.
+struct SandboxSplitScreen: View {
+    private let half: CGFloat = 0.46, bar: CGFloat = 3
+    let before: UIImage, after: UIImage
+
+    init(dark: Bool) { (before, after) = SandboxStore.beforeAndAfter(dark: dark) }
+
+    var body: some View {
+        GeometryReader { screen in
+            let width = screen.size.width
+            ZStack(alignment: .topLeading) {
+                page(before, width)
+                page(after, width).mask(alignment: .leading) { Rectangle().frame(width: width * half) }
+                Rectangle().fill(.black).frame(width: bar).offset(x: width * half - bar / 2)
+            }
+        }
+        .background(.white)
+        .ignoresSafeArea()
+        .statusBarHidden()
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: "sandbox.split"))
+    }
+
+    private func page(_ picture: UIImage, _ width: CGFloat) -> some View {
+        Image(uiImage: picture).resizable().frame(width: width, height: width * picture.size.height / picture.size.width)
     }
 }
 

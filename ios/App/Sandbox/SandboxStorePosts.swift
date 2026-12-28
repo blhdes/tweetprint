@@ -21,6 +21,9 @@ nonisolated struct SandboxStorePost: Sendable {
         let phrase: String
         /// Around the post in X: the title, and what goes after the date.
         let title: String, date: String
+        /// What else goes around the first post in the before and after: X's button to follow,
+        /// its box to answer, and what `people` 6 and 7 answered.
+        let follow: String, answer: String, replies: [String]
     }
 
     private init(_ role: Role, _ author: Int, _ text: String) { (self.role, self.author, self.text) = (role, author, text) }
@@ -63,7 +66,8 @@ nonisolated struct SandboxStorePost: Sendable {
                 .init(.accordion, 5, "day 3 of learning the accordion. the neighbors would like me to have other hobbies #accordion"),
             ],
             phrase: "Most things aren’t broken, somebody just got scared and stopped touching them.",
-            title: "Post", date: "6:42 PM · Dec 23, 2026 · 48.2K Views"
+            title: "Post", date: "6:42 PM · Dec 23, 2026 · 48.2K Views",
+            follow: "Follow", answer: "Post your reply", replies: ["mine does it every single time", "this is me on every video call"]
         ),
         "es": Voice(
             people: [
@@ -97,7 +101,8 @@ nonisolated struct SandboxStorePost: Sendable {
                 .init(.accordion, 5, "día 3 aprendiendo a tocar el acordeón. los vecinos me animan a tener otras aficiones #acordeón"),
             ],
             phrase: "Casi nada está roto, es que alguien se asustó y dejó de tocarlo.",
-            title: "Post", date: "18:42 · 23 dic 2026 · 48,2 mil visualizaciones"
+            title: "Post", date: "18:42 · 23 dic 2026 · 48,2 mil visualizaciones",
+            follow: "Seguir", answer: "Postea tu respuesta", replies: ["la mía lo hace siempre, es a propósito", "yo en todas las videollamadas"]
         ),
         "de": Voice(
             people: [
@@ -131,7 +136,8 @@ nonisolated struct SandboxStorePost: Sendable {
                 .init(.accordion, 5, "Tag 3 mit dem Akkordeon. die Nachbarn wünschen mir ein anderes Hobby #akkordeon"),
             ],
             phrase: "Das meiste ist nicht kaputt, es hat nur jemand Angst bekommen und es nicht mehr angefasst.",
-            title: "Post", date: "18:42 · 23. Dez. 2026 · 48.200 Mal angezeigt"
+            title: "Post", date: "18:42 · 23. Dez. 2026 · 48.200 Mal angezeigt",
+            follow: "Folgen", answer: "Poste deine Antwort", replies: ["meine macht das immer, pure Absicht", "ich in jedem Videocall"]
         ),
         "fr": Voice(
             people: [
@@ -165,7 +171,8 @@ nonisolated struct SandboxStorePost: Sendable {
                 .init(.accordion, 5, "jour 3 d’accordéon. les voisins me souhaitent un autre passe-temps #accordéon"),
             ],
             phrase: "Presque rien n’est cassé, c’est juste que quelqu’un a pris peur et n’y a plus touché.",
-            title: "Post", date: "18:42 · 23 déc. 2026 · 48,2 k vues"
+            title: "Post", date: "18:42 · 23 déc. 2026 · 48,2 k vues",
+            follow: "Suivre", answer: "Postez votre réponse", replies: ["le mien le fait à chaque fois, c’est voulu", "moi à chaque visio"]
         ),
         "it": Voice(
             people: [
@@ -199,7 +206,8 @@ nonisolated struct SandboxStorePost: Sendable {
                 .init(.accordion, 5, "giorno 3 con la fisarmonica. i vicini mi augurano un altro hobby #fisarmonica"),
             ],
             phrase: "Quasi niente è rotto, è solo che qualcuno si è spaventato e ha smesso di toccarlo.",
-            title: "Post", date: "18:42 · 23 dic 2026 · 48.200 visualizzazioni"
+            title: "Post", date: "18:42 · 23 dic 2026 · 48.200 visualizzazioni",
+            follow: "Segui", answer: "Posta la tua risposta", replies: ["la mia lo fa sempre, secondo me apposta", "io in ogni videochiamata"]
         ),
         "pt-BR": Voice(
             people: [
@@ -233,7 +241,8 @@ nonisolated struct SandboxStorePost: Sendable {
                 .init(.accordion, 5, "dia 3 aprendendo sanfona. os vizinhos me desejam outro hobby #sanfona"),
             ],
             phrase: "Quase nada está quebrado, é que alguém ficou com medo e parou de mexer.",
-            title: "Post", date: "18:42 · 23 de dez de 2026 · 48,2 mil visualizações"
+            title: "Post", date: "18:42 · 23 de dez de 2026 · 48,2 mil visualizações",
+            follow: "Seguir", answer: "Poste sua resposta", replies: ["a minha faz isso toda vez, é de propósito", "eu em toda chamada de vídeo"]
         ),
         "ja": Voice(
             people: [
@@ -267,7 +276,8 @@ nonisolated struct SandboxStorePost: Sendable {
                 .init(.accordion, 5, "アコーディオン3日目。ご近所から別の趣味をすすめられている #アコーディオン"),
             ],
             phrase: "たいていのものは壊れてなくて、誰かが怖くなってさわるのをやめただけ。",
-            title: "ポスト", date: "18:42 · 2026年12月23日 · 4.8万 件の表示"
+            title: "ポスト", date: "18:42 · 2026年12月23日 · 4.8万 件の表示",
+            follow: "フォローする", answer: "返信をポスト", replies: ["うちのは毎回それ、絶対わざと", "ビデオ会議の自分これ"]
         ),
         "zh-Hans": Voice(
             people: [
@@ -301,7 +311,8 @@ nonisolated struct SandboxStorePost: Sendable {
                 .init(.accordion, 5, "学手风琴第3天，邻居们希望我换个爱好 #手风琴"),
             ],
             phrase: "大多数东西都没坏，只是有人吓了一跳，就不敢再碰了。",
-            title: "帖子", date: "18:42 · 2026年12月23日 · 4.8万 次查看"
+            title: "帖子", date: "18:42 · 2026年12月23日 · 4.8万 次查看",
+            follow: "关注", answer: "发布你的回复", replies: ["我的每次都这样，绝对是故意的", "我每次开视频会议都这样"]
         ),
     ]
 }

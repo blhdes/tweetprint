@@ -24,7 +24,7 @@ final class StoreShots: SandboxCase {
     func test_zh_Hans() throws { try shoot("zh-Hans", language: "zh-Hans") }
 
     /// The places on the wall of the ones that are opened (`SandboxStore.wall`).
-    private enum Place { static let selfie = 0, focus = 1, cat = 3, friday = 4, worries = 5, long = 8 }
+    private enum Place { static let selfie = 0, focus = 1, cat = 3, friday = 4, worries = 5, long = 8, accordion = 13 }
 
     private func shoot(_ locale: String, language: String) throws {
         /// Opens the app, goes to the screen, and keeps it once everything has loaded.
@@ -100,12 +100,23 @@ final class StoreShots: SandboxCase {
             try tap(app.buttons["New York"].firstMatch, "New York")
             try tap(app.buttons[t("Vermilion")].firstMatch, "the vermilion")
         }
+        // The one with a hashtag, in that font and that color.
+        try closeSettings()
+        try openPost(Place.accordion)
+        rest(2)
+        try keep("look-post")
 
         // Read for real, one by one, as the first time someone opens the app.
         try shot("found", from: "storeFirst", orders: ["ACCESS": "all"], wait: 2) {
             try waitForWall(within: 90)
             try startSearch()
             try waitForSearchToEnd()
+        }
+
+        for half in ["light", "dark"] {
+            try shot(half == "dark" ? "split-dark" : "split", orders: ["SPLIT": half], wait: 2) {
+                try need(app.descendants(matching: .any)["sandbox.split"].firstMatch, "the screenshot in two halves")
+            }
         }
 
         try shot("widget", orders: ["HOME": "1"], wait: 2) {

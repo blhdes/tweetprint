@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 /// - `SANDBOX_READER`: `8x2`, the next two pictures take eight seconds more to be read.
 /// - `SANDBOX_ERRAND`: opened with «Clean the last screenshot».
 /// - `SANDBOX_SHARE`: a picture's name, to open the share menu's screen with it.
+/// - `SANDBOX_SPLIT`: `light` or `dark`, over the app, a screenshot half cleaned (`SandboxSplitScreen`).
 /// - `SANDBOX_HOME`: over the app, a Home Screen with its widgets (`SandboxHomeScreen`).
 @MainActor
 enum SandboxWorld {
@@ -84,6 +85,7 @@ enum SandboxWorld {
         if let wait = orders["SANDBOX_READER"] { slowDown(wait) }
         if orders["SANDBOX_ERRAND"] != nil { Errand.shared.cleanLast = true }
         if let id = orders["SANDBOX_SHARE"] { openShareScreen(with: id) }
+        if let split = orders["SANDBOX_SPLIT"] { SandboxScreen.cover { _ in UIHostingController(rootView: SandboxSplitScreen(dark: split == "dark")) } }
         if orders["SANDBOX_HOME"] != nil { SandboxScreen.cover { _ in UIHostingController(rootView: SandboxHomeScreen()) } }
         refresh()
     }

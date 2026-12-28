@@ -52,6 +52,7 @@
 
 - ⏳ Copy written in `store/metadata/` (8 locales, `asc metadata validate`: 0 errors). 👉 To approve. The 6 locales besides en and es were not checked by a native speaker
 - ⏳ Privacy policy and support pages written in `store/site/` (en + es), not live. GitHub Pages needs a public repo. This one is public since 2026-12-24, but its address would be `blhdes.github.io/tweetprint/`: for `/postprint/`, use a small one only for the pages
+- ⬜ Asked by the user on 2026-12-28: say that **for now it only works with X**, and that other networks may come, perhaps Instagram. On the website with the official logos, unmodified and from each company's own brand page, as Culla Music's does with Apple Music's. In the listing without logos and without promising Instagram: Apple can refuse a page that announces what the app doesn't do yet
 - ⬜ Metadata pushed (`asc metadata apply`)
 - ⬜ Category, age rating, App Privacy, content rights, price and availability
 

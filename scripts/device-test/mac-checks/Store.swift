@@ -58,13 +58,17 @@ enum Store {
         let marked = posts.filter { $0.badge == .blue }.count
         MacChecks.check("\(language): two accounts have the badge, in three posts", marked == 3 && Set(posts.filter { $0.badge != nil }.map(\.handle)).count == 2 && SandboxStore.tweet(.worries).badge == .blue, "\(marked)")
         guard ProcessInfo.processInfo.environment["PICTURES"] != nil, let app = MacChecks.app else { return try MacChecks.empty(store) }
-        func keep(_ screen: some View, _ name: String, dark: Bool = false) {
+        func keep(_ screen: some View, _ name: String, dark: Bool = false) { autoreleasepool { draw(screen, name, dark) } }
+        func draw(_ screen: some View, _ name: String, _ dark: Bool) {
             let window = OpenPost.phone(screen.modelContainer(app))
             window.overrideUserInterfaceStyle = dark ? .dark : .light
             window.layoutIfNeeded()
             RunLoop.main.run(until: .now + 0.6)
             FrontPage.save(OpenPost.picture(of: window), "\(language)-\(name)")
             window.isHidden = true
+            // Its posts are deleted before the next language, and it would still look at them.
+            window.rootViewController = nil
+            RunLoop.main.run(until: .now + 0.1)
         }
         let long = posts.max { $0.text.count < $1.text.count }!
         keep(WallView(), "wall")
@@ -74,6 +78,11 @@ enum Store {
         long.phrase = SandboxStorePost.voice(language).phrase
         keep(EditorView(post: long), "phrase-done", dark: true)
         keep(SandboxHomeScreen(), "home")
+        for dark in [false, true] { keep(SandboxSplitScreen(dark: dark), dark ? "split-dark" : "split") }
+        for (key, value) in [(FontChoice.key, FontChoice.newYork.rawValue), (Ink.key, "#FF4500")] { UserDefaults.group.set(value, forKey: key) }
+        keep(EditorView(post: posts[13]), "look-post")
+        keep(SettingsView {}, "look")
+        for key in [FontChoice.key, Ink.key] { UserDefaults.group.removeObject(forKey: key) }
         for (i, post) in posts.enumerated() { FrontPage.save(SandboxStore.capture(SandboxStorePost.voice(language).posts.first { $0.text == post.text }!.role).image().cgImage, "\(language)-page-\(i)") }
         try MacChecks.empty(store)
     }
