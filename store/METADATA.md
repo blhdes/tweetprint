@@ -12,7 +12,7 @@ Lo que se envía a Apple está en `store/metadata/`. Esto es una copia cómoda d
 Haz una captura de un post que te guste. Postprint se queda con las palabras, la foto y quién lo escribió. Lo demás desaparece.
 
 SOLO LO QUE SE DIJO
-Sin botones, sin contadores, sin enlaces, sin insignias. El autor sale siempre, con su foto. Los posts nunca se acortan. Si falta una letra o un emoji, toca la imagen y corrígelo.
+Sin botones, sin contadores y sin enlaces. El autor sale siempre, con su foto. Los posts nunca se acortan. Si falta una letra o un emoji, toca la imagen y corrígelo.
 
 LOS QUE YA TENÍAS GUARDADOS
 Postprint mira entre tus capturas y encuentra los posts. Tú eliges con cuáles te quedas. Después puedes borrar esas capturas, si quieres.
@@ -48,7 +48,7 @@ Postprint funciona con capturas de posts de X. No está afiliada a X Corp. ni cu
 Take a screenshot of a post you like. Postprint keeps the words, the photo and who wrote them. The rest is gone.
 
 ONLY WHAT WAS SAID
-No buttons, no counters, no links, no badges. The author always stays, with their picture. Posts are never shortened. If a letter or an emoji is missing, tap the image and fix it.
+No buttons, no counters and no links. The author always stays, with their picture. Posts are never shortened. If a letter or an emoji is missing, tap the image and fix it.
 
 THE ONES YOU ALREADY SAVED
 Postprint looks through your screenshots and finds the posts among them. You choose which ones to keep. Afterwards you can delete those screenshots, if you want to.
@@ -84,7 +84,7 @@ Postprint works with screenshots of posts from X. It is not affiliated with or e
 Mach einen Screenshot von einem Post, der dir gefällt. Postprint behält die Worte, das Foto und wer es geschrieben hat. Der Rest verschwindet.
 
 NUR DAS GESAGTE
-Keine Tasten, keine Zähler, keine Links, keine Abzeichen. Der Name bleibt immer dabei, mit Profilbild. Posts werden nie gekürzt. Fehlt ein Buchstabe oder ein Emoji, tippe auf das Bild und korrigiere es.
+Keine Tasten, keine Zähler und keine Links. Der Name bleibt immer dabei, mit Profilbild. Posts werden nie gekürzt. Fehlt ein Buchstabe oder ein Emoji, tippe auf das Bild und korrigiere es.
 
 DIE DU SCHON HAST
 Postprint durchsucht deine Screenshots und findet die Posts darunter. Du entscheidest, welche bleiben. Danach kannst du die Screenshots löschen, wenn du möchtest.
@@ -120,7 +120,7 @@ Postprint funktioniert mit Screenshots von Posts auf X. Die App steht in keiner 
 Faites une capture d’un post qui vous plaît. Postprint garde les mots, la photo et la personne qui l’a écrit. Le reste disparaît.
 
 SEULEMENT CE QUI A ÉTÉ DIT
-Pas de boutons, pas de compteurs, pas de liens, pas de badges. L’auteur reste toujours, avec sa photo. Les posts ne sont jamais raccourcis. S’il manque une lettre ou un emoji, touchez l’image et corrigez.
+Pas de boutons, pas de compteurs ni de liens. L’auteur reste toujours, avec sa photo. Les posts ne sont jamais raccourcis. S’il manque une lettre ou un emoji, touchez l’image et corrigez.
 
 CEUX QUE VOUS AVEZ DÉJÀ
 Postprint parcourt vos captures d’écran et y retrouve les posts. Vous choisissez ceux que vous gardez. Ensuite, vous pouvez supprimer ces captures, si vous le souhaitez.
@@ -156,7 +156,7 @@ Postprint fonctionne avec des captures de posts de X. L’app n’est ni affili�
 Fai uno screenshot di un post che ti piace. Postprint tiene le parole, la foto e chi l’ha scritto. Il resto sparisce.
 
 SOLO QUELLO CHE È STATO DETTO
-Niente pulsanti, niente contatori, niente link, niente badge. L’autore resta sempre, con la sua foto. I post non vengono mai accorciati. Se manca una lettera o un’emoji, tocca l’immagine e correggila.
+Niente pulsanti, niente contatori e niente link. L’autore resta sempre, con la sua foto. I post non vengono mai accorciati. Se manca una lettera o un’emoji, tocca l’immagine e correggila.
 
 QUELLI CHE AVEVI GIÀ
 Postprint guarda tra i tuoi screenshot e trova i post. Scegli tu quali tenere. Poi puoi eliminare quegli screenshot, se vuoi.
@@ -192,7 +192,7 @@ Postprint funziona con gli screenshot dei post di X. Non è affiliata a X Corp. 
 好きな投稿のスクリーンショットを撮ってください。Postprintは言葉と写真、そして書いた人だけを残します。あとは消えます。
 
 残るのは、言葉だけ
-ボタンも、数字も、リンクも、バッジもありません。書いた人の名前と写真はいつも残ります。投稿が短くされることはありません。文字や絵文字が抜けていたら、画像をタップして直せます。
+ボタンも、数字も、リンクもありません。書いた人の名前と写真はいつも残ります。投稿が短くされることはありません。文字や絵文字が抜けていたら、画像をタップして直せます。
 
 すでに保存していた投稿も
 Postprintがスクリーンショットの中から投稿を探します。どれを残すかはあなたが選びます。そのあと、不要になったスクリーンショットを削除することもできます。
@@ -228,7 +228,7 @@ PostprintはXの投稿のスクリーンショットに対応しています。X
 Faça uma captura de um post de que você gosta. O Postprint fica com as palavras, a foto e quem escreveu. O resto some.
 
 SÓ O QUE FOI DITO
-Sem botões, sem contadores, sem links, sem selos. O autor sempre aparece, com a foto dele. Os posts nunca são encurtados. Se faltar uma letra ou um emoji, toque na imagem e corrija.
+Sem botões, sem contadores e sem links. O autor sempre aparece, com a foto dele. Os posts nunca são encurtados. Se faltar uma letra ou um emoji, toque na imagem e corrija.
 
 OS QUE VOCÊ JÁ TINHA
 O Postprint olha as suas capturas de tela e encontra os posts. Você escolhe com quais fica. Depois pode apagar essas capturas, se quiser.
@@ -264,7 +264,7 @@ O Postprint funciona com capturas de posts do X. Não é afiliado à X Corp. nem
 截取一条你喜欢的帖子。Postprint 只留下文字、照片和作者，其余的都会消失。
 
 只留下说过的话
-没有按钮，没有数字，没有链接，没有徽章。作者和头像始终保留。帖子从不删减。如果少了一个字或一个表情，点按图片即可修改。
+没有按钮，没有数字，也没有链接。作者和头像始终保留。帖子从不删减。如果少了一个字或一个表情，点按图片即可修改。
 
 你早已存下的那些
 Postprint 会查看你的截屏，找出其中的帖子。留下哪些由你决定。之后你也可以删除这些截屏。
