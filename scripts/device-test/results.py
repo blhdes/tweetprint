@@ -135,9 +135,13 @@ def not_reached(run, written, troubles):
                 last = done[-1]["title"] if done else ""
                 # Only what comes after the last thing it wrote down, if that can be found.
                 rest = piece.split(last, 1)[1] if last and last in piece else piece
-                for box in boxes_in(rest, "check|note|audit"):
-                    if any(check["id"] == box for check in done):
-                        yield {"id": box, "title": "The robot stopped before the rest of this one", "status": "lost", "note": troubles[name], "test": name}
+                left = [box for box in boxes_in(rest, "check|note|audit") if any(check["id"] == box for check in done)]
+                # Checks made by a shared function don't have their box in sight: then all of
+                # the test's own are left halfway, or a test that failed would look finished.
+                if not left and len(done) == len(written[name]):
+                    left = boxes_in(piece, "covers") or [check["id"] for check in done] or shared
+                for box in dict.fromkeys(left):
+                    yield {"id": box, "title": "The robot stopped before the rest of this one", "status": "lost", "note": troubles[name], "test": name}
 
 
 def worst_of(checks):
