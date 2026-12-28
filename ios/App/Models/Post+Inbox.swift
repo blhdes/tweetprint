@@ -4,13 +4,13 @@ import SwiftData
 extension Inbox.Item {
     init(_ capture: Capture) {
         let reading = capture.reading
-        self.init(text: reading.text, name: reading.name, handle: reading.handle, avatar: reading.avatar?.encoded(as: .png), photo: reading.photo?.encoded(as: .jpeg), original: capture.original, date: .now)
+        self.init(text: reading.text, name: reading.name, handle: reading.handle, badge: reading.badge, avatar: reading.avatar?.encoded(as: .png), photo: reading.photo?.encoded(as: .jpeg), original: capture.original, date: .now)
     }
 }
 
 extension Post {
     convenience init(_ item: Inbox.Item) {
-        self.init(Reading(text: item.text, name: item.name, handle: item.handle), date: item.date, original: item.original)
+        self.init(Reading(text: item.text, name: item.name, handle: item.handle, badge: item.badge), date: item.date, original: item.original)
         avatar = item.avatar
         photo = item.photo
     }
@@ -33,6 +33,7 @@ extension ModelContext {
             kept.createdAt = max(kept.createdAt, post.createdAt)
             kept.original = kept.original ?? post.original
             kept.photo = kept.photo ?? post.photo
+            kept.takeBadge(from: post)
         }
         try save()
         return kept

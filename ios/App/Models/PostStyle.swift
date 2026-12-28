@@ -6,13 +6,14 @@ struct PostContent {
     var text = ""
     var name = ""
     var handle = ""
+    var badge: Badge?
     var avatar: CGImage?
     var photo: CGImage?
 }
 
 extension PostContent {
     init(_ reading: Reading) {
-        self.init(text: reading.text, name: reading.name, handle: reading.handle, avatar: reading.avatar, photo: reading.photo)
+        self.init(text: reading.text, name: reading.name, handle: reading.handle, badge: reading.badge, avatar: reading.avatar, photo: reading.photo)
     }
 }
 

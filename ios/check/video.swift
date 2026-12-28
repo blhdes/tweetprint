@@ -22,7 +22,7 @@ import SwiftUI
         // Widget sizes of an iPhone 13 and what fits whole in each.
         for (name, w, h, lock) in [("pequeno", 158.0, 158.0, false), ("mediano", 338, 158, false), ("grande", 338, 354, false), ("bloqueo", 160, 72, true)] {
             for (i, content) in contents.enumerated() {
-                let tweet = Shelf.Tweet(text: content.text, name: content.name, handle: content.handle, avatar: content.avatar?.encoded(as: .png), style: PostStyle.allCases[i % 3].rawValue, date: .now)
+                let tweet = Shelf.Tweet(text: content.text, name: content.name, handle: content.handle, badge: Badge.allCases[i % 3], avatar: content.avatar?.encoded(as: .png), style: PostStyle.allCases[i % 3].rawValue, date: .now)
                 let space = WidgetTweet.Space(size: CGSize(width: w - (lock ? 0 : 32), height: h - (lock ? 6 : 32)), isLockScreen: lock), look = Look(ink: Ink("#FF4500")), dark = i % 2 == 1
                 let fits = WidgetTweet.fits(tweet, in: space, look: look)
                 print("widget", name, i, fits ? "cabe" : "no cabe")

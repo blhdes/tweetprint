@@ -46,7 +46,7 @@ final class S11_LetraVozIdiomas: SandboxCase {
 
     private func walk(_ id: String, _ look: Look) throws {
         try open(startOver: "wall", look: look)
-        try waitForPost()
+        try openFromWall(Pretend.colors.text)
         rest(0.5)
         try self.look(id, at: "post", look)
         try tap(app.buttons[t("Share")].firstMatch, "«Compartir»")
@@ -58,10 +58,7 @@ final class S11_LetraVozIdiomas: SandboxCase {
         if !last.isHittable { try reveal(last, "the last row") }
         check(id, "The whole menu to share can be reached (\(look.name))", last.isHittable)
         try self.look(id, at: "share-end", look)
-        // The sheet starts just over «Light».
-        let top = (app.buttons[t("Light")].firstMatch.frame.minY - 18) / screenSize.height
-        try closeSheet("the menu to share", from: top) { !row(t("Portrait")).exists }
-        try waitForPost()
+        try closeShare()
         try backToWall()
         try self.look(id, at: "wall", look)
         try openSettings()
@@ -83,10 +80,13 @@ final class S11_LetraVozIdiomas: SandboxCase {
 
     /// The first screen, the search and what comes after it.
     private func search(_ id: String, _ look: Look) throws {
-        try open(look: look, orders: ["ACCESS": "all"])
+        try open(look: look)
         try waitForWall()
+        rest(2.4)
         try self.look(id, at: "welcome", look)
+        check(id, "Both ways to begin can be reached (\(look.name))", plus.isHittable && app.buttons[t("Find posts in my screenshots")].firstMatch.isHittable)
         try startSearch()
+        try answer("sandbox.access.all", "access to Photos")
         try waitForSearchToEnd()
         rest(0.8)
         try self.look(id, at: "found", look)
@@ -118,8 +118,7 @@ final class S11_LetraVozIdiomas: SandboxCase {
     /// A long post, and choosing what to keep of it.
     private func choosing(_ id: String, _ look: Look) throws {
         try open(startOver: "wall", look: look)
-        try waitForPost()
-        try backToWall()
+        try waitForWall()
         try openLong(Pretend.long.text)
         try self.look(id, at: "long", look)
         try choosePhrase()
@@ -131,7 +130,7 @@ final class S11_LetraVozIdiomas: SandboxCase {
     func test8_whatVoiceOverSays() throws {
         covers("41")
         try open(startOver: "wall")
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         let front = shown()
         check("41", "A post that's open says its words, its author and its style", front.map { wordsOnly($0.label) == wordsOnly(Pretend.colors.text) && $0.value as? String == "Ángela Muñoz, " + t("Classic") } == true, front.map { "\($0.label) — \($0.value ?? "")" } ?? "nothing")
         try swipeStyle()
@@ -140,6 +139,8 @@ final class S11_LetraVozIdiomas: SandboxCase {
         let photo = tile(Pretend.photo.text), only = app.buttons[t("Photo")].firstMatch
         check("41", "On the wall: the words, the author and «With a photo»", photo.exists && photo.value as? String == "Otra persona, " + t("With a photo"), "\(photo.label) — \(photo.value ?? "")")
         check("41", "With only a photo it says «Photo»", only.exists && only.value as? String == "Alguien con cámara", only.exists ? "\(only.label) — \(only.value ?? "")" : "nothing")
+        let verified = tile(Pretend.verified.text)
+        check("41", "Of a verified account, it says so", verified.exists && verified.value as? String == "Ángela Muñoz, " + t("Verified account"), verified.exists ? "\(verified.value ?? "")" : "nothing")
         let nameless = try nameless()
         check("41", "Every button of the wall has a name", nameless.isEmpty, "\(nameless.count) without one")
         try openSettings()

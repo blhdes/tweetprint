@@ -10,15 +10,23 @@ nonisolated enum Screenshots {
         await PHPhotoLibrary.requestAuthorization(for: .readWrite)
     }
 
+    /// Without asking for it.
+    static var canSeeAll: Bool { PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized }
+
     /// Newest first.
     static func all() -> [PHAsset] { newest(0) }
 
     static func last() -> PHAsset? { newest(1).first }
 
+    /// Newest first, and only the first ones if there are many.
+    static func all(after date: Date, upTo limit: Int) -> [PHAsset] { newest(limit, after: date) }
+
     /// 0 is all of them.
-    private static func newest(_ limit: Int) -> [PHAsset] {
+    private static func newest(_ limit: Int, after date: Date? = nil) -> [PHAsset] {
         let options = PHFetchOptions()
-        options.predicate = NSPredicate(format: "(mediaSubtypes & %d) != 0", PHAssetMediaSubtype.photoScreenshot.rawValue)
+        let isScreenshot = NSPredicate(format: "(mediaSubtypes & %d) != 0", PHAssetMediaSubtype.photoScreenshot.rawValue)
+        let isNew = date.map { NSPredicate(format: "creationDate > %@", $0 as NSDate) }
+        options.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [isScreenshot, isNew].compactMap(\.self))
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
         options.fetchLimit = limit
         let found = PHAsset.fetchAssets(with: .image, options: options)

@@ -11,8 +11,7 @@ final class S10_Widget: SandboxCase {
     func test1_whatItGetsAndDeleting() throws {
         covers("36", "38")
         try open(startOver: "wall")
-        try waitForPost()
-        try backToWall()
+        try waitForWall()
         try leaveAndComeBack()
         let shelf = try now(until: { !$0.world.shelf.isEmpty }).world.shelf
         let withWords = Pretend.wall.filter { !$0.hasPhoto }
@@ -26,7 +25,7 @@ final class S10_Widget: SandboxCase {
         check("38", "And from what the widget can show", try now(until: { $0.world.shelf.count == withWords.count - 1 }).world.shelf.allSatisfy { !$0.contains("#SantCugat") })
         snap("38", "deleted")
         try open(startOver: nil)
-        try waitForPost()
+        try waitForWall()
         check("38", "Closed and opened, it doesn't come back", try now().world.postCount == Pretend.wall.count - 1)
     }
 }

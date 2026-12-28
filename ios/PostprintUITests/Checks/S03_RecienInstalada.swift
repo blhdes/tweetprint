@@ -33,7 +33,7 @@ final class S03_RecienInstalada: SandboxCase {
         try choose(Pretend.short.id)
         let start = Date()
         let isReading = time(upTo: 4) { plus.value as? String == t("Reading") }
-        check("1", "While it reads, «+» says so", isReading != nil)
+        check("1", "While it reads, the button to add says so", isReading != nil)
         check("1", "The screenshot is already there, dimmed", time(upTo: 4) { isWaiting() } != nil)
         let meanwhile = clock()
         check("49", "Only its own clock is at the top", before > 100 && meanwhile == 0, "\(before) dark dots of the iPhone's before, \(meanwhile) now")
@@ -82,22 +82,57 @@ final class S03_RecienInstalada: SandboxCase {
         try add(Pretend.hours)
         let start = Date()
         try open(startOver: nil)
-        try waitForPost(Pretend.hours.text)
-        check("4", "It opens on the last post, full screen", true)
-        snap("4", "last-post")
+        try waitForWall()
+        check("4", "It opens on the wall, with both", tile(Pretend.short.text).exists && tile(Pretend.hours.text).exists && !back.exists)
+        check("4", "The last one goes first", wordsOnly(onScreen().first ?? "") == wordsOnly(Pretend.hours.text), onScreen().first ?? "nothing")
+        snap("4", "wall")
+        try openFromWall(Pretend.hours.text)
         try backToWall()
         rest(0.5)
-        // To look at: the wall doesn't flash by, and going back the image goes to its place.
+        // To look at: the welcome doesn't flash by, and going back the image goes to its place.
         clip("4", "opens-and-goes-back", since: start)
-        check("4", "The arrow goes to the wall, with both", tile(Pretend.short.text).exists && tile(Pretend.hours.text).exists)
-        snap("4", "wall")
+    }
+
+    /// The first screen of all: the sample cleans itself, and the two ways to begin.
+    func test6_welcome() throws {
+        covers("53")
+        var start = Date()
+        try open(look: .light)
+        let sample = app.buttons[t("Bread is better on Tuesdays, and nobody in town can tell you why.")].firstMatch
+        try need(sample, "the sample")
+        // What goes away: over the author, and under the words.
+        let frame = sample.frame, top = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height * 0.2)
+        func around() -> Int { dots(of: [0, 0, 0], in: top) }
+        // iOS only lets the robot look once nothing moves: how it's cleaned the first time is seen in the video.
+        check("53", "The sample ends up clean without touching it", time(upTo: 4) { around() == 0 } != nil, "\(around()) dots around it")
+        clip("53", "by-itself", since: start)
+        rest(0.4)
+        snap("53", "after")
+        start = Date()
+        try tap(sample, "the sample")
+        check("53", "With a tap, it starts again", time(upTo: 1) { around() > 100 } != nil)
+        check("53", "… and it's cleaned again", time(upTo: 4) { around() == 0 } != nil)
+        clip("53", "again", since: start)
+        let find = app.buttons[t("Find posts in my screenshots")].firstMatch
+        check("53", "Both ways to begin are there, and Settings too", app.buttons[t("Pick a screenshot")].firstMatch.isHittable && find.isHittable && app.buttons[t("Settings")].firstMatch.isHittable)
+        check("53", "Nobody has been asked for anything", try now().world.access == "not asked")
+        try openSettings()
+        snap("53", "settings")
+        try closeSettings()
+        check("53", "Behind Settings the buttons rest, and they come back", time(upTo: 3) { plus.isHittable && find.isHittable } != nil)
+        try tap(find, "«Buscar posts en mis capturas»")
+        try answer("sandbox.access.all", "access to Photos")
+        check("53", "The second one looks for them", stopButton.waitForExistence(timeout: 10) || toSave() != nil)
+        try open(look: .dark)
+        try need(sample, "the sample")
+        rest(2.4)
+        snap("53", "dark")
     }
 
     func test5_backToTheWallMeanwhile() throws {
         covers("48")
         try open(startOver: "wall", look: .light, orders: ["READER": "9x1"])
-        try waitForPost()
-        try backToWall()
+        try waitForWall()
         try choose(Pretend.timeline.id)
         check("48", "The screenshot covers the wall while it's read", time(upTo: 4) { isWaiting() } != nil)
         snap("48", "waiting")

@@ -62,20 +62,26 @@ func post(_ lines: [String], next: Bool) -> CGImage {
                 print("MAL", next ? "timeline" : "post", lines, "→", r.isPost, r.text.debugDescription)
             }
         }
-        // Vision doesn't know emojis, so they never come in. And no letter goes
-        // with them, however short the word.
+        // Emojis come in as they are, and no letter goes with them, however short the
+        // word. Many more of them: emojis.swift.
         let withEmoji = [
             (["TÚ SÍ que lo sabes y ÉL no", "50 % para W o M, y ya", "#EsAsí"], "TÚ SÍ que lo sabes y ÉL no 50 % para W o M, y ya #EsAsí"),
-            (["Hoy pan de pueblo🥖 con café", "jajaja😂😂😂 no puede ser"], "Hoy pan de pueblo con café jajaja no puede ser"),
-            (["Hoy pan 🥖 y café ☕️ en la plaza", "y a casa 🏠"], "Hoy pan y café en la plaza y a casa"),
-            (["🥖Pan recién hecho", "Vamos equipo💪🏽🔥 que ya queda"], "Pan recién hecho Vamos equipo que ya queda"),
-            (["Pan 🥖 & queso 🧀 a las 5", "A Eva le va 🔥 o no"], "Pan & queso a las 5 A Eva le va o no"),
-            (["火曜日のパン🥖はおいしい", "今日もいい天気☀️"], "火曜日のパンはおいしい今日もいい天気"),
+            (["Hoy pan de pueblo🥖 con café", "jajaja😂😂😂 no puede ser"], "Hoy pan de pueblo🥖 con café jajaja😂😂😂 no puede ser"),
+            (["Hoy pan 🥖 y café ☕️ en la plaza", "y a casa 🏠"], "Hoy pan 🥖 y café ☕️ en la plaza y a casa 🏠"),
+            (["🥖Pan recién hecho", "Vamos equipo💪🏽🔥 que ya queda"], "🥖Pan recién hecho Vamos equipo💪🏽🔥 que ya queda"),
+            (["Pan 🥖 & queso 🧀 a las 5", "A Eva le va 🔥 o no"], "Pan 🥖 & queso 🧀 a las 5 A Eva le va 🔥 o no"),
+            (["火曜日のパン🥖はおいしい", "今日もいい天気☀️"], "火曜日のパン🥖はおいしい今日もいい天気☀️"),
             (["新しいお店です", "#東京20 #パン屋"], "新しいお店です#東京20#パン屋"),
         ]
         for (lines, expected) in withEmoji {
             let r = try ScreenshotReader.read(post(lines, next: false), cpuOnly: true)
-            func letters(_ text: String) -> String { text.filter { !$0.isWhitespace }.replacing("＃", with: "#") }
+            // How the lines are joined is another matter, and Japanese has no spaces.
+            func letters(_ text: String) -> String {
+                let isSpaced = !text.contains(where: \.isUnspaced)
+                // Some are written in two ways: ☕ and ☕️.
+                let plain = String(String.UnicodeScalarView(text.unicodeScalars.filter { $0.value != 0xFE0F }))
+                return plain.split(whereSeparator: \.isWhitespace).joined(separator: isSpaced ? " " : "").replacing("＃", with: "#")
+            }
             if letters(r.text) == letters(expected) { continue }
             bad += 1
             print("MAL", lines, "→", r.text.debugDescription)

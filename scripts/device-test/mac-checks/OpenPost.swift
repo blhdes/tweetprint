@@ -59,6 +59,98 @@ enum OpenPost {
         }
     }
 
+    /// A dark post on a light iPhone, and the other way round. Only its screen is, with the
+    /// clock over it: it was the whole app, and going back the wall turned from one to the other.
+    static func ownLook(_ post: Post, _ store: ModelContainer) {
+        prepareMac()
+        for dark in [true, false] {
+            let way = Way(), phoneStyle: UIUserInterfaceStyle = dark ? .light : .dark, own: UIUserInterfaceStyle = dark ? .dark : .light
+            let window = phone(Stack(way: way).modelContainer(store))
+            window.traitOverrides.userInterfaceStyle = phoneStyle
+            draw(window)
+            // What the wall is painted with, at each moment, and what iOS would paint the clock with.
+            var wall: Set<UIUserInterfaceStyle> = []
+            func look(_ seconds: Double) {
+                let end = Date().addingTimeInterval(seconds)
+                while Date() < end {
+                    RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+                    CATransaction.flush()
+                    wall.insert(way.wall)
+                    if let root = window.rootViewController { wall.insert(root.traitCollection.userInterfaceStyle) }
+                }
+            }
+            post.dark = nil
+            way.path = [post]
+            look(0.8)
+            let before = clock(window)
+            post.dark = dark
+            look(0.8)
+            let during = clock(window), middle = darkest(in: CGRect(x: 4, y: 300, width: 6, height: 6), of: window)
+            way.path = []
+            look(0.8)
+            let after = clock(window)
+            way.path = [post]
+            look(0.8)
+            let again = clock(window)
+            way.path = []
+            look(0.8)
+            let name = dark ? "A dark post on a light iPhone" : "A light post on a dark iPhone"
+            MacChecks.check("\(name): the wall never changes", wall == [phoneStyle], "\(wall.map(\.rawValue).sorted())")
+            MacChecks.check("… and its screen does, with its clock", before == phoneStyle && during == own && again == own && after == phoneStyle && (dark ? middle < 10 : middle > 245), "\([before, during, after, again].map(\.rawValue)), \(middle)")
+            window.isHidden = true
+        }
+        post.dark = nil
+    }
+
+    @Observable fileprivate final class Way {
+        var path: [Post] = []
+        @ObservationIgnored var wall = UIUserInterfaceStyle.unspecified
+    }
+
+    /// The way in and out of a post, as on the wall.
+    private struct Stack: View {
+        @Bindable var way: Way
+        @Environment(\.colorScheme) private var scheme
+
+        var body: some View {
+            let _ = way.wall = scheme == .dark ? .dark : .light
+            NavigationStack(path: $way.path) {
+                Color.wall(dark: scheme == .dark).ignoresSafeArea().toolbar(.hidden, for: .navigationBar)
+                    .navigationDestination(for: Post.self) { EditorView(post: $0) }
+            }
+        }
+    }
+
+    /// Whoever is in front says how the clock is.
+    private static func clock(_ window: UIWindow) -> UIUserInterfaceStyle {
+        var asked = window.rootViewController
+        while let next = asked?.childForStatusBarStyle { asked = next }
+        return asked?.traitCollection.userInterfaceStyle ?? .unspecified
+    }
+
+    /// A style chosen in the share menu: the image behind it goes to that one, and stays.
+    static func fromTheShareMenu(_ post: Post, _ store: ModelContainer) {
+        prepareMac()
+        post.style = .classic
+        let window = phone(NavigationStack { EditorView(post: post) }.modelContainer(store))
+        draw(window)
+        for style in [PostStyle.mono, .classic, .poster] {
+            post.style = style
+            draw(window)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.8))
+            let pages = views(in: window).compactMap { $0 as? UIScrollView }.first { $0.contentSize.width > $0.bounds.width * 2 }
+            let front = pages.map { PostStyle.allCases[Int(($0.contentOffset.x / $0.bounds.width).rounded())] }
+            MacChecks.check("Choosing «\(style.rawValue)» in the share menu changes the post behind it", front == style && post.style == style, "in front: \(front?.rawValue ?? "nothing"), saved: \(post.style.rawValue)")
+        }
+        window.isHidden = true
+        for width in [375.0, 390, 402, 440] {
+            let host = UIHostingController(rootView: StylePicker(post: post, dark: false).buttonStyle(.plain))
+            let tall = host.sizeThatFits(in: CGSize(width: width - 56, height: 900)).height, said = StylePicker.height(width)
+            MacChecks.check("The sheet leaves room for the three styles, \(Int(width)) wide", abs(tall - said) < 3, "\(tall) tall, and it leaves \(said)")
+        }
+        post.style = .classic
+    }
+
     /// The screenshot, before it's cleaned, is where it was on the whole screen. On
     /// the iPhone it came out 19 points to the right, and cut off there: its place
     /// was counted without the top and the bottom of the screen, and its size with them.
@@ -148,7 +240,7 @@ enum OpenPost {
     /// screenshot comes in dimmed, gets brighter without moving or going away, and is wiped.
     static func fromTheWall(_ store: ModelContainer) {
         prepareMac()
-        let window = phone(WallView(opening: nil).modelContainer(store))
+        let window = phone(WallView().modelContainer(store))
         draw(window)
         let start = hidesClock(window)
         Errand.shared.cleanLast = true
@@ -203,6 +295,13 @@ enum OpenPost {
         return all.isEmpty ? -1 : Double(dark) / Double(all.count / 4)
     }
 
+    /// All of it, to look at.
+    static func picture(of window: UIWindow) -> CGImage? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        return UIGraphicsImageRenderer(size: window.bounds.size, format: format).image { (window.layer.presentation() ?? window.layer).render(in: $0.cgContext) }.cgImage
+    }
+
     /// That part, as it is on screen at this moment: four numbers for each dot.
     private static func dots(in place: CGRect, of window: UIWindow) -> [UInt8] {
         let format = UIGraphicsImageRendererFormat()
@@ -240,7 +339,7 @@ enum OpenPost {
     private static func layers(in layer: CALayer) -> [CALayer] { [layer] + (layer.sublayers ?? []).flatMap(layers) }
 
     /// A window as big as an iPhone 13, with its top and its bottom.
-    private static func phone(_ screen: some View) -> UIWindow {
+    static func phone(_ screen: some View) -> UIWindow {
         let host = UIHostingController(rootView: screen)
         host.additionalSafeAreaInsets = UIEdgeInsets(top: 47, left: 0, bottom: 34, right: 0)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
@@ -272,7 +371,7 @@ enum OpenPost {
     }
 
     /// UIKit wants a Mac program and a scene. This one has no icon and no scene.
-    private static func prepareMac() {
+    static func prepareMac() {
         if let kind = NSClassFromString("NSApplication") as? NSObject.Type, let made = kind.perform(NSSelectorFromString("sharedApplication"))?.takeUnretainedValue() as? NSObject {
             made.setValue(2, forKey: "activationPolicy")
         }

@@ -1,39 +1,88 @@
+import PhotosUI
 import SwiftUI
 
-/// The first time there is nothing saved: the instructions, already turned
-/// into an image, so the app shows what it does by doing it.
+/// The first time there is nothing saved: what the app does, seen before it's read,
+/// and the button to do it with a screenshot of one's own.
+/// From the design workshop: home first=auto phrase=hello main=pick
 struct Welcome: View {
-    /// The first screenshot is on its way, and why it's slow is told where the
-    /// button is.
+    @Binding var picked: PhotosPickerItem?
+    /// The first screenshot is on its way. The bar has its buttons then.
     let reading: Bool
-    let findTweets: () -> Void
+    var underSettings = false
+    let openSettings: () -> Void
+    let findPosts: () -> Void
 
-    @Environment(\.colorScheme) private var scheme
-    @SavedLook private var look
-
-    static func content(avatar: CGImage?) -> PostContent {
-        PostContent(
-            text: String(localized: "Take a screenshot of a post you like.\n\nAdd it with + and it will look like this."),
-            name: String(localized: "An example"), handle: String(localized: "example"), avatar: avatar)
-    }
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 31
 
     var body: some View {
-        let dark = scheme == .dark
-        FramelessPage(dark: dark) { width in
-            PostImage(canvas: PostCanvas(
-                content: Self.content(avatar: UIImage(named: dark ? "WelcomeDark" : "WelcomeLight")?.cgImage),
-                style: .classic, dark: dark, look: look), width: width)
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Hi. Pick a screenshot of a post and see how it turns out.")
+                .font(.system(size: size, weight: .semibold))
+                .tracking(-0.02 * size)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.trailing, 48)
+                .accessibilityAddTraits(.isHeader)
+            // As big as fits: with large text, or on a small iPhone, less is left for it.
+            GeometryReader { area in
+                SampleCleaning(width: min(300, area.size.width, area.size.height / PageFormat.portrait.ratio))
+                    .frame(width: area.size.width, height: area.size.height)
+            }
+            if !reading { buttons.away(while: underSettings) }
         }
-        .overlay(alignment: .bottom) {
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+        .padding(.bottom, reading ? 84 : 8)
+        .overlay(alignment: .topTrailing) {
             if !reading {
-                Button(action: findTweets) {
-                    Text("Find posts in my screenshots").fontWeight(.semibold).multilineTextAlignment(.center).frame(minHeight: 44).contentShape(.rect)
+                Button(action: openSettings) {
+                    Image(systemName: "gearshape").font(.title3.weight(.medium)).frame(width: 44, height: 44).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .dynamicTypeSize(...DynamicTypeSize.overImage)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 84)
+                .accessibilityLabel("Settings")
+                .padding(.top, 16)
+                .padding(.trailing, 14)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.overImage)
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 4) {
+            PhotosPicker(selection: $picked, matching: .screenshots) {
+                Text("Pick a screenshot").multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.solid)
+            Button(action: findPosts) {
+                Text("Find posts in my screenshots").fontWeight(.medium).multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+/// The main button of the front page, black over the images, or white in dark mode.
+struct SolidButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .fontWeight(.semibold)
+            .foregroundStyle(Color(.systemBackground))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 6)
+            .frame(minHeight: 50)
+            .background(Color.primary, in: .capsule)
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+extension ButtonStyle where Self == SolidButtonStyle {
+    static var solid: SolidButtonStyle { SolidButtonStyle() }
+}
+
+extension View {
+    /// Settings is made of glass, and a solid button under it showed through like a stain.
+    func away(while covered: Bool) -> some View {
+        opacity(covered ? 0 : 1).animation(.easeOut(duration: 0.2), value: covered)
     }
 }

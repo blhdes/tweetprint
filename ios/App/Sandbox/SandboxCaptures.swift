@@ -2,9 +2,9 @@
 import UIKit
 
 /// The invented screenshots, drawn on the spot: posts with everything that's
-/// around them in the real app, and screens that aren't a post. No real person,
-/// post or logo in any of them. The robot knows them by the same names
-/// (`Pretend.swift`).
+/// around them in the real app, and screens that aren't a post. No real person
+/// or post in any of them; the badges are X's own, as in a real one. The robot
+/// knows them by the same names (`Pretend.swift`).
 nonisolated struct SandboxCapture: Sendable {
     enum Kind: Sendable { case page, timeline, chat, notes, settings, map, camera }
 
@@ -27,7 +27,8 @@ nonisolated struct SandboxCapture: Sendable {
     var text = ""
     /// One number for each photo, from 0 to 1: each one draws a different photo.
     var photos: [CGFloat] = []
-    var isDark = false, isVerified = false
+    var isDark = false
+    var badge: Badge?
     /// In another language: «Mostrar traducción» goes over the words, as X does since 2026.
     var isForeign = false
     /// The photo goes on below the screen, down to the box to answer. The date can't be seen.
@@ -53,12 +54,12 @@ nonisolated struct SandboxCapture: Sendable {
         ("varias", .init(author: .third, text: "Cuatro esquinas del mismo barrio", photos: [0.1, 0.35, 0.6, 0.85])),
         ("solofoto-a", .init(author: .camera, photos: [0.12])),
         ("solofoto-b", .init(author: .camera, photos: [0.62])),
-        ("emojis", .init(text: "Hoy pan de pueblo 🥖 y café ☕️ en la plaza")),
+        ("emojis", .init(text: "Hoy pan de pueblo 🥖 y café ☕ en la plaza")),
         ("horas", .init(author: .second, text: "Mañana en la plaza:\n• 10:00 Apertura\n• 11:30 Taller de pan\n• 18:00 Concierto\nEntrada libre.")),
         ("citado", .init(author: .third, text: "Esto es justo lo que decía mi abuela.", quote: Quote(author: .second, text: "El pan del martes sabe mejor que el del lunes."))),
-        ("verificada", .init(author: .third, text: "Volver andando a casa y llegar antes.", isVerified: true)),
-        ("oscuro", .init(text: "De noche el barrio se oye mejor.", isDark: true)),
-        ("timeline", .init(kind: .timeline, author: .second, text: "El pan está mejor los martes y nadie en el pueblo sabe decirte por qué.")),
+        ("verificada", .init(author: .third, text: "Volver andando a casa y llegar antes.", badge: .blue)),
+        ("oscuro", .init(text: "De noche el barrio se oye mejor.", isDark: true, badge: .government)),
+        ("timeline", .init(kind: .timeline, author: .second, text: "El pan está mejor los martes y nadie en el pueblo sabe decirte por qué.", badge: .business)),
         ("aleman", .init(text: "Dienstags schmeckt das Brot besser und niemand im Dorf weiß, warum das so ist.")),
         ("japones", .init(author: .second, text: "火曜日のパンはいつもよりおいしいのに、その理由を知っている人は村に一人もいません。")),
         ("colores", .init(author: .third, text: "Mi abuela decía «¿has comido?» y ya estaba todo dicho. #SantCugat con @ejemplo1")),
@@ -127,7 +128,7 @@ nonisolated struct SandboxCapture: Sendable {
         write("Post", 183, 60, 17, .bold)
         Self.face(author, in: CGRect(x: 16, y: 96, width: 40, height: 40))
         let end = write(author.name, 64, 97, 16, .bold)
-        if isVerified { drawBadge(at: end.x + 3, 98.5) }
+        drawBadge(at: end.x + 3, 98.5)
         write("@" + author.handle, 64, 117, 15, color: dim)
         var y: CGFloat = 150
         if isForeign {
@@ -150,16 +151,20 @@ nonisolated struct SandboxCapture: Sendable {
 
     private func drawTimeline() {
         write("18:42", 40, 22, 17, .semibold)
-        let y = drawInLine(author, text, at: 90)
+        let y = drawInLine(author, text, at: 90, badge: badge)
         drawInLine(.init(name: "Quien viene después", handle: "ejemplo9", hue: 0.9), "Esto es de otro post.", at: y + 24)
     }
 
     /// As in the timeline: name, handle and time in one line.
     @discardableResult
-    private func drawInLine(_ author: Author, _ words: String, at y: CGFloat) -> CGFloat {
+    private func drawInLine(_ author: Author, _ words: String, at y: CGFloat, badge: Badge? = nil) -> CGFloat {
         Self.face(author, in: CGRect(x: 16, y: y, width: 40, height: 40))
-        let end = write(author.name, 64, y + 1, 16, .bold)
-        write("@\(author.handle) · 2 h", end.x + 4, y + 1, 16, color: dim)
+        var end = write(author.name, 64, y + 1, 16, .bold).x
+        if badge != nil {
+            drawBadge(at: end + 3, y + 2.5)
+            end += 19
+        }
+        write("@\(author.handle) · 2 h", end + 4, y + 1, 16, color: dim)
         let bottom = write(words, 64, y + 23, 17).y
         for (i, count) in ["12", "34", "560", "7,8 mil"].enumerated() { write(count, 84 + CGFloat(i) * 80, bottom + 12, 14, color: dim) }
         return bottom + 36
@@ -214,10 +219,10 @@ nonisolated struct SandboxCapture: Sendable {
         return bottom
     }
 
-    /// Apple's own symbol, in blue: X's is not here.
+    /// The official one, as wide as on a real iPhone: 13 points, and its margin.
     private func drawBadge(at x: CGFloat, _ y: CGFloat) {
-        let look = UIImage.SymbolConfiguration(pointSize: 14.5).applying(UIImage.SymbolConfiguration(paletteColors: [.white, Self.blue]))
-        UIImage(systemName: "checkmark.seal.fill", withConfiguration: look)?.draw(in: CGRect(x: x, y: y, width: 17, height: 17))
+        guard let picture = badge?.picture else { return }
+        UIImage(cgImage: picture).draw(in: CGRect(x: x, y: y, width: 15.5, height: 15.5))
     }
 
     /// Wrapped at the right margin, mentions and hashtags in blue. Gives back where it ends.
@@ -281,7 +286,7 @@ nonisolated struct SandboxCapture: Sendable {
                 draw(CGRect(origin: .zero, size: size))
             }.cgImage
         }
-        var reading = Reading(text: text, name: author.name, handle: author.handle)
+        var reading = Reading(text: text, name: author.name, handle: author.handle, badge: badge)
         reading.avatar = picture(CGSize(width: 120, height: 120)) { Self.face(author, in: $0) }
         if let photo = photos.first { reading.photo = picture(CGSize(width: 1080, height: 670)) { Self.landscape(photo, in: $0) } }
         return reading

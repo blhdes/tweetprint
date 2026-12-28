@@ -4,9 +4,6 @@ import SwiftUI
 @main struct PostApp: App {
     /// Nil if the saved posts can't be opened.
     private let container: ModelContainer?
-    /// The app opens on the newest post, full screen. It's looked up before
-    /// the first frame, so the wall never flashes by.
-    private let newest: Post?
 
     init() {
         #if APP_SANDBOX
@@ -19,20 +16,21 @@ import SwiftUI
             container = try Posts.open()
         } catch {
             print("PostApp: the saved posts can't be opened: \(error)")
-            (container, newest) = (nil, nil)
+            container = nil
             return
         }
-        newest = container.flatMap { Self.newest(in: $0.mainContext) }
+        if let container { Self.takeShared(in: container.mainContext) }
     }
 
     var body: some Scene {
         WindowGroup {
-            if let container { WallView(opening: newest).modelContainer(container) } else { CantOpen() }
+            if let container { WallView().modelContainer(container) } else { CantOpen() }
         }
     }
 
-    private static func newest(in store: ModelContext) -> Post? {
-        // What came through the share menu goes on the wall first: it's the newest.
+    /// What came through the share menu is on the wall from the first frame, in the
+    /// first place.
+    private static func takeShared(in store: ModelContext) {
         for case .ready(let item, let place) in Inbox.arrivals() {
             do {
                 _ = try store.keep(Post(item))
@@ -40,14 +38,6 @@ import SwiftUI
             } catch {
                 print("PostApp: saving what was shared failed, it stays in the inbox: \(error)")
             }
-        }
-        var search = FetchDescriptor<Post>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-        search.fetchLimit = 1
-        do {
-            return try store.fetch(search).first
-        } catch {
-            print("PostApp: finding the newest post failed, opening on the wall: \(error)")
-            return nil
         }
     }
 }

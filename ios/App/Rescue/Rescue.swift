@@ -74,6 +74,8 @@ import SwiftData
         for item in chosen { store.insert(item.post) }
         try store.save()
         savedIDs = chosen.map(\.id)
+        // Tapped out here, it doesn't wait on the wall either.
+        NewScreenshots.hide(found.map(\.id).filter(dropped.contains))
         stage = .saved
     }
 

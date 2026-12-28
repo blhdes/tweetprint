@@ -8,7 +8,7 @@ import SwiftUI
 struct MacChecks {
     /// What has to come out of each invented screenshot. Without emoji, that can't be read.
     static let expected: [String: String] = Dictionary(uniqueKeysWithValues: SandboxCapture.named.map { id, capture in
-        (id, id == "emojis" ? "Hoy pan de pueblo y café en la plaza" : capture.text)
+        (id, capture.text)
     })
 
     @MainActor
@@ -21,7 +21,9 @@ struct MacChecks {
                 try await recipes()
                 try opening()
             }
+            if part == nil || part == "front" { try FrontPage.screens() }
             if part == nil || part == "waiting" { try await waiting() }
+            if part == nil || part == "front" { try await FrontPage.waiting() }
             if part == nil || part == "reading" { try await reading() }
             if part == nil || part == "searching" { try await searching() }
             if part == nil || part == "sharing" { try await shareMenu() }
@@ -65,6 +67,8 @@ struct MacChecks {
         guard let app, let post = try store.fetch(FetchDescriptor<Post>()).first else { return check("There's a post to open", false) }
         OpenPost.inEveryStyle(post, app)
         OpenPost.cover(post, app)
+        OpenPost.fromTheShareMenu(post, app)
+        OpenPost.ownLook(post, app)
         try empty(store)
         let capture = SandboxWorld.capture("foto")
         guard let picture = CGImage.decode(capture.file()) else { return check("The invented screenshot can be opened", false) }
@@ -80,6 +84,7 @@ struct MacChecks {
         OpenPost.title()
         try Phrases.all(store)
         try Posters.all()
+        try Badges.all()
     }
 
     /// Needs Apple's reader, slowed down so there's something to see. The wall goes first:
@@ -121,8 +126,8 @@ struct MacChecks {
             }
             let read = found.reading
             let isFine = plain(read.text) == plain(expected[id] ?? "") && read.name == capture.author.name && read.handle == capture.author.handle
-                && read.avatar != nil && (read.photo != nil) == !capture.photos.isEmpty && read.isPost
-            check("Reading «\(id)»", isFine, "\(read.name) @\(read.handle), \(read.photo == nil ? "no photo" : "photo"): \(read.text.debugDescription)")
+                && read.avatar != nil && (read.photo != nil) == !capture.photos.isEmpty && read.isPost && read.badge == capture.badge
+            check("Reading «\(id)»", isFine, "\(read.name) @\(read.handle), \(read.photo == nil ? "no photo" : "photo"), \(read.badge?.rawValue ?? "no badge"): \(read.text.debugDescription)")
             _ = adding.save(found, in: store)
         }
         SandboxWorld.refresh()
@@ -211,11 +216,13 @@ struct MacChecks {
             check("Deleted, it goes from the widget too", SandboxWorld.report.shelf.isEmpty)
 
             let image = SharedImage(canvas: PostCanvas(content: post.content, style: .classic, format: .portrait, dark: true, look: Look()), name: post.fileName)
-            let file = await SandboxShare.describe(image)
+            let place = try image.write(), file = await SandboxShare.describe(file: place)
             check("The image to share", file.text.contains("1080 × 1350 · oscuro") && file.text.hasPrefix("ejemplo1-perder-el-tren-y"), file.text)
-            let paper = await SandboxShare.describe(SharedSheets(canvases: [image.canvas], name: "hoja"))
+            let shared = SharedFile(place), forInstagram = shared.item(for: "com.burbn.instagram.shareextension") as? UIImage
+            check("Instagram gets the picture itself, and the rest the file", forInstagram?.size == CGSize(width: 1080, height: 1350) && shared.item(for: "com.apple.UIKit.activity.Mail") as? URL == place && shared.item(for: nil) as? URL == place)
+            let paper = await SandboxShare.describe(file: try SharedSheets(canvases: [image.canvas], name: "hoja").write())
             check("The page to print", paper.text.contains("1 pages · 595 × 842 pt"), paper.text)
-            let film = await SandboxShare.describe(SharedVideo(screenshot: post.original ?? Data(), clean: image))
+            let film = await SandboxShare.describe(file: try await SharedVideo(screenshot: post.original ?? Data(), clean: image).write())
             check("The video", film.text.contains("1080 × 1920") && film.picture != nil, film.text)
         }
         try empty(store)

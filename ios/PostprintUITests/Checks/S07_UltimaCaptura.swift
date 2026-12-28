@@ -28,8 +28,7 @@ final class S07_UltimaCaptura: SandboxCase {
     func test2_withSomethingOpen() throws {
         covers("22")
         try open(startOver: "wall", away: "clean", orders: ["ACCESS": "all"])
-        try waitForPost()
-        try backToWall()
+        try waitForWall()
         try openSettings()
         try leaveAndComeBack()
         // On that wall the post is already there, but nobody knows which screenshot it was.

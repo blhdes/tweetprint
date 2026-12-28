@@ -22,7 +22,7 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: [Sandbox]
+        excludes: [Sandbox, Badges/SOURCE.md]
     dependencies:
       - target: Share
       - target: Widgets
@@ -56,7 +56,7 @@ targets:
     sources:
       - Extensions/Share
       - path: App
-        includes: [Core/**, Models/**, Shared/Capture.swift, Shared/Inbox.swift, Shared/Shelf.swift, Fonts/**, Views/PostCanvas.swift, Views/CleaningView.swift, Views/WipedScreenshot.swift, Views/UnreadView.swift, Views/FramelessPage.swift, Views/GettingReady.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
+        includes: [Badges/*.png, Emojis.txt, Core/**, Models/**, Shared/Capture.swift, Shared/Inbox.swift, Shared/Shelf.swift, Fonts/**, Views/PostCanvas.swift, Views/CleaningView.swift, Views/WipedScreenshot.swift, Views/UnreadView.swift, Views/FramelessPage.swift, Views/GettingReady.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: agu.postprint.share
@@ -87,7 +87,7 @@ targets:
     sources:
       - Extensions/Widgets
       - path: App
-        includes: [Core/**, Fonts/**, Models/PostStyle.swift, Shared/Capture.swift, Shared/CleanLastScreenshot.swift, Shared/Inbox.swift, Shared/Shelf.swift, Views/PostCanvas.swift, Views/WidgetTweet.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
+        includes: [Badges/*.png, Core/**, Fonts/**, Models/PostStyle.swift, Shared/Capture.swift, Shared/CleanLastScreenshot.swift, Shared/Inbox.swift, Shared/Shelf.swift, Views/PostCanvas.swift, Views/WidgetTweet.swift, Localizable.xcstrings, PrivacyInfo.xcprivacy]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: agu.postprint.widgets
@@ -116,7 +116,7 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: [Shortcuts.swift, AppShortcuts.xcstrings, InfoPlist.xcstrings, AppIcon.icon, Postprint.entitlements]
+        excludes: [Badges/SOURCE.md, Shortcuts.swift, AppShortcuts.xcstrings, InfoPlist.xcstrings, AppIcon.icon, Postprint.entitlements]
       # The screen of the share menu, opened from the app itself.
       - Extensions/Share/ShareController.swift
     settings:

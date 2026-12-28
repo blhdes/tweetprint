@@ -17,14 +17,16 @@ enum Pretend {
         let id: String, name: String, handle: String
         var text = ""
         var hasPhoto = false
+        /// As the app calls them: blue, business or government.
+        var badge: String?
     }
 
     private static let first = ("Nombre de ejemplo", "ejemplo1"), second = ("Otra persona", "ejemplo2")
     private static let third = ("Ángela Muñoz", "ejemplo3"), camera = ("Alguien con cámara", "ejemplo4")
     private static let abroad = ("Alguien de fuera", "_ejemplo_5")
 
-    private static func one(_ id: String, _ author: (String, String), _ text: String = "", photo: Bool = false) -> Capture {
-        Capture(id: id, name: author.0, handle: author.1, text: text, hasPhoto: photo)
+    private static func one(_ id: String, _ author: (String, String), _ text: String = "", photo: Bool = false, badge: String? = nil) -> Capture {
+        Capture(id: id, name: author.0, handle: author.1, text: text, hasPhoto: photo, badge: badge)
     }
 
     static let short = one("corto", first, "Perder el tren y que no importe.")
@@ -37,12 +39,12 @@ enum Pretend {
     static let several = one("varias", third, "Cuatro esquinas del mismo barrio", photo: true)
     static let onlyPhotoA = one("solofoto-a", camera, photo: true), onlyPhotoB = one("solofoto-b", camera, photo: true)
     /// Without the emoji, that can't be read.
-    static let emoji = one("emojis", first, "Hoy pan de pueblo y café en la plaza")
+    static let emoji = one("emojis", first, "Hoy pan de pueblo 🥖 y café ☕ en la plaza")
     static let hours = one("horas", second, "Mañana en la plaza: • 10:00 Apertura • 11:30 Taller de pan • 18:00 Concierto Entrada libre.")
     static let quoting = one("citado", third, "Esto es justo lo que decía mi abuela.")
-    static let verified = one("verificada", third, "Volver andando a casa y llegar antes.")
-    static let dark = one("oscuro", first, "De noche el barrio se oye mejor.")
-    static let timeline = one("timeline", second, "El pan está mejor los martes y nadie en el pueblo sabe decirte por qué.")
+    static let verified = one("verificada", third, "Volver andando a casa y llegar antes.", badge: "blue")
+    static let dark = one("oscuro", first, "De noche el barrio se oye mejor.", badge: "government")
+    static let timeline = one("timeline", second, "El pan está mejor los martes y nadie en el pueblo sabe decirte por qué.", badge: "business")
     static let german = one("aleman", first, "Dienstags schmeckt das Brot besser und niemand im Dorf weiß, warum das so ist.")
     static let japanese = one("japones", second, "火曜日のパンはいつもよりおいしいのに、その理由を知っている人は村に一人もいません。")
     /// With a hashtag and a mention. The newest one of a wall that starts full.
@@ -63,7 +65,7 @@ struct World: Decodable {
     struct Row: Decodable {
         let text: String, name: String, handle: String, style: String
         let hasPhoto: Bool, hasOriginal: Bool
-        let dark: Bool?, phrase: String?
+        let dark: Bool?, phrase: String?, badge: String?
     }
 
     let recipe: String

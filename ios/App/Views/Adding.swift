@@ -12,6 +12,10 @@ import SwiftUI
     private(set) var unread: [Unread] = []
     var problem: LocalizedStringResource?
     private var collecting = false
+    private var cleaningLast = false
+
+    /// Something is on its way to the wall.
+    var isBusy: Bool { cleaningLast || !unread.isEmpty || !captures.isEmpty }
 
     /// The one on screen until it's read, instead of the wall.
     var waiting: Unread? { unread.first { !$0.isAside } }
@@ -58,6 +62,8 @@ import SwiftUI
     /// Asked from the Action button, Control Center or Siri. Gives back the
     /// tweet only if it was already on the wall.
     func cleanLast(saved posts: [Post]) async -> Post? {
+        cleaningLast = true
+        defer { cleaningLast = false }
         let access = await Screenshots.askAccess()
         guard access == .authorized || access == .limited else {
             problem = "To clean the last screenshot, give the app access to Photos in the iPhone's Settings."
@@ -78,9 +84,10 @@ import SwiftUI
         return nil
     }
 
-    /// What came through the share menu. It was already seen clean there, so
-    /// it opens without the animation. Each one leaves the inbox once it's saved.
-    /// If it has to be read, it's on screen meanwhile, but not over an open post.
+    /// What came through the share menu. The ones that were already seen clean there
+    /// just go on the wall, in the first place. One that has to be read is on screen
+    /// meanwhile, but not over an open post, and it's given back to be opened.
+    /// Each one leaves the inbox once it's saved.
     func collect(in store: ModelContext, onWall: Bool = true) async -> Post? {
         guard !collecting else { return nil }
         collecting = true
@@ -90,7 +97,7 @@ import SwiftUI
             do {
                 switch arrival {
                 case .ready(let item, let place):
-                    newest = try store.keep(Post(item))
+                    _ = try store.keep(Post(item))
                     Inbox.remove(place)
                 case .unread(let data, let place):
                     newest = try store.keep(Post(try await read(data, from: place, isAside: !onWall)))

@@ -455,42 +455,42 @@
         }
       }
     },
-    "Add a screenshot": {
+    "Add screenshot": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir una captura"
+            "value": "Añadir captura"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Screenshot hinzufügen"
+            "value": "Hinzufügen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter une capture d’écran"
+            "value": "Ajouter une capture"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi uno screenshot"
+            "value": "Aggiungi screenshot"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スクリーンショットを追加"
+            "value": "追加"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicionar uma captura de tela"
+            "value": "Adicionar captura"
           }
         },
         "zh-Hans": {
@@ -685,6 +685,52 @@
         }
       }
     },
+    "Bread is better on Tuesdays, and nobody in town can tell you why.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pan está mejor los martes y nadie en el pueblo sabe decirte por qué."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienstags schmeckt das Brot besser, und niemand im Dorf kann dir sagen, warum."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le pain est meilleur le mardi et personne au village ne sait dire pourquoi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il pane è più buono il martedì e in paese nessuno sa dirti perché."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パンは火曜日がいちばんおいしい。\n理由は村の誰も知らない。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pão é melhor às terças, e ninguém na vila sabe dizer por quê."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星期二的面包更好吃，镇上没有人说得出为什么。"
+          }
+        }
+      }
+    },
     "Carousel": {
       "localizations": {
         "es": {
@@ -819,6 +865,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "经典"
+          }
+        }
+      }
+    },
+    "Clean": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Säubern"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulisci"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きれいにする"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理"
           }
         }
       }
@@ -1141,6 +1233,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法识别：%lld。下次查找时会重试。"
+          }
+        }
+      }
+    },
+    "Couldn't share it": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido compartir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen nicht möglich"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de partager"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile condividere"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有できませんでした"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível compartilhar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法共享"
           }
         }
       }
@@ -1511,6 +1649,52 @@
         }
       }
     },
+    "Follow": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folgen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segui"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォロー"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关注"
+          }
+        }
+      }
+    },
     "Font": {
       "localizations": {
         "es": {
@@ -1741,48 +1925,140 @@
         }
       }
     },
-    "It couldn't be saved. Add it from the app with +.": {
+    "Hi. Pick a screenshot of a post and see how it turns out.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se ha podido guardar. Añádela desde la app con +."
+            "value": "Hola. Elige la captura de un post y mira cómo queda."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sichern nicht möglich. Füge ihn in der App mit + hinzu."
+            "value": "Hallo. Wähle den Screenshot eines Posts und sieh, was daraus wird."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrement impossible. Ajoutez-la depuis l’app avec +."
+            "value": "Bonjour. Choisissez la capture d’un post et voyez le résultat."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile salvarlo. Aggiungilo dall’app con +."
+            "value": "Ciao. Scegli lo screenshot di un post e guarda come diventa."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存できませんでした。アプリの「+」から追加してください。"
+            "value": "こんにちは。投稿のスクリーンショットを選んで、仕上がりを見てみましょう。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível salvar. Adicione pelo app com +."
+            "value": "Olá. Escolha a captura de um post e veja como fica."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法保存。请在 App 中点按 + 添加。"
+            "value": "你好。选一张帖子的截屏，看看它会变成什么样。"
+          }
+        }
+      }
+    },
+    "Hide": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausblenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascondi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏"
+          }
+        }
+      }
+    },
+    "It couldn't be saved. Add it from the app.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido guardar. Añádela desde la app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern nicht möglich. Füge ihn in der App hinzu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement impossible. Ajoutez-la depuis l’app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvarlo. Aggiungilo dall’app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存できませんでした。アプリから追加してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar. Adicione pelo app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存。请在 App 中添加。"
           }
         }
       }
@@ -2891,6 +3167,52 @@
         }
       }
     },
+    "Pick a screenshot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir una captura"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot wählen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une capture"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli uno screenshot"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スクリーンショットを選ぶ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher uma captura"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择截屏"
+          }
+        }
+      }
+    },
     "Pink": {
       "localizations": {
         "es": {
@@ -2979,6 +3301,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "竖版"
+          }
+        }
+      }
+    },
+    "Post": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "投稿"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帖子"
           }
         }
       }
@@ -3669,52 +4037,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "快拍"
-          }
-        }
-      }
-    },
-    "Take a screenshot of a post you like.\n\nAdd it with + and it will look like this.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haz una captura de un post que te guste.\n\nAñádela con + y quedará así."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mach einen Screenshot von einem Post, der dir gefällt.\n\nFüge ihn mit + hinzu, dann sieht er so aus."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faites une capture d’un post qui vous plaît.\n\nAjoutez-la avec + et voilà le résultat."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fai uno screenshot di un post che ti piace.\n\nAggiungilo con + e diventerà così."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "好きな投稿のスクリーンショットを撮ってください。\n\n「+」で追加すると、このようになります。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faça uma captura de um post de que você gosta.\n\nAdicione com + e ele ficará assim."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "截取一条你喜欢的帖子。\n\n点按 + 添加，它就会变成这样。"
           }
         }
       }
@@ -4635,6 +4957,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "绿松石色"
+          }
+        }
+      }
+    },
+    "Verified account": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta verificada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifizierter Account"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte certifié"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account verificato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認証済みアカウント"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta verificada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已认证账号"
           }
         }
       }

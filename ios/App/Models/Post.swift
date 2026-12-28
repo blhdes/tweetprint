@@ -21,6 +21,10 @@ import UniformTypeIdentifiers
     private var styleName: String
     /// Nil follows the iPhone's light or dark mode.
     var dark: Bool?
+    private var badgeName: String?
+    /// Whose badge it is, as it was read. With another name or user it isn't shown:
+    /// it can't end up on somebody who doesn't have it.
+    private var badgeOwner: String?
     /// The author and the words as they were read, before fixing anything, to
     /// know the post if it's captured again.
     private(set) var readAs: String = ""
@@ -36,6 +40,17 @@ import UniformTypeIdentifiers
         self.original = original
         styleName = PostStyle.classic.rawValue
         readAs = Self.key(handle: reading.handle, text: reading.text)
+        if let badge = reading.badge { (badgeName, badgeOwner) = (badge.rawValue, author) }
+    }
+
+    private var author: String { name + "\n" + handle }
+    /// Nil too if the name or the user aren't the ones in the screenshot.
+    var badge: Badge? { badgeOwner == author ? badgeName.flatMap(Badge.init) : nil }
+
+    /// Saved before badges were read, and captured again.
+    func takeBadge(from other: Post) {
+        guard badgeName == nil, other.badgeOwner == author else { return }
+        (badgeName, badgeOwner) = (other.badgeName, other.badgeOwner)
     }
 
     static func key(handle: String, text: String) -> String { handle.lowercased() + "\n" + text }
@@ -63,7 +78,7 @@ import UniformTypeIdentifiers
     var visibleText: String { phrase ?? text }
 
     var content: PostContent {
-        PostContent(text: visibleText, name: name, handle: handle, avatar: Pictures.image(avatar), photo: Pictures.image(photo))
+        PostContent(text: visibleText, name: name, handle: handle, badge: badge, avatar: Pictures.image(avatar), photo: Pictures.image(photo))
     }
 }
 

@@ -27,6 +27,11 @@ nonisolated struct PixelMap {
         background = Self.background(in: bytes, width: w, height: h, x: Self.edge(w))
     }
 
+    /// Something small drawn by the app itself, to compare it with a screenshot.
+    init(bytes: [UInt8], width: Int, height: Int, background: (r: Int, g: Int, b: Int)) {
+        (self.bytes, self.width, self.height, self.background) = (bytes, width, height, background)
+    }
+
     /// The same background, without keeping all the pixels: before it's read, the
     /// screenshot is already on screen. Nil if there's nothing to see in it.
     static func background(of image: CGImage) -> CGColor? {
@@ -107,6 +112,18 @@ nonisolated struct PixelMap {
             }
         }
         return ink > 0 ? Double(colored) / Double(ink) : 0
+    }
+
+    /// `true` if this pixel has the color of a verified badge. The gold one goes from
+    /// yellow to brown. The gray one is a bluish gray, darker or lighter than the "@".
+    func isBadge(_ badge: Badge, _ x: Int, _ y: Int) -> Bool {
+        let i = (y * width + x) * 4
+        let (r, g, b) = (Int(bytes[i]), Int(bytes[i + 1]), Int(bytes[i + 2]))
+        return switch badge {
+        case .blue: b > 180 && b - r > 100
+        case .business: r > 170 && r - b > 90 && g > 100
+        case .government: abs(r - 130) < 30 && abs(g - 154) < 30 && abs(b - 171) < 30
+        }
     }
 
     /// `true` if this text is written in gray. Colored words don't count.
@@ -203,6 +220,53 @@ nonisolated struct PixelMap {
                 out[out.count - 1] = last.union(shape)
             } else { out.append(shape) }
         }
+    }
+
+    /// Everything drawn in this box, each thing apart, from left to right. What only
+    /// comes in from outside is left out: the tail of a letter from the row above.
+    func drawings(in box: CGRect) -> [CGRect] {
+        let rows = span(box.minY, box.maxY, within: 0..<height), columns = span(box.minX, box.maxX, within: 0..<width)
+        let (w, h) = (columns.count, rows.count)
+        guard w > 0, h > 0 else { return [] }
+        var left = (0..<w * h).map { isInk(columns.lowerBound + $0 % w, rows.lowerBound + $0 / w) }, found: [CGRect] = []
+        for first in left.indices where left[first] {
+            left[first] = false
+            var pending = [first], (x0, x1, y0, y1) = (w, 0, h, 0)
+            while let i = pending.popLast() {
+                let (x, y) = (i % w, i / w)
+                (x0, x1, y0, y1) = (min(x0, x), max(x1, x), min(y0, y), max(y1, y))
+                for ny in max(0, y - 1)...min(h - 1, y + 1) { for nx in max(0, x - 1)...min(w - 1, x + 1) where left[ny * w + nx] {
+                    left[ny * w + nx] = false
+                    pending.append(ny * w + nx)
+                } }
+            }
+            if y0 == 0 && y1 < h / 4 || y1 == h - 1 && y0 > h * 3 / 4 { continue }
+            found.append(CGRect(x: columns.lowerBound + x0, y: rows.lowerBound + y0, width: x1 - x0 + 1, height: y1 - y0 + 1))
+        }
+        return found.sorted { $0.minX < $1.minX }
+    }
+
+    /// What's in this box made small: `side` by `side` dots, each with its red, green and blue.
+    func dots(in box: CGRect, side: Int) -> [UInt8] {
+        let (x0, y0, w, h) = (Int(box.minX), Int(box.minY), Int(box.width), Int(box.height))
+        var out = [UInt8](repeating: 0, count: side * side * 3)
+        guard w > 0, h > 0, x0 >= 0, y0 >= 0, x0 + w <= width, y0 + h <= height else { return out }
+        for row in 0..<side { for column in 0..<side {
+            // Of each dot, the pixels it covers, and as much of each as it covers.
+            let (top, bottom) = (Double(row * h) / Double(side), Double((row + 1) * h) / Double(side))
+            let (left, right) = (Double(column * w) / Double(side), Double((column + 1) * w) / Double(side))
+            var sum = (0.0, 0.0, 0.0), all = 0.0
+            for y in Int(top)..<min(h, Int(bottom.rounded(.up))) { for x in Int(left)..<min(w, Int(right.rounded(.up))) {
+                let part = (min(bottom, Double(y + 1)) - max(top, Double(y))) * (min(right, Double(x + 1)) - max(left, Double(x)))
+                let i = ((y0 + y) * width + x0 + x) * 4
+                sum = (sum.0 + part * Double(bytes[i]), sum.1 + part * Double(bytes[i + 1]), sum.2 + part * Double(bytes[i + 2]))
+                all += part
+            } }
+            let i = (row * side + column) * 3
+            guard all > 0 else { continue }
+            (out[i], out[i + 1], out[i + 2]) = (UInt8(sum.0 / all), UInt8(sum.1 / all), UInt8(sum.2 / all))
+        } }
+        return out
     }
 
     /// `true` if almost all of it is one color, like a button or a box to write

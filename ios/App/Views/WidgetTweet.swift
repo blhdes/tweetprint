@@ -61,7 +61,12 @@ struct WidgetTweet: View {
                 if hasPicture, let avatar = tweet.avatar.flatMap(CGImage.decode) {
                     Image(decorative: avatar, scale: 1).resizable().scaledToFill().frame(width: space.foot, height: space.foot).clipShape(.circle)
                 }
-                if !tweet.handle.isEmpty { OneLine(text: AttributedString("@" + tweet.handle), face: style.signatureFace(look.font), size: 11).opacity(0.6) }
+                if !tweet.handle.isEmpty {
+                    HStack(spacing: 0) {
+                        OneLine(text: AttributedString("@" + tweet.handle), face: style.signatureFace(look.font), size: 11).opacity(0.6)
+                        if let badge = tweet.badge, !space.isLockScreen { BadgeMark(badge: badge, letters: 11) }
+                    }
+                }
             }
             .frame(height: space.foot)
         }

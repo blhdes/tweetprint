@@ -3,7 +3,7 @@
    | El pan del martes sabe mejor que el del lunes. Nadie sabe por qué.
 == foto.png
    nombre [Otra persona] @[ejemplo2] perfil 120×120 foto 1082×662
-   | Las seis y media, desde la cocina
+   | Las seis y media, desde la cocina 🌅
 == larga.png
    nombre [Nombre de ejemplo] @[ejemplo1] perfil 120×120 foto no
    | Tres cosas que aprendí ordenando la mesa:

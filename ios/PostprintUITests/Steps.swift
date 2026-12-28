@@ -9,17 +9,47 @@ import XCTest
 extension SandboxCase {
     // MARK: - The wall and a post
 
-    var plus: XCUIElement { app.buttons[t("Add a screenshot")].firstMatch }
+    /// The main button: «Añadir captura», or «Elegir una captura» the first time.
+    var plus: XCUIElement { app.buttons.matching(NSPredicate(format: "label IN %@", [t("Add screenshot"), t("Pick a screenshot")])).firstMatch }
+    /// The last screenshot, waiting on the wall.
+    var waiting: XCUIElement { app.buttons[t("Clean the last screenshot")].firstMatch }
     var back: XCUIElement { app.buttons[t("Back")].firstMatch }
 
     func waitForWall(within seconds: TimeInterval = 15) throws { try need(plus, "the wall", within: seconds) }
 
+    /// The app opens on the wall. From there, the post with these words.
+    func openFromWall(_ text: String) throws {
+        try waitForWall()
+        try settled(plus, "the wall")
+        try tap(tile(text), "«\(text.prefix(30))»")
+        try waitForPost(text)
+    }
+
+    /// The posts of the wall that are on screen, in order, by their words.
+    func onScreen() -> [String] {
+        guard let wall = try? app.scrollViews.firstMatch.snapshot() else { return [] }
+        func buttons(in element: any XCUIElementSnapshot) -> [String] { element.elementType == .button ? [element.label] : element.children.flatMap(buttons) }
+        return Array(buttons(in: wall).prefix(8))
+    }
+
     /// A post full screen. With `text`, that one.
     func waitForPost(_ text: String? = nil, within seconds: TimeInterval = 15) throws {
         step = "waiting for a post to open"
-        guard time(upTo: seconds, until: { back.exists && back.isHittable && (text == nil || shown().map { wordsOnly($0.label) == wordsOnly(text!) } ?? false) }) != nil else {
+        let screen = CGRect(origin: .zero, size: screenSize)
+        // First that it's the right one, and that its button is in its place. Xcode takes
+        // it for a failure to ask if a button can be tapped while its screen is leaving,
+        // or for one of several while they change: the words are read in one go.
+        guard time(upTo: seconds, until: {
+            (text == nil || wordsInFront().map { wordsOnly($0) == wordsOnly(text!) } ?? false) && back.exists && screen.contains(back.frame) && back.isHittable
+        }) != nil else {
             throw lost(text.map { "«\($0.prefix(40))» never opened" } ?? "No post opened")
         }
+    }
+
+    /// What the image in front says, read in one go.
+    private func wordsInFront() -> String? {
+        let middle = screenSize.width / 2
+        return (try? screen())?.first { $0.type == .button && $0.frame.minX < middle && $0.frame.maxX > middle && $0.frame.height > 300 }?.label
     }
 
     /// The image in front, of the three styles side by side.
@@ -63,9 +93,9 @@ extension SandboxCase {
 
     // MARK: - Adding
 
-    /// Chooses an invented screenshot with «+».
+    /// Chooses an invented screenshot with the main button.
     func choose(_ id: String) throws {
-        try tap(plus, "«+»")
+        try tap(plus, "the button to add")
         let row = app.buttons["sandbox.pick.\(id)"].firstMatch
         try need(app.buttons["sandbox.pick.\(Pretend.short.id)"].firstMatch, "the invented screenshots")
         if !row.exists || !row.isHittable { try reveal(row, "«\(id)»") }
@@ -153,6 +183,17 @@ extension SandboxCase {
         try closeSheet("Settings") { !app.staticTexts[t("Font")].exists }
         try waitForWall()
         try settled(plus, "the wall")
+    }
+
+    /// One of the three small images of the menu to share, and one of the dots over a post.
+    func small(_ style: String) -> XCUIElement { app.buttons["share.style.\(style)"].firstMatch }
+    func dot(_ style: String) -> XCUIElement { app.buttons["post.style.\(style)"].firstMatch }
+
+    /// The menu to share starts just over the three small images.
+    func closeShare() throws {
+        let top = (small("classic").frame.minY - 14) / screenSize.height
+        try closeSheet("the menu to share", from: top) { !row(t("Portrait")).exists }
+        try waitForPost()
     }
 
     /// A row of the menu to share: its name goes before its size.

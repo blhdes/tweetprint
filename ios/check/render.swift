@@ -19,6 +19,9 @@ import UniformTypeIdentifiers
             ("corto", PostContent(text: "Perder el tren y que no importe.", name: "Nombre de ejemplo", handle: "ejemplo1", avatar: post.avatar)),
             ("foto", PostContent(text: "Las seis y media, desde la cocina 🌅", name: "Otra persona", handle: "ejemplo2", avatar: foto.avatar, photo: foto.photo)),
             ("tinta", PostContent(text: "Vuelve el mercado de #SantCugat este sábado. Lo cuenta @ejemplo2 en nasa.gov, no en C# ni en a@b.com.\n\n#domingo #libros", name: "Otra persona", handle: "ejemplo2", avatar: foto.avatar)),
+            ("azul", PostContent(text: "Volver andando a casa y llegar antes.", name: "Ángela Muñoz", handle: "ejemplo3", badge: .blue, avatar: post.avatar)),
+            ("dorada", PostContent(text: "El pan está mejor los martes.", name: "Otra persona", handle: "ejemplo2", badge: .business, avatar: foto.avatar)),
+            ("gris", PostContent(text: "De noche el barrio se oye mejor.", name: "Nombre de ejemplo", handle: "ejemplo1", badge: .government, avatar: post.avatar)),
             ("largo", PostContent(text: long, name: "Un nombre larguísimo que no cabe de ninguna manera en la línea", handle: "ejemplo1", avatar: post.avatar)),
         ]
         // The cleaning animation, halfway: only what stays should be visible.
@@ -32,12 +35,6 @@ import UniformTypeIdentifiers
             for style in [PostStyle.classic, .poster] {
                 try Exporter.export(PostCanvas(content: cases[2].1, style: style, dark: false, look: Look(ink: Ink("#FF4500"), font: font)), to: URL(fileURLWithPath: "\(args[1])/fuente-\(style)-\(font).png"))
             }
-        }
-        // The first time (App/Views/Welcome.swift), with its text in Spanish.
-        for dark in [false, true] {
-            let mark = NSImage(contentsOfFile: "App/Assets.xcassets/Welcome\(dark ? "Dark" : "Light").imageset/Welcome\(dark ? "Dark" : "Light").png")?.cgImage(forProposedRect: nil, context: nil, hints: nil)
-            let content = PostContent(text: "Haz una captura de un post que te guste.\n\nAñádela con + y quedará así.", name: "Un ejemplo", handle: "ejemplo", avatar: mark)
-            try Exporter.export(PostCanvas(content: content, style: .classic, dark: dark), to: URL(fileURLWithPath: "\(args[1])/bienvenida-\(dark ? "oscuro" : "claro").png"))
         }
         // Alphabets that Inter and JetBrains Mono don't have, and long German words.
         let abroad = [

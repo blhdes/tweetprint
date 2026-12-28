@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// At the bottom, between Settings and "+", where the thumb is.
+/// In the place of the buttons, where the thumb is, from the moment they ask for it.
 struct SearchField: View {
     @Binding var query: String
+    let close: () -> Void
     @FocusState private var writing: Bool
 
     var body: some View {
@@ -13,21 +14,22 @@ struct SearchField: View {
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
-            if writing || !query.isEmpty {
-                Button {
-                    query = ""
-                    writing = false
-                } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).frame(width: 32, height: 44).contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Stop searching")
+            Button {
+                query = ""
+                close()
+            } label: {
+                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).frame(width: 32, height: 44).contentShape(.rect)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Stop searching")
         }
         .padding(.horizontal, 14)
-        .frame(height: 46)
+        .frame(height: 50)
         .contentShape(.capsule)
         .onTapGesture { writing = true }
         .glassEffect(.regular.interactive(), in: .capsule)
+        .onAppear { writing = true }
+        // Put away without having written anything: the buttons come back.
+        .onChange(of: writing) { _, writing in if !writing, query.isEmpty { close() } }
     }
 }

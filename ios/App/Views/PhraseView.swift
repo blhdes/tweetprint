@@ -58,7 +58,7 @@ struct PhraseView: View {
         .opacity(stage == .coming || stage == .gone ? 0 : 1)
         .allowsHitTesting(stage == .choosing)
         .presentationBackground(.clear)
-        .preferredColorScheme(dark ? .dark : .light)   // for the clock
+        .ownLook(dark: post.dark)   // for the clock
         .onAppear { withAnimation(.easeOut(duration: 0.3)) { stage = .choosing } }
     }
 

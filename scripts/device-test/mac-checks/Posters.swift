@@ -63,12 +63,12 @@ enum Posters {
         }
     }
 
-    private static func pixels(_ reading: Reading, _ style: PostStyle, _ format: PageFormat = .portrait, dark: Bool = false) throws -> Pixels {
+    static func pixels(_ reading: Reading, _ style: PostStyle, _ format: PageFormat = .portrait, dark: Bool = false) throws -> Pixels {
         Pixels(try Exporter.image(PostCanvas(content: PostContent(reading), style: style, format: format, dark: dark)))
     }
 
     /// An image, measured in u: 1% of its width.
-    private struct Pixels {
+    struct Pixels {
         private let bytes: [UInt8], width: Int, height: Int
 
         init(_ image: CGImage) {
@@ -79,6 +79,40 @@ enum Posters {
             self.bytes = bytes
         }
 
+        /// How much of that part isn't the same in another image of the same size.
+        func changed(from other: Pixels, in place: CGRect) -> Double {
+            guard width == other.width, height == other.height else { return 1 }
+            let u = CGFloat(width) / 100
+            let columns = max(0, Int(place.minX * u))..<min(width, Int(place.maxX * u)), rows = max(0, Int(place.minY * u))..<min(height, Int(place.maxY * u))
+            var found = 0
+            for y in rows {
+                for x in columns {
+                    let at = (y * width + x) * 4
+                    if (0..<3).reduce(0, { $0 + abs(Int(bytes[at + $1]) - Int(other.bytes[at + $1])) }) > 100 { found += 1 }
+                }
+            }
+            return Double(found) / Double(max(1, rows.count * columns.count))
+        }
+
+        /// From the first row with something on the page to the last, in u. In light mode.
+        func writtenRows() -> Range<Double> {
+            let written = (0..<height).filter { y in (0..<width).contains { x in (0..<3).contains { bytes[(y * width + x) * 4 + $0] < 160 } } }
+            guard let first = written.first, let last = written.last else { return 0..<0 }
+            return Double(first) * 100 / Double(width)..<Double(last + 1) * 100 / Double(width)
+        }
+        /// How wide the only black button of the picture is, and what's written in it, in dots.
+        func button() -> (whole: Int, name: Int) {
+            func sum(_ x: Int, _ y: Int) -> Int { (0..<3).reduce(0) { $0 + Int(bytes[(y * width + x) * 4 + $1]) } }
+            let rows = (0..<height).filter { y in (0..<width).contains { sum($0, y) < 180 } }
+            guard let first = rows.first, let last = rows.last else { return (0, 0) }
+            let middle = (first + last) / 2, black = (0..<width).filter { sum($0, middle) < 180 }
+            guard let from = black.first, let to = black.last else { return (0, 0) }
+            // Away from the ends, that are round.
+            let written = (from...to).filter { x in (middle - 14...middle + 14).contains { sum(x, $0) > 600 } }.filter { $0 > from + 20 && $0 < to - 20 }
+            return (to - from + 1, written.isEmpty ? 0 : written.last! - written.first! + 1)
+        }
+        func darkDots() -> Int { stride(from: 0, to: bytes.count, by: 4).filter { bytes[$0] < 160 && bytes[$0 + 3] > 0 }.count }
+
         func violet(in place: CGRect) -> Double {
             share(of: place) { r, g, b in abs(r - Posters.violet.0) + abs(g - Posters.violet.1) + abs(b - Posters.violet.2) < 40 }
         }
@@ -87,7 +121,7 @@ enum Posters {
             share(of: place) { r, g, b in dark ? r + g + b > 200 : r + g + b < 565 }
         }
 
-        private func share(of place: CGRect, _ counts: (Int, Int, Int) -> Bool) -> Double {
+        func share(of place: CGRect, _ counts: (Int, Int, Int) -> Bool) -> Double {
             let u = CGFloat(width) / 100
             let columns = max(0, Int(place.minX * u))..<min(width, Int(place.maxX * u)), rows = max(0, Int(place.minY * u))..<min(height, Int(place.maxY * u))
             var found = 0

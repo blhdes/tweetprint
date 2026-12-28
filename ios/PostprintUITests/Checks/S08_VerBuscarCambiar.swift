@@ -14,7 +14,7 @@ final class S08_VerBuscarCambiar: SandboxCase {
     func test1_styles() throws {
         covers("26")
         try open(startOver: "wall")
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         var seen = [style()]
         snap("26", "classic")
         try swipeStyle()
@@ -32,15 +32,36 @@ final class S08_VerBuscarCambiar: SandboxCase {
         try waitForPost(Pretend.colors.text)
         check("26", "Going in again, it's still there", style() == t("Mono"), style())
         try open(startOver: nil)
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         check("26", "And closing the app too", style() == t("Mono"), style())
+    }
+
+    /// The three dots over a post: they say which style it is, and take you to the others.
+    func test11_dots() throws {
+        covers("51")
+        try open(startOver: "wall", look: .light)
+        try openFromWall(Pretend.colors.text)
+        func marked() -> [String] { ["classic", "poster", "mono"].filter { dot($0).exists && dot($0).isSelected } }
+        check("51", "With three dots at the top, the first is marked", dot("mono").isHittable && marked() == ["classic"], marked().joined(separator: ", "))
+        snap("51", "classic")
+        try swipeStyle()
+        check("51", "Sideways, the second one is", marked() == ["poster"], marked().joined(separator: ", "))
+        snap("51", "poster")
+        try tap(dot("mono"), "the third dot")
+        rest(0.9)
+        check("51", "Tapping the third one goes to Mono", style() == t("Mono") && marked() == ["mono"], "\(style()), \(marked().joined(separator: ", "))")
+        snap("51", "mono")
+        try tap(dot("classic"), "the first dot")
+        rest(0.9)
+        check("51", "And the first one, back to Classic, past the other", style() == t("Classic") && marked() == ["classic"], "\(style()), \(marked().joined(separator: ", "))")
+        check("51", "It's saved", try now(within: 12, until: { $0.world.posts.first?.style == "classic" }).world.posts.first?.style == "classic")
     }
 
     /// What's shared from another app opens over the post that was in front.
     func test9_overAnother() throws {
         covers("26")
         try open(startOver: "wall", away: "share:\(Pretend.timeline.id)")
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         try swipeStyle()
         check("26", "The one in front is left in Poster", style() == t("Poster"), style())
         let start = Date()
@@ -61,7 +82,7 @@ final class S08_VerBuscarCambiar: SandboxCase {
     func test10_overACorrection() throws {
         covers("7")
         try open(startOver: "wall", away: "share:\(Pretend.timeline.id)")
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         try tap(shown() ?? app, "the image")
         try need(app.keyboards.firstMatch, "the keyboard")
         app.typeText(" 2026")
@@ -76,7 +97,7 @@ final class S08_VerBuscarCambiar: SandboxCase {
     func test2_fontAndColor() throws {
         covers("27")
         try open(startOver: "wall", look: .light)
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         // The pink of the palette, on white.
         let pink = [0xD4, 0x25, 0x60]
         let before = dots(of: pink)
@@ -116,7 +137,7 @@ final class S08_VerBuscarCambiar: SandboxCase {
     func test3_darkWhileOpen() throws {
         covers("28")
         try open(startOver: "wall", look: .light, away: "dark")
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         let corner = CGPoint(x: 8, y: screenSize.height * 0.3)
         let light = picture().color(at: corner)
         snap("28", "post-light")
@@ -130,10 +151,7 @@ final class S08_VerBuscarCambiar: SandboxCase {
         try need(row(t("Portrait")), "the menu to share")
         rest(0.8)
         snap("28", "share-dark")
-        // The sheet starts just over «Light».
-        let top = (app.buttons[t("Light")].firstMatch.frame.minY - 18) / screenSize.height
-        try closeSheet("the menu to share", from: top) { !row(t("Portrait")).exists }
-        try waitForPost()
+        try closeShare()
         // The first time only the post was measured, and the wall stayed light.
         try backToWall()
         rest(0.5)
@@ -150,14 +168,17 @@ final class S08_VerBuscarCambiar: SandboxCase {
     func test4_searchTheWall() throws {
         covers("29")
         try open(startOver: "six")
-        try waitForPost()
-        try backToWall()
-        let field = app.textFields.firstMatch
-        check("29", "With 6 posts there's no search", !field.exists)
+        try waitForWall()
+        let field = app.textFields.firstMatch, glass = app.buttons[t("Search")].firstMatch
+        check("29", "With 6 posts there's no search", !glass.exists && !field.exists)
         try add(Pretend.timeline)
         try backToWall()
-        check("29", "With 7 there is", field.waitForExistence(timeout: 4))
+        check("29", "With 7 there is", glass.waitForExistence(timeout: 4))
         snap("29", "with-seven")
+        try tap(glass, "the magnifying glass")
+        try need(field, "the search")
+        check("29", "A tap on it, and it's ready to write", app.keyboards.firstMatch.waitForExistence(timeout: 4))
+        snap("29", "ready")
         try type("abuela decia", in: field, "the search")
         rest(0.8)
         check("29", "By a word without its accent", tile(Pretend.colors.text).exists && !tile(Pretend.photo.text).exists && !tile(Pretend.hours.text).exists)
@@ -171,15 +192,172 @@ final class S08_VerBuscarCambiar: SandboxCase {
         snap("29", "nothing")
         try tap(app.buttons[t("Stop searching")].firstMatch, "the cross of the search")
         rest(0.8)
-        check("29", "Without the search they all come back", tile(Pretend.photo.text).exists)
+        check("29", "Without the search they all come back, and the buttons too", tile(Pretend.photo.text).exists && glass.exists && plus.isHittable && !field.exists)
+    }
+
+    /// The last screenshot waits in the first place, and it's cleaned there.
+    func test12_theLastOneWaits() throws {
+        covers("54")
+        try open(startOver: "six", look: .light, orders: ["LAST": Pretend.timeline.id])
+        try waitForWall()
+        rest(3)
+        check("54", "Without access to Photos, nothing waits, and it isn't asked for", try !waiting.exists && now().world.access == "not asked")
+
+        // With nothing on the wall, only the last one counts as new.
+        try open(look: .light, orders: ["ACCESS": "all", "LAST": Pretend.timeline.id])
+        try waitForWall()
+        try need(waiting, "the last screenshot, on the wall", within: 60)
+        rest(0.8)
+        check("54", "The last screenshot is in the first place", onScreen().first == t("Clean the last screenshot"), onScreen().prefix(2).joined(separator: " / "))
+        check("54", "VoiceOver says what's in it", wordsOnly(waiting.value as? String ?? "") == wordsOnly(Pretend.timeline.text), waiting.value as? String ?? "")
+        check("54", "Nothing is saved until it's tapped", try now().world.postCount == 0)
+        snap("54", "waiting")
+        let place = waiting.frame, start = Date()
+        try tap(waiting, "the last screenshot")
+        let after = try now(within: 8) { $0.world.postCount == 1 }.world
+        check("54", "A tap cleans it and saves it", after.posts.first?.says(Pretend.timeline) == true && after.postCount == 1, after.posts.first?.summary ?? "")
+        rest(1.5)
+        clip("54", "cleaned-there", since: start)
+        let clean = tile(Pretend.timeline.text)
+        check("54", "It stays in its place, clean, and the wall doesn't go away", clean.exists && abs(clean.frame.minX - place.minX) < 1 && abs(clean.frame.minY - place.minY) < 1 && !waiting.exists && !back.exists)
+        snap("54", "clean")
+        try openMenu(of: Pretend.timeline.text)
+        try tap(app.buttons[t("Delete")].firstMatch, "«Borrar»")
+        try now(until: { $0.world.postCount == 0 })
+        try open(startOver: nil)
+        try waitForWall()
+        rest(4)
+        check("54", "Deleted, its screenshot doesn't come back", !waiting.exists)
+
+        try open(look: .dark, orders: ["ACCESS": "all", "LAST": Pretend.timeline.id])
+        try need(waiting, "the last screenshot, on the wall", within: 60)
+        rest(0.8)
+        snap("54", "waiting-dark")
+        try stayInFront()
+        waiting.press(forDuration: 1)
+        try tap(app.buttons[t("Hide")].firstMatch, "«Ocultar»")
+        check("54", "«Hide» takes it away", time(upTo: 4) { !waiting.exists } != nil)
+        try open(startOver: nil)
+        try waitForWall()
+        rest(4)
+        check("54", "… and it doesn't come back either", try !waiting.exists && now().world.postCount == 0)
+    }
+
+    /// Several new ones, that iOS saves once the app is back on screen: when their
+    /// thumbnail goes away. They wait in the same place, one after another.
+    func test14_severalWait() throws {
+        covers("54")
+        try open(look: .light, away: "captured:\(Pretend.long.id),\(Pretend.verified.id)", orders: ["ACCESS": "all", "LAST": Pretend.short.id])
+        try waitForWall()
+        try need(waiting, "the last screenshot, on the wall", within: 60)
+        func isFirst(_ capture: Pretend.Capture) -> Bool { waiting.exists && wordsOnly(waiting.value as? String ?? "") == wordsOnly(capture.text) }
+        check("54", "The last screenshot waits", isFirst(Pretend.short))
+        let place = waiting.frame
+        try leaveAndComeBack()
+        let start = Date()
+        let took = time(upTo: 40) { isFirst(Pretend.verified) }
+        check("54", "Two that are saved with the app already open come in by themselves, the last one first", took != nil, took.map { String(format: "%.1f s", $0) } ?? "it never came in")
+        clip("54", "coming-in", since: start)
+        rest(0.6)
+        snap("54", "the-new-one")
+        for (i, (one, next)) in [(Pretend.verified, Pretend.long), (Pretend.long, Pretend.short)].enumerated() {
+            let from = Date()
+            try tap(waiting, "«\(one.id)»")
+            check("54", "«\(one.id)» is cleaned, and then «\(next.id)» waits in its place", time(upTo: 30) { isFirst(next) } != nil)
+            rest(0.6)
+            clip("54", "one-after-another-\(i + 1)", since: from)
+            let wall = onScreen()
+            check("54", "… with the clean one after it", abs(waiting.frame.minX - place.minX) < 1 && abs(waiting.frame.minY - place.minY) < 1 && wall.count == i + 2 && wordsOnly(wall[1]) == wordsOnly(one.text), wall.map { String($0.prefix(20)) }.joined(separator: " / "))
+            snap("54", "next-\(i + 1)")
+        }
+        try tap(waiting, "«\(Pretend.short.id)»")
+        let after = try now(within: 8) { $0.world.postCount == 3 }.world
+        rest(3)
+        check("54", "After the last one, nothing else waits", !waiting.exists && after.postCount == 3 && onScreen().count == 3)
+        snap("54", "all-clean")
+    }
+
+    /// Going in and out of a post with its own light or dark, only that post changes. The
+    /// pieces of video say if the wall changed color on the way.
+    func test15_ownLook() throws {
+        covers("56")
+        for (look, own, name, clock) in [(Look.light, "Dark", "dark-post", [255, 255, 255]), (.dark, "Light", "light-post", [0, 0, 0])] {
+            try open(startOver: "wall", look: look)
+            try waitForWall()
+            try settled(plus, "the wall")
+            let corner = CGPoint(x: 8, y: screenSize.height * 0.3), strip = CGRect(x: 0, y: 0, width: screenSize.width, height: 46)
+            let wall = picture().color(at: corner)
+            try openFromWall(Pretend.colors.text)
+            let before = picture().color(at: corner)
+            try tap(app.buttons[t("Share")].firstMatch, "«Compartir»")
+            try need(row(t("Portrait")), "the menu to share")
+            rest(0.6)
+            var start = Date()
+            try tap(app.buttons[t(own)].firstMatch, "«\(t(own))»")
+            rest(0.8)
+            clip("56", "\(name)-chosen", since: start)
+            snap("56", "\(name)-menu")
+            // Between two rows, where there's only the sheet.
+            let sheet = picture().color(at: CGPoint(x: screenSize.width * 0.6, y: row(t("Portrait")).frame.maxY)), post = picture().color(at: corner)
+            check("56", "The menu goes with the post", difference(sheet, post) < 260, "\(sheet) on \(post)")
+            try closeShare()
+            let after = picture().color(at: corner)
+            check("56", "«\(t(own))»: the post changes", difference(before, after) > 300, "\(before) → \(after)")
+            check("56", "… and the clock can be read on it", dots(of: clock, in: strip) > 300, "\(dots(of: clock, in: strip)) dots")
+            snap("56", name)
+            start = Date()
+            try tap(back, "the arrow back")
+            rest(1)
+            clip("56", "\(name)-back", since: start)
+            check("56", "Back on the wall, it's as it was", difference(wall, picture().color(at: corner)) < 12, "\(wall) → \(picture().color(at: corner))")
+            snap("56", "\(name)-wall")
+            try settled(plus, "the wall")
+            start = Date()
+            try tap(tile(Pretend.colors.text), "the post")
+            try waitForPost(Pretend.colors.text)
+            rest(0.5)
+            try tap(back, "the arrow back")
+            rest(1)
+            clip("56", "\(name)-in-and-out", since: start)
+            check("56", "Opening it again and going back, too", difference(wall, picture().color(at: corner)) < 12, "\(wall) → \(picture().color(at: corner))")
+            // To write, it's as the iPhone: the keyboard is too.
+            try settled(plus, "the wall")
+            try openFromWall(Pretend.colors.text)
+            try tap(shown() ?? back, "the image")
+            try need(app.textViews.firstMatch, "the words, to correct them")
+            rest(0.8)
+            check("56", "Correcting its words, it's as the iPhone and its keyboard", difference(wall, picture().color(at: corner)) < 90, "\(picture().color(at: corner))")
+            snap("56", "\(name)-correcting")
+            try tap(app.buttons[t("Done")].firstMatch, "«Listo»")
+            try waitForPost(Pretend.colors.text)
+        }
+    }
+
+    /// After a post and its menu. The log says who closes each screen.
+    func test13_settingsStays() throws {
+        covers("27")
+        try open(startOver: "wall", look: .inLanguage("de"))
+        var gone: [String] = []
+        for turn in 1...3 {
+            try openFromWall(Pretend.colors.text)
+            try tap(app.buttons[t("Share")].firstMatch, "«Compartir»")
+            try need(row(t("Portrait")), "the menu to share")
+            rest(0.6)
+            try closeShare()
+            try backToWall()
+            try tap(app.buttons[t("Settings")].firstMatch, "Settings")
+            rest(1.5)
+            if app.staticTexts[t("Font")].firstMatch.exists { try closeSettings() } else { gone.append("\(turn)") }
+        }
+        check("27", "Settings stays until it's closed", gone.isEmpty, gone.isEmpty ? "3 times" : "not the times " + gone.joined(separator: ", "))
     }
 
     func test5_fullWall() throws {
         covers("30")
         try open(startOver: "full")
-        try waitForPost(within: 40)
+        try waitForWall(within: 40)
         check("30", "There are 300 posts", try now(within: 15, until: { $0.world.postCount == 300 }).world.postCount == 300)
-        try backToWall()
+        try settled(plus, "the wall", within: 20)
         let start = Date()
         for _ in 0..<8 { app.swipeUp(velocity: .fast) }
         let down = app.scrollViews.buttons.firstMatch.label
@@ -211,7 +389,7 @@ final class S08_VerBuscarCambiar: SandboxCase {
     func test6_aSentence() throws {
         covers("45")
         try open(startOver: "wall", look: .light)
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         check("45", "A short post doesn't offer it", !phraseButton.exists)
         try backToWall()
         try openLong(Pretend.long.text)
@@ -252,8 +430,7 @@ final class S08_VerBuscarCambiar: SandboxCase {
     func test7_someWords() throws {
         covers("46")
         try open(startOver: "wall", look: .dark)
-        try waitForPost(Pretend.colors.text)
-        try backToWall()
+        try waitForWall()
         try openLong(Pretend.long.text)
         try choosePhrase()
         // From the middle of a line to the middle of the one two below.
@@ -284,7 +461,7 @@ final class S08_VerBuscarCambiar: SandboxCase {
     func test8_pictureInPoster() throws {
         covers("47")
         try open(startOver: "wall", look: .light)
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         // Ángela's violet, on the edge of the circle: its middle is another color.
         let violet = [0x59, 0x33, 0x80]
         func atTheFoot() throws -> [Int] {

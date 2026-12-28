@@ -30,6 +30,12 @@ struct PostCanvas: View {
     private var space: CGFloat { height - 2 * marginY - (style == .classic ? head : 8 * u + foot) }
     /// How big the letters come out, in u. Nil without words.
     var letterSize: CGFloat? { fitted().words.map { $0.size / u } }
+    /// In Classic, all that goes in the middle of the page: the author, the words and the photo.
+    var blockHeight: CGFloat {
+        let (words, photo) = fitted()
+        let letters = words.map { (CGFloat($0.lines.count) * (FittedWords.capHeight + face.leading) - face.leading) * $0.size } ?? 0
+        return head + letters + photo.height + (letters > 0 && photo.height > 0 ? style.photoGap * u : 0)
+    }
     private var textColor: Color { dark ? .white : .black }
     private var muted: Color { Color(white: dark ? 0.62 : 0.4) }
 
@@ -61,7 +67,12 @@ struct PostCanvas: View {
         HStack(spacing: 2.6 * u) {
             if let avatar = content.avatar { round(avatar, 9 * u) }
             VStack(alignment: .leading, spacing: 1.5 * u) {
-                if !content.name.isEmpty { line(content.name, Typeface(choice: face.choice, weight: .bold), 3.4 * u) }
+                if !content.name.isEmpty {
+                    HStack(spacing: 0) {
+                        line(content.name, Typeface(choice: face.choice, weight: .bold), 3.4 * u)
+                        if let badge = content.badge { BadgeMark(badge: badge, letters: 3.4 * u) }
+                    }
+                }
                 if !content.handle.isEmpty { line("@" + content.handle, face, 3.1 * u).foregroundStyle(muted) }
             }
         }
@@ -76,7 +87,10 @@ struct PostCanvas: View {
                 // From the design workshop: poster avatar=beside size=7 gap=2.2 shape=circle tone=color author=handle
                 HStack(spacing: 2.2 * u) {
                     if let signed { round(signed, foot) }
-                    line("@" + content.handle, style.signatureFace(look.font), style.signatureSize * u).foregroundStyle(style == .mono ? muted : textColor)
+                    HStack(spacing: 0) {
+                        line("@" + content.handle, style.signatureFace(look.font), style.signatureSize * u).foregroundStyle(style == .mono ? muted : textColor)
+                        if let badge = content.badge { BadgeMark(badge: badge, letters: style.signatureSize * u) }
+                    }
                 }
                 .frame(height: foot)
             }
@@ -153,6 +167,24 @@ struct OneLine: View {
     }
 }
 
+/// The badge of a verified account, after its name or its user. In the images and in
+/// the widget. From the design workshop: badge scope=all size=1.2 gap=0.25
+struct BadgeMark: View {
+    let badge: Badge
+    /// The size of the letters before it.
+    let letters: CGFloat
+
+    var body: some View {
+        if let picture = badge.picture {
+            Image(decorative: picture, scale: 1).resizable().interpolation(.high)
+                .frame(width: 1.2 * letters, height: 1.2 * letters)
+                // No taller than the capital letters for the line, so nothing moves.
+                .frame(height: FittedWords.capHeight * letters)
+                .padding(.leading, 0.25 * letters)
+        }
+    }
+}
+
 /// The image at any size on screen.
 struct PostImage: View {
     let canvas: PostCanvas
@@ -172,11 +204,12 @@ struct PostImage: View {
     private var details: String {
         let content = canvas.content, author = content.name.isEmpty ? content.handle : content.name
         let photo = content.photo != nil && !content.text.isEmpty ? String(localized: "With a photo") : ""
-        return [author, photo, saysStyle ? canvas.style.name : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        let badge = content.badge != nil ? String(localized: "Verified account") : ""
+        return [author, badge, photo, saysStyle ? canvas.style.name : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
-private extension PostStyle {
+extension PostStyle {
     var name: String {
         switch self {
         case .classic: String(localized: "Classic")

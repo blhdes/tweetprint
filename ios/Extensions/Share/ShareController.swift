@@ -86,7 +86,7 @@ struct SharedScreenshot: View {
             }
         } catch {
             print("SharedScreenshot: saving what was shared failed: \(error)")
-            problem = "It couldn't be saved. Add it from the app with +."
+            problem = "It couldn't be saved. Add it from the app."
         }
     }
 

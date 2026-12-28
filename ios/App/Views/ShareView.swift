@@ -1,27 +1,29 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
-/// Light or dark, and where it goes. The iPhone's own share menu does the rest.
+/// Which style, light or dark, and where it goes. The iPhone's own share menu does the rest.
 struct ShareView: View {
     @Bindable var post: Post
     let dark: Bool
+    /// Of the screen, to know how tall the three images come out.
+    let width: CGFloat
 
     @SavedLook private var look
 
     var body: some View {
-        ShareSheet(height: post.original == nil ? 320 : 374) {
+        ShareSheet(height: post.original == nil ? 320 : 374, top: StylePicker.height(width)) {
+            StylePicker(post: post, dark: dark)
             LightOrDark(dark: dark) { post.dark = $0 }
             ForEach(PageFormat.allCases) { format in
                 let file = image(format)
                 if format == .print {
-                    ShareLink(item: SharedSheets(canvases: [file.canvas], name: file.name), preview: SharePreview(file.name)) { row(format) }
+                    ShareButton(items: [SharedSheets(canvases: [file.canvas], name: file.name)]) { row(format) }
                 } else {
-                    ShareLink(item: file, preview: SharePreview(file.name)) { row(format) }
+                    ShareButton(items: [file]) { row(format) }
                 }
             }
             if let original = post.original {
                 let video = SharedVideo(screenshot: original, clean: image(.story))
-                ShareLink(item: video, preview: SharePreview(post.fileName)) {
+                ShareButton(items: [video]) {
                     FormatRow(ratio: PageFormat.story.ratio, title: "Video, from the screenshot to the image", detail: nil, symbol: "play.fill")
                 }
             }
@@ -40,6 +42,8 @@ struct ShareView: View {
 /// As tall as its rows. With big text it grows, and scrolls if it has to.
 struct ShareSheet<Rows: View>: View {
     let height: CGFloat
+    /// What doesn't grow with the text.
+    var top: CGFloat = 0
     @ViewBuilder let rows: Rows
     @ScaledMetric private var scale: CGFloat = 1
 
@@ -54,7 +58,7 @@ struct ShareSheet<Rows: View>: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .buttonStyle(.plain)
-        .presentationDetents([.height(height * max(scale, 1))])
+        .presentationDetents([.height(top + height * max(scale, 1))])
     }
 }
 
@@ -126,74 +130,5 @@ private extension PageFormat {
         case .story: "Story"
         case .print: "For printing"
         }
-    }
-}
-
-/// Files are made only once the person has picked where to send them.
-enum SharedFiles {
-    private static let folder = FileManager.default.temporaryDirectory.appending(path: "shared")
-
-    static func new(_ name: String, _ fileExtension: String) throws -> URL {
-        let place = folder.appending(path: UUID().uuidString)
-        try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
-        return place.appending(path: "\(name).\(fileExtension)")
-    }
-
-    /// Whoever got them has their own copy. Called when the app opens and when
-    /// a post is deleted, so nothing of it stays behind.
-    static func clear() {
-        guard FileManager.default.fileExists(atPath: folder.path) else { return }
-        do {
-            try FileManager.default.removeItem(at: folder)
-        } catch {
-            print("SharedFiles: the files made to share can't be removed: \(error)")
-        }
-    }
-}
-
-struct SharedImage: Transferable {
-    let canvas: PostCanvas
-    let name: String
-
-    @MainActor private func write() throws -> SentTransferredFile {
-        let url = try SharedFiles.new(name, "png")
-        try Exporter.export(canvas, to: url)
-        return SentTransferredFile(url)
-    }
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .png) { try await $0.write() }
-    }
-}
-
-struct SharedSheets: Transferable {
-    let canvases: [PostCanvas]
-    let name: String
-
-    @MainActor private func write() throws -> SentTransferredFile {
-        let url = try SharedFiles.new(name, "pdf")
-        try Exporter.sheets(canvases, to: url)
-        return SentTransferredFile(url)
-    }
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .pdf) { try await $0.write() }
-    }
-}
-
-struct SharedVideo: Transferable {
-    let screenshot: Data
-    let clean: SharedImage
-
-    @MainActor private func write() async throws -> SentTransferredFile {
-        guard let picture = CGImage.decode(screenshot) else { throw Capture.Problem.cantOpen }
-        let reading = try await ScreenshotReader.readInBackground(picture)
-        let url = try SharedFiles.new(clean.name, "mp4")
-        try await CleaningVideo(screenshot: picture, reading: reading, clean: Exporter.image(clean.canvas), text: clean.canvas.content.text).write(to: url)
-        return SentTransferredFile(url)
-    }
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .mpeg4Movie) { try await $0.write() }
     }
 }

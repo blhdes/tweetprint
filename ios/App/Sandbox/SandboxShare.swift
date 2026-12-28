@@ -1,14 +1,13 @@
 #if APP_SANDBOX
 import AVFoundation
-import CoreTransferable
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
 // The share menu. iOS's own lists real people and apps, so one stray tap could
-// send something. This one makes the file, as iOS would, shows it and says what
+// send something. This one gets the same files, shows them and says what
 // it is: «ejemplo1-perder.png · 1080 × 1350 · claro · 320 KB». The robot reads it
-// at `sandbox.share.title`. It has the name of SwiftUI's `ShareLink`.
+// at `sandbox.share.title`. It has the name of UIKit's `UIActivityViewController`.
 
 /// One file, once it's made.
 struct SandboxFile {
@@ -19,7 +18,7 @@ struct SandboxFile {
 // MARK: - What it shows
 
 @MainActor
-final class SandboxShareController: UIViewController {
+class SandboxShareController: UIViewController {
     private let describe: () async -> [SandboxFile]
 
     init(_ describe: @escaping () async -> [SandboxFile]) {
@@ -70,30 +69,6 @@ final class SandboxShareController: UIViewController {
 
 @MainActor
 enum SandboxShare {
-    /// Makes the file the way iOS would when someone picks where to send it.
-    static func describe(_ item: some Transferable) async -> SandboxFile {
-        let provider = NSItemProvider()
-        provider.register(item)
-        guard let type = provider.registeredTypeIdentifiers.first else { return SandboxFile(text: "\(Swift.type(of: item)): nothing to share") }
-        let made: Result<URL, any Error> = await withCheckedContinuation { answer in
-            _ = provider.loadFileRepresentation(forTypeIdentifier: type) { file, error in
-                answer.resume(returning: Result {
-                    guard let file else { throw error ?? CocoaError(.fileNoSuchFile) }
-                    // iOS deletes it as soon as this block ends.
-                    let folder = URL.cachesDirectory.appending(path: "sandbox-share/\(UUID().uuidString)")
-                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                    let copy = folder.appending(path: file.lastPathComponent)
-                    try FileManager.default.copyItem(at: file, to: copy)
-                    return copy
-                })
-            }
-        }
-        switch made {
-        case .failure(let error): return SandboxFile(text: "\(type): \(error.localizedDescription)")
-        case .success(let file): return await describe(file: file)
-        }
-    }
-
     static func describe(file: URL) async -> SandboxFile {
         var parts = [file.lastPathComponent], picture: UIImage?
         switch UTType(filenameExtension: file.pathExtension) {
@@ -140,39 +115,17 @@ enum SandboxShare {
     }
 }
 
-// MARK: - SwiftUI's
+// MARK: - UIKit's
 
-/// Looks like the real one: a button with the same label.
-struct ShareLink<Label: View>: View {
-    private let describe: () async -> [SandboxFile]
-    private let label: Label
-    @State private var isOpen = false
-
-    var body: some View {
-        Button { isOpen = true } label: { label }
-            .sheet(isPresented: $isOpen) { Menu(describe: describe).ignoresSafeArea() }
-    }
-
-    private struct Menu: UIViewControllerRepresentable {
-        let describe: () async -> [SandboxFile]
-        func makeUIViewController(context: Context) -> SandboxShareController { SandboxShareController(describe) }
-        func updateUIViewController(_ controller: SandboxShareController, context: Context) {}
-    }
-
-    init<Item: Transferable, I: Transferable, C: Transferable>(item: Item, preview: SharePreview<I, C>, @ViewBuilder label: () -> Label) {
-        describe = { [await SandboxShare.describe(item)] }
-        self.label = label()
-    }
-
-    init<Items: RandomAccessCollection, I: Transferable, C: Transferable>(
-        items: Items, preview: @escaping (Items.Element) -> SharePreview<I, C>, @ViewBuilder label: () -> Label
-    ) where Items.Element: Transferable {
-        describe = {
+/// It has the name of UIKit's, so the app opens this one.
+final class UIActivityViewController: SandboxShareController {
+    init(activityItems: [Any], applicationActivities: [Any]?) {
+        super.init {
             var all: [SandboxFile] = []
-            for item in items { all.append(await SandboxShare.describe(item)) }
-            return all
+            for case let item as SharedFile in activityItems { all.append(await SandboxShare.describe(file: item.url)) }
+            return all.isEmpty ? [SandboxFile(text: "nothing to share")] : all
         }
-        self.label = label()
     }
+    required init?(coder: NSCoder) { nil }
 }
 #endif

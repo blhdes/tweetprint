@@ -38,6 +38,7 @@ extension FileManager {
 /// searches, and opening Settings, that here is only written down.
 @MainActor final class UIApplication {
     static let shared = UIApplication()
+    var connectedScenes: Set<UIScene> { UIKit.UIApplication.shared.connectedScenes }
     private init() {}
 
     var isIdleTimerDisabled: Bool {
@@ -74,11 +75,13 @@ nonisolated final class VNImageRequestHandler {
 
     private let real: Vision.VNImageRequestHandler
     /// Not the little drawings with which the app gets the reader ready.
-    private let isScreenshot: Bool
+    private let isScreenshot: Bool, size: String
+    private static let readings = Mutex(0)
 
     init(cgImage: CGImage) {
         real = Vision.VNImageRequestHandler(cgImage: cgImage)
         isScreenshot = cgImage.width > 1000
+        size = "\(cgImage.width) × \(cgImage.height)"
     }
 
     func perform(_ requests: [VNRequest]) throws {
@@ -97,6 +100,10 @@ nonisolated final class VNImageRequestHandler {
             }
         }
         #endif
+        // One that takes long, or never ends, is only seen here.
+        let number = Self.readings.withLock { $0 += 1; return $0 }, start = Date()
+        print("[sandbox] reading \(number), \(size): starts")
+        defer { print("[sandbox] reading \(number) took \(String(format: "%.2f", Date().timeIntervalSince(start))) s, \(requests.first?.results?.count ?? -1) lines") }
         try real.perform(requests)
     }
 }

@@ -18,7 +18,7 @@ final class S09_SacarImagenes: SandboxCase {
     func test1_sizes() throws {
         covers("31", "32")
         try open(startOver: "wall", look: .light)
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         try openShare()
         snap("31", "menu")
         for (name, size) in [(t("Portrait"), "1080 × 1350"), (t("Square"), "1080 × 1080"), (t("Story"), "1080 × 1920")] {
@@ -27,6 +27,38 @@ final class S09_SacarImagenes: SandboxCase {
         }
         let page = try file(of: t("For printing"), "32")
         check("32", "The page to print is one A4", page.contains(".pdf · 1 pages · 595 × 842 pt"), page)
+    }
+
+    /// The three styles, with the post in them, over the sizes.
+    func test5_styles() throws {
+        covers("52")
+        try open(startOver: "wall", look: .light)
+        try openFromWall(Pretend.colors.text)
+        try openShare()
+        check("52", "The three styles are there, and Classic is marked", ["classic", "poster", "mono"].allSatisfy { small($0).isHittable } && small("classic").isSelected && !small("poster").isSelected)
+        check("52", "They're over the sizes, which can still be reached", small("mono").frame.maxY <= app.buttons[t("Light")].firstMatch.frame.minY + 1 && row(t("For printing")).isHittable)
+        snap("52", "menu")
+        try tap(small("poster"), "Poster")
+        rest(0.9)
+        check("52", "Poster is marked, and only Poster", small("poster").isSelected && !small("classic").isSelected && !small("mono").isSelected)
+        snap("52", "poster")
+        _ = try file(of: t("Portrait"), "52")
+        note("52", "The image that comes out is the Poster", .review, "Look at the picture of the file")
+        try closeShare()
+        rest(0.4)
+        let front = (shown()?.value as? String) ?? ""
+        check("52", "The post behind it changed too", front.hasSuffix(t("Poster")), front)
+        check("52", "And it's saved", try now(within: 12, until: { $0.world.posts.first?.style == "poster" }).world.posts.first?.style == "poster")
+        // From one end to the other, past the one in the middle.
+        try swipeStyle(forward: false)
+        try openShare()
+        try tap(small("mono"), "Mono")
+        rest(1)
+        try closeShare()
+        rest(0.4)
+        let last = (shown()?.value as? String) ?? ""
+        check("52", "From Classic to Mono in one go", last.hasSuffix(t("Mono")), last)
+        snap("52", "after")
     }
 
     func test2_video() throws {
@@ -44,7 +76,7 @@ final class S09_SacarImagenes: SandboxCase {
     func test3_dark() throws {
         covers("34")
         try open(startOver: "wall", look: .light)
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         try openShare()
         let before = try file(of: t("Portrait"), "34")
         try tap(app.buttons[t("Dark")].firstMatch, "«Oscuro»")
@@ -58,8 +90,7 @@ final class S09_SacarImagenes: SandboxCase {
     func test4_several() throws {
         covers("35")
         try open(startOver: "wall", look: .light)
-        try waitForPost()
-        try backToWall()
+        try waitForWall()
         try openMenu(of: Pretend.short.text)
         snap("35", "menu")
         try tap(app.buttons[t("Select several")].firstMatch, "«Seleccionar varios»")

@@ -14,6 +14,7 @@ final class S04_LeerBien: SandboxCase {
         guard let post = try now(until: { $0.world.posts.first?.handle == capture.handle }).world.posts.first else { throw lost("There's no post on the wall") }
         check(id, "«\(capture.id)»: the words and the author, and nothing else", post.says(capture), post.summary)
         check(id, "«\(capture.id)»: \(capture.hasPhoto ? "with its photo" : "without a photo")", post.hasPhoto == capture.hasPhoto)
+        check(id, "«\(capture.id)»: \(capture.badge.map { "with its badge, \($0)" } ?? "without a badge")", post.badge == capture.badge, post.badge ?? "none")
         rest(0.5)
         snap(id, capture.id)
         try backToWall()
@@ -65,6 +66,47 @@ final class S04_LeerBien: SandboxCase {
         try read("5.12", Pretend.japanese)
         check("5", "The five of them are on the wall", try now().world.postCount == 5)
         snap("5", "wall-3")
+    }
+
+    /// The badge of a verified account, in the three styles, and what takes it away.
+    func test8_badges() throws {
+        covers("50")
+        // X's blue.
+        func blue() -> Int { dots(of: [29, 155, 240]) }
+        try open(look: .light)
+        try waitForWall()
+        try add(Pretend.short)
+        rest(0.5)
+        check("50", "One that isn't verified has none", blue() < 40, "\(blue()) blue dots")
+        try backToWall()
+        for (capture, name) in [(Pretend.timeline, "gold"), (Pretend.dark, "gray"), (Pretend.verified, "blue")] {
+            try add(capture)
+            rest(0.5)
+            let badge = try now().world.posts.first?.badge
+            check("50", "The \(name) one is read", badge == capture.badge, badge ?? "none")
+            snap("50", "\(name)-classic")
+            if capture.id != Pretend.verified.id { try backToWall() }
+        }
+        for style in ["classic", "poster", "mono"] {
+            if style != "classic" { try swipeStyle() }
+            check("50", "It can be seen in \(style)", blue() > 250, "\(blue()) blue dots")
+            snap("50", "blue-\(style)")
+        }
+        try swipeStyle(forward: false)
+        try swipeStyle(forward: false)
+        // With another name, it's nobody's.
+        try tap(shown() ?? app, "the image")
+        try need(app.keyboards.firstMatch, "the keyboard")
+        let name = app.textFields.firstMatch
+        try type("Otra 2026", in: name, "the name")
+        try tap(app.buttons[t("Done")].firstMatch, "«Listo»")
+        try waitForPost(Pretend.verified.text)
+        rest(0.5)
+        let changed = try now(within: 4) { $0.world.posts.first?.name == "Otra 2026" }.world.posts.first
+        check("50", "With another name, the badge goes", changed?.name == "Otra 2026" && changed?.badge == nil && blue() < 40, "\(changed?.name ?? ""): \(changed?.badge ?? "none"), \(blue()) blue dots")
+        snap("50", "another-name")
+        try backToWall()
+        snap("50", "wall")
     }
 
     func test7_asXIsToday() throws {

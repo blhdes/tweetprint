@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 ///
 /// The app's own orders, besides the ones in `SandboxStart`:
 /// - `SANDBOX_ACCESS`: `all`, `some` or `none`, as if iOS had already asked.
+/// - `SANDBOX_LAST`: a picture's name, to be the last screenshot.
 /// - `SANDBOX_READER`: `8x2`, the next two pictures take eight seconds more to be read.
 /// - `SANDBOX_ERRAND`: opened with «Clean the last screenshot».
 /// - `SANDBOX_SHARE`: a picture's name, to open the share menu's screen with it.
@@ -21,6 +22,8 @@ enum SandboxWorld {
             var dark: Bool?
             /// The only part that's shown, if one was chosen.
             var phrase: String?
+            /// The one that's shown, if its account is verified.
+            var badge: String?
         }
 
         var recipe = ""
@@ -57,7 +60,7 @@ enum SandboxWorld {
             try FileManager.default.createDirectory(at: .applicationSupportDirectory.appending(path: "shared"), withIntermediateDirectories: true)
             let saved = try recipe.map(Saved.init(recipe:)) ?? Saved.last()
             if recipe != nil { try fillWall(saved.recipe) }
-            fillLibrary(saved, access: orders["SANDBOX_ACCESS"])
+            fillLibrary(saved, access: orders["SANDBOX_ACCESS"], last: orders["SANDBOX_LAST"])
             report.recipe = recipe ?? "last time"
         } catch {
             fatalError("[sandbox] the invented data can't be made: \(error)")
@@ -94,9 +97,28 @@ enum SandboxWorld {
         case "share":
             // The share menu was closed before it was read: only the screenshot is there.
             do { _ = try Inbox.add(capture(parts[1]).file()) } catch { fatalError("[sandbox] \(error)") }
+        case "captured":
+            // iOS saves them when their thumbnail goes away: here, with the app back on screen.
+            let ids = parts[1].split(separator: ",").map(String.init)
+            Task {
+                for id in ids {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    captured(id)
+                }
+            }
         default: fatalError("[sandbox] don't understand «\(order)»")
         }
         refresh()
+    }
+
+    /// A screenshot more in Photos: the last one, until the next.
+    static func captured(_ id: String) {
+        let picture = capture(id)
+        SandboxLibrary.change { state in
+            let last = state.photos.map(\.date).max() ?? day
+            state.photos.insert(.init(id: "\(id)-nueva", capture: picture, date: last.addingTimeInterval(60)), at: 0)
+        }
+        PHPhotoLibrary.tell()
     }
 
     // MARK: - Recipes
@@ -105,6 +127,7 @@ enum SandboxWorld {
     private struct Saved: Codable {
         var recipe: String
         var access: Int?
+        var last: String?
         var deleted: [String] = [], downloaded: [String] = []
 
         private static let file = URL.applicationSupportDirectory.appending(path: "sandbox-world.json")
@@ -140,7 +163,7 @@ enum SandboxWorld {
         }
     }
 
-    private static func library(_ recipe: String) -> [SandboxLibrary.Photo] {
+    private static func library(_ recipe: String, last: String?) -> [SandboxLibrary.Photo] {
         var all: [(id: String, capture: SandboxCapture, isInCloud: Bool)] = []
         switch recipe {
         case "nothing": break
@@ -156,6 +179,7 @@ enum SandboxWorld {
             all.append(("corto-otra-vez", capture("corto"), false))
             all += [("nube-1", .filler(21), true), ("nube-2", .filler(42), true)]
         }
+        if let place = all.firstIndex(where: { $0.id == last }) { all.insert(all.remove(at: place), at: 0) }
         var photos = all.enumerated().map { i, one in
             SandboxLibrary.Photo(id: one.id, capture: one.capture, date: day.addingTimeInterval(-3600 * Double(i)), isInCloud: one.isInCloud)
         }
@@ -174,8 +198,9 @@ enum SandboxWorld {
         try store.save()
     }
 
-    private static func fillLibrary(_ saved: Saved, access: String?) {
+    private static func fillLibrary(_ saved: Saved, access: String?, last: String?) {
         var saved = saved
+        if let last { saved.last = last }
         switch access {
         case "all": saved.access = PHAuthorizationStatus.authorized.rawValue
         case "some": saved.access = PHAuthorizationStatus.limited.rawValue
@@ -185,7 +210,7 @@ enum SandboxWorld {
         }
         self.saved = saved
         saved.write()
-        let photos = library(saved.recipe).filter { !saved.deleted.contains($0.id) }.map { photo in
+        let photos = library(saved.recipe, last: saved.last).filter { !saved.deleted.contains($0.id) }.map { photo in
             var photo = photo
             if saved.downloaded.contains(photo.id) { photo.isInCloud = false }
             return photo
@@ -212,7 +237,7 @@ enum SandboxWorld {
             var first = FetchDescriptor<Post>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
             first.fetchLimit = 30
             new.posts = try store.fetch(first).map { post in
-                .init(text: post.text, name: post.name, handle: post.handle, style: post.style.rawValue, hasPhoto: post.photo != nil, hasOriginal: post.original != nil, dark: post.dark, phrase: post.phrase)
+                .init(text: post.text, name: post.name, handle: post.handle, style: post.style.rawValue, hasPhoto: post.photo != nil, hasOriginal: post.original != nil, dark: post.dark, phrase: post.phrase, badge: post.badge?.rawValue)
             }
         } catch {
             print("[sandbox] the wall can't be read: \(error)")

@@ -33,6 +33,7 @@ enum SandboxStart {
         } catch {
             print("[sandbox] couldn't make the folder for the app's data: \(error)")
         }
+        SandboxDismissals.start()
         SandboxWorld.start(from: recipe, isSlow: wanted["SANDBOX_SLOW"] != nil, orders: wanted)
         SandboxScreen.start(look: wanted["SANDBOX_LOOK"])
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The words and the author, to fix what was read wrong. Emoji can't be read
-/// from a picture, so this is also where they come back.
+/// The words and the author, to fix what was read wrong. Light or dark as the iPhone,
+/// whatever the post is: the keyboard always is.
 struct CorrectView: View {
     @Bindable var post: Post
 

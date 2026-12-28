@@ -14,11 +14,11 @@ struct ShareSeveralView: View {
     var body: some View {
         ShareSheet(height: 220) {
             LightOrDark(dark: dark) { picked = $0 }
-            ShareLink(items: images) { SharePreview($0.name) } label: {
+            ShareButton(items: images) {
                 FormatRow(ratio: PageFormat.portrait.ratio, title: "Carousel", detail: "\(posts.count) × 1080 × 1350")
             }
             let sheets = SharedSheets(canvases: posts.map { canvas($0, .print) }, name: "posts")
-            ShareLink(item: sheets, preview: SharePreview(sheets.name)) {
+            ShareButton(items: [sheets]) {
                 FormatRow(ratio: PageFormat.print.ratio, title: "Together, for printing", detail: "A4")
             }
         }

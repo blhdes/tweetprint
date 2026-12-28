@@ -19,6 +19,7 @@ nonisolated enum Inbox {
     /// Already read, ready to go on the wall.
     struct Item: Codable {
         var text, name, handle: String
+        var badge: Badge?
         var avatar, photo, original: Data?
         var date: Date
     }

@@ -154,9 +154,10 @@ func draw(_ s: Speech, _ scene: Scene, dark: Bool) -> CGImage {
     return rep.cgImage!
 }
 
-/// Next to Japanese or Chinese, Vision doesn't say if there was a space.
+/// Next to Japanese or Chinese, Vision doesn't say if there was a space. And half the size
+/// and compressed, the one before an emoji can't always be told: emojis.swift looks at that.
 func same(_ a: String, _ b: String) -> Bool {
-    func plain(_ t: String) -> String { t.replacing(#/([\u{3000}-\u{9FFF}\u{FF00}-\u{FFEF}])\s?(@)/#) { "\($0.1)\($0.2)" } }
+    func plain(_ t: String) -> String { t.replacing(" 🥖", with: "🥖").replacing(#/([\u{3000}-\u{9FFF}\u{FF00}-\u{FFEF}])\s?(@)/#) { "\($0.1)\($0.2)" } }
     return plain(a) == plain(b)
 }
 
@@ -181,7 +182,7 @@ func shrunk(_ image: CGImage) -> CGImage {
                     let name = "\(speech.code)-\(scene)-\(dark ? "oscuro" : "claro")\(small ? "-peq" : "")", side = 120 * image.width / big.width
                     if let folder { try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(folder)/\(name).png")) }
                     let r = try ScreenshotReader.read(image, cpuOnly: !args.contains("gpu"))
-                    let expected = scene == .timeline ? "@ejemplo3 " + speech.text : scene == .thread ? speech.text + " @ejemplo3" : speech.text
+                    let expected = scene == .timeline ? "@ejemplo3 " + speech.text : scene == .thread ? speech.text + " @ejemplo3" : scene == .asked ? speech.text + "🥖" : speech.text
                     all += 1
                     let hasPhoto = scene == .photo || scene == .tall
                     // The box to answer isn't part of the photo.

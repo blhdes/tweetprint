@@ -8,6 +8,8 @@ nonisolated struct Reading: @unchecked Sendable {
     var name = ""
     /// Without the "@".
     var handle = ""
+    /// Next to the name, if the account is verified.
+    var badge: Badge?
     var avatar: CGImage?
     var photo: CGImage?
     /// The parts of the screenshot that stay; the rest fades away.
@@ -32,8 +34,11 @@ nonisolated enum ScreenshotReader {
         var lastWord: CGRect?
         /// Where the "@handle" sits, if there is one.
         var handle: CGRect?
-        /// What could be an emoji read as a letter: see `withoutEmoji`.
-        var loose: [Piece] = []
+        /// Where its words are, if it also has emojis: they have colors of their own.
+        var plain: CGRect?
+        /// Where each word is, to know which ones were an emoji and between which two
+        /// there's one: see `withEmojis`.
+        var words: [Piece] = []
 
         /// Mentions are read better before: with the language set, "@ejemplo"
         /// comes out as "@elemplo".
@@ -44,7 +49,7 @@ nonisolated enum ScreenshotReader {
             var line = self
             for (a, b) in zip(mine, theirs).reversed() {
                 let start = text.distance(from: text.startIndex, to: a.range.lowerBound)
-                line.loose = line.pieces(changing: start..<start + a.output.0.count, by: b.output.0.count - a.output.0.count)
+                line.words = line.pieces(changing: start..<start + a.output.0.count, by: b.output.0.count - a.output.0.count)
                 line.text.replaceSubrange(a.range, with: b.output.0)
             }
             return line
@@ -52,7 +57,7 @@ nonisolated enum ScreenshotReader {
 
         func moved(down y: CGFloat) -> Line {
             Line(text: text, box: box.offsetBy(dx: 0, dy: y), lastWord: lastWord?.offsetBy(dx: 0, dy: y), handle: handle?.offsetBy(dx: 0, dy: y),
-                 loose: loose.map { Piece(place: $0.place, box: $0.box.offsetBy(dx: 0, dy: y), isMark: $0.isMark) })
+                 words: words.map { Piece(place: $0.place, box: $0.box.offsetBy(dx: 0, dy: y), isMark: $0.isMark, isLoose: $0.isLoose) })
         }
     }
 
@@ -125,7 +130,7 @@ nonisolated enum ScreenshotReader {
                 box: pixels(found.boundingBox),
                 lastWord: text.lastIndex(of: " ").flatMap { place(text.index(after: $0)..<text.endIndex) },
                 handle: text.firstMatch(of: PostParser.handle).flatMap { place($0.range) },
-                loose: Line.pieces(of: text, at: place))
+                words: Line.pieces(of: text, at: place))
         }
         .sorted { $0.box.minY < $1.box.minY }
     }

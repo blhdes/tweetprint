@@ -31,7 +31,6 @@ struct PostPage: View {
         }
         // As one thing when it goes: over the same image, it would turn grey halfway.
         .compositingGroup()
-        .preferredColorScheme(post.dark.map { $0 ? .dark : .light })
         .accessibilityHidden(true)
     }
 }

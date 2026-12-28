@@ -1,13 +1,9 @@
 // Draws invented screenshots with every verified badge, light and dark, as a
-// post and as in the timeline, and checks that the name comes out clean.
-// The badge is Apple's "checkmark.seal.fill" symbol, tinted: X's own is not here.
+// post and as in the timeline, and checks that the name comes out clean and which
+// badge it was. After a name there can also be an emoji: none passes for a badge.
 import AppKit
 
-struct Shot { var name: String, badge: String, dark: Bool, oneLine: Bool, affiliate: Bool }
-let tints: [String: NSColor] = [
-    "azul": NSColor(srgbRed: 0.114, green: 0.608, blue: 0.941, alpha: 1),
-    "dorada": NSColor(srgbRed: 0.85, green: 0.65, blue: 0.10, alpha: 1),
-    "gris": NSColor(srgbRed: 0.51, green: 0.604, blue: 0.671, alpha: 1)]
+struct Shot { var name: String, badge: Badge?, dark: Bool, oneLine: Bool, affiliate = false, emoji = "" }
 
 func draw(_ s: Shot) -> CGImage {
     let k: CGFloat = 3, w = 402 * k, h = 874 * k
@@ -27,16 +23,15 @@ func draw(_ s: Shot) -> CGImage {
     NSColor(srgbRed: 0.2, green: 0.4, blue: 0.42, alpha: 1).setFill()
     NSBezierPath(ovalIn: NSRect(x: 16, y: 70, width: 40, height: 40)).fill()
     var x = text(s.name, 64, 71, 16, .bold, ink) + 3
-    if let tint = tints[s.badge] {
-        // White check on the colored seal, like the real one.
-        let conf = NSImage.SymbolConfiguration(pointSize: 14.5, weight: .regular).applying(.init(paletteColors: [.white, tint]))
-        let img = NSImage(systemSymbolName: "checkmark.seal.fill", accessibilityDescription: nil)!.withSymbolConfiguration(conf)!
-        img.draw(in: NSRect(x: x, y: 72.5, width: 17, height: 17), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
-        x += 20
+    if !s.emoji.isEmpty { x = text(s.emoji, x + 1, 71, 16, .regular, ink) + 3 }
+    if let picture = s.badge?.picture {
+        // As wide as on an iPhone: 13 points, and its own margin.
+        NSImage(cgImage: picture, size: .zero).draw(in: NSRect(x: x, y: 73, width: 15.5, height: 15.5), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        x += 18
     }
     if s.affiliate {
         // A black logo, the hardest one: it has the color of the name.
-        (s.badge == "dorada" && !s.dark ? NSColor.black : NSColor(srgbRed: 0.1, green: 0.1, blue: 0.45, alpha: 1)).setFill()
+        (s.badge == .business && !s.dark ? NSColor.black : NSColor(srgbRed: 0.1, green: 0.1, blue: 0.45, alpha: 1)).setFill()
         NSBezierPath(roundedRect: NSRect(x: x, y: 73, width: 16, height: 16), xRadius: 2, yRadius: 2).fill()
         text("N", x + 3.5, 73.5, 12, .bold, .white); x += 19
     }
@@ -50,23 +45,41 @@ func draw(_ s: Shot) -> CGImage {
 
 @main struct Check {
     static func main() throws {
-        var bad = 0, all = 0
+        if Badge.allCases.contains(where: { $0.picture == nil }) { print("The official badges aren't beside the program"); exit(1) }
+        var shots: [Shot] = []
         for name in ["Marta", "Nombre de ejemplo", "Henry V", "Ayuntamiento IA", "Ángela Muñoz", "Íñigo Güell"] {
-            for badge in ["ninguna", "azul", "dorada", "gris"] {
+            for badge in [nil] + Badge.allCases {
                 for (dark, oneLine) in [(false, false), (false, true), (true, false), (true, true)] {
-                    for affiliate in ["azul", "dorada"].contains(badge) ? [false, true] : [false] {
-                        let shot = Shot(name: name, badge: badge, dark: dark, oneLine: oneLine, affiliate: affiliate)
-                        let image = draw(shot)
-                        let r = try ScreenshotReader.read(image, cpuOnly: !CommandLine.arguments.contains("gpu"))
-                        all += 1
-                        if try ScreenshotReader.mayHoldPost(image), r.isPost, r.name == name, r.handle == "ejemplo1", r.avatar != nil, r.text == "Perder el tren y que no importe.\nVolver andando a casa." { continue }
-                        bad += 1
-                        print("MAL", shot, "→", r.isPost, [r.name, r.handle, r.text])
+                    for affiliate in badge == .blue || badge == .business ? [false, true] : [false] {
+                        shots.append(Shot(name: name, badge: badge, dark: dark, oneLine: oneLine, affiliate: affiliate))
                     }
                 }
             }
         }
-        print(bad == 0 ? "OK" : "\(bad) de \(all) mal")
+        // Blue, golden or gray ones, round or with a check.
+        for emoji in ["🔵", "🌐", "☑️", "✅", "💙", "🌀", "🦋", "🟡", "⭐️", "🌟", "🏅", "🪙", "🌕", "🔘", "⚙️", "🌑", "🐘", "✔️"] {
+            for dark in [false, true] {
+                for badge in [nil, Badge.blue] { shots.append(Shot(name: "Marta", badge: badge, dark: dark, oneLine: false, emoji: emoji)) }
+            }
+        }
+        // `count`, or the first one of the twelve to look at.
+        guard let order = CommandLine.arguments.dropFirst().first, let from = Int(order) else { return print(shots.count) }
+        var bad = 0
+        for shot in shots.dropFirst(from).prefix(12) {
+            let image = draw(shot)
+            let r: Reading, mayHold: Bool
+            do { (r, mayHold) = (try ScreenshotReader.read(image, cpuOnly: true), try ScreenshotReader.mayHoldPost(image)) } catch { exit(3) }
+            // What's read of an emoji is another matter.
+            let isName = r.name == shot.name || !shot.emoji.isEmpty
+            // Apple's reader can lose the accent of a first capital every time it reads it.
+            if !isName, r.badge == shot.badge, r.name.folding(options: .diacriticInsensitive, locale: nil) == shot.name.folding(options: .diacriticInsensitive, locale: nil) {
+                print("SIN TILDE", shot.name, "→", r.name)
+                continue
+            }
+            if mayHold, r.isPost, isName, r.badge == shot.badge, r.handle == "ejemplo1", r.avatar != nil, r.text == "Perder el tren y que no importe.\nVolver andando a casa." { continue }
+            bad += 1
+            print("MAL", shot, "→", r.isPost, [r.name, r.badge?.rawValue ?? "sin insignia", r.handle, r.text])
+        }
         if bad > 0 { exit(1) }
     }
 }

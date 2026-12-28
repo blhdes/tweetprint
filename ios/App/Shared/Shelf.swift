@@ -7,6 +7,7 @@ import WidgetKit
 nonisolated enum Shelf {
     struct Tweet: Codable, Equatable {
         var text, name, handle: String
+        var badge: Badge?
         var avatar: Data?
         var style: String
         /// Nil follows the iPhone's light or dark mode.

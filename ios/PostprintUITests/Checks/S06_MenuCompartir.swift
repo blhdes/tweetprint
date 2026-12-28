@@ -26,9 +26,10 @@ final class S06_MenuCompartir: SandboxCase {
         let waiting = try now(until: { $0.world.inbox == 1 }).world
         check("17", "It's saved without asking anything, and waits for the app", waiting.inbox == 1, "\(waiting.inbox)")
         try open(startOver: nil)
-        try waitForPost(Pretend.timeline.text)
+        try waitForWall()
         let after = try now().world
         check("18", "Opening the app, it's the first post", after.posts.first?.says(Pretend.timeline) == true && after.postCount == Pretend.wall.count + 1 && after.inbox == 0, after.posts.first?.summary ?? "")
+        check("18", "… and the first one on the wall", wordsOnly(onScreen().first ?? "") == wordsOnly(Pretend.timeline.text), onScreen().first ?? "nothing")
         snap("18", "first-post")
     }
 
@@ -52,7 +53,7 @@ final class S06_MenuCompartir: SandboxCase {
     func test3_sharedWithTheAppOpen() throws {
         covers("19")
         try open(startOver: "wall", away: "share:\(Pretend.timeline.id)")
-        try waitForPost(Pretend.colors.text)
+        try openFromWall(Pretend.colors.text)
         try leaveAndComeBack()
         try waitForPost(Pretend.timeline.text, within: 60)
         check("19", "With the app already open, it also comes in", try now(until: { $0.world.inbox == 0 }).world.postCount == Pretend.wall.count + 1)

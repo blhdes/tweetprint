@@ -5,8 +5,9 @@ nonisolated extension PostParser {
     /// Reads the name on its own. The verified badge (blue, gold or gray), the
     /// company logo next to it and the handle get in the way: they are read as
     /// letters, or make the whole name disappear. None of them has the color
-    /// of the name, so only what has it is copied to a clean image.
-    func readName(handle: CGRect, avatar: CGRect?, first seen: String, from margin: CGFloat) throws -> (text: String, box: CGRect)? {
+    /// of the name, so only what has it is copied to a clean image. Which badge
+    /// it was, if there was one, is told apart by its shape.
+    func readName(handle: CGRect, avatar: CGRect?, first seen: String, from margin: CGFloat) throws -> (text: String, box: CGRect, badge: BadgeShape?)? {
         guard let avatar else { return nil }
         // A picture as black as the page seems narrower than it is, and the
         // rest of it would pass for letters. What was read first says where the
@@ -49,6 +50,10 @@ nonisolated extension PostParser {
                 if let last = pieces.last, x - last.upperBound > height { break }
             }
         }
+        // The ones in the name go with it. They aren't its letters nor its badge.
+        let place = CGRect(x: CGFloat(left), y: CGFloat(rows.lowerBound), width: CGFloat((pieces.last?.upperBound ?? left) - left), height: CGFloat(rows.count))
+        let emojis = emojis(on: place, size: handle.height).filter { !sameRow || $0.box.maxX < handle.minX }
+        pieces.removeAll { piece in emojis.contains { $0.box.minX - 1 < CGFloat(piece.upperBound) && $0.box.maxX + 1 > CGFloat(piece.lowerBound) } }
         let strongest = pieces.joined().lazy.flatMap { x in rows.lazy.map { map.contrast(x, $0) } }.max() ?? 0
         var letters = pieces.filter { piece in
             var ink = 0, strong = 0
@@ -67,7 +72,9 @@ nonisolated extension PostParser {
                 if y1 - y0 > (bottom - top) * 3 / 4, (0.8...1.25).contains(ratio), full > 0.68 { letters.removeLast() }
             }
         }
-        guard let first = letters.first, let last = letters.last else { return nil }
+        guard let first = letters.first, let last = letters.last else {
+            return emojis.map(\.box).whole.map { (emojis.map(\.text).joined(), $0, nil) }
+        }
 
         let box = CGRect(x: first.lowerBound, y: rows.lowerBound, width: last.upperBound - first.lowerBound, height: rows.count)
         // Vision loses the accent of a first capital now and then ("Angela"),
@@ -81,9 +88,28 @@ nonisolated extension PostParser {
         // the screenshot it doesn't.
         let alike = readings.filter { $0.alphabets.isSubset(of: seen.alphabets) }
         var text = Self.best(of: alike.isEmpty ? (seen.isEmpty ? readings : [seen]) : alike)
+        // An accent lost in all three may have been there when the whole screenshot was read.
+        text = Self.best(of: [text] + [cleanName(seen)].filter { $0.count == text.count && Self.plain($0) == Self.plain(text) })
         // "Íñigo" can pass for Turkish, which has "İ" but no "ñ".
         if text.contains(#/[ñÑ]/#) { text = text.replacing("İ", with: "Í") }
-        return text.isEmpty ? nil : (text, box)
+        // The logo of a company can come after it, even a black one that passes for a letter.
+        let badge = pieces.lazy.filter { !letters.contains($0) }.compactMap { BadgeShape($0, rows, of: map) }.first
+        return text.isEmpty ? nil : (name(text, with: emojis, letters: letters, in: box), emojis.reduce(box) { $0.union($1.box) }, badge)
+    }
+
+    /// Before the name, after it, or between two of its words.
+    private func name(_ text: String, with emojis: [Emoji], letters: [Range<Int>], in box: CGRect) -> String {
+        let ends = [0] + text.indices.filter { text[$0] == " " }.map { text.distance(from: text.startIndex, to: $0) } + [text.count]
+        let edges = letters.map { (CGFloat($0.lowerBound), CGFloat($0.upperBound)) } + emojis.map { ($0.letter.lowerBound, $0.letter.upperBound) }
+        let placed = emojis.map { emoji in
+            let x = emoji.box.midX, (start, end) = (emoji.letter.lowerBound, emoji.letter.upperBound), space = (end - start) * Emoji.space
+            let guess = x < box.minX ? 0 : x > box.maxX ? CGFloat(text.count) : (x - box.minX) / box.width * CGFloat(text.count)
+            let before = edges.filter { $0.1 <= x }.map(\.1).max(), after = edges.filter { $0.0 >= x }.map(\.0).min()
+            return Line.Placed(
+                text: emoji.text, place: ends.min { abs(CGFloat($0) - guess) < abs(CGFloat($1) - guess) } ?? text.count,
+                hasSpace: (before.map { start - $0 > space } ?? false, after.map { $0 - end > space } ?? false))
+        }
+        return Line(text: text, box: box).without([], adding: placed).text
     }
 
     /// Only these pieces of the image, on its plain background.
@@ -105,10 +131,11 @@ nonisolated extension PostParser {
         return clean.makeImage()
     }
 
+    private static func plain(_ text: String) -> String { text.folding(options: .diacriticInsensitive, locale: nil) }
+
     /// The reading that repeats most, not counting accents; among those, the
     /// one with more accents: Vision drops them but hardly ever makes one up.
     private static func best(of readings: [String]) -> String {
-        func plain(_ text: String) -> String { text.folding(options: .diacriticInsensitive, locale: nil) }
         func times(_ test: (String) -> Bool) -> Int { readings.count(where: test) }
         func accents(_ text: String) -> Int { zip(text, plain(text)).count { $0 != $1 } }
         return readings.enumerated().max { a, b in

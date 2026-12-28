@@ -29,6 +29,10 @@ nonisolated struct PostParser {
         reading.name = author.name
         reading.handle = author.handle
         reading.kept = author.boxes
+        if let badge = author.badge {
+            reading.badge = badge.badge
+            reading.kept.append(badge.box)
+        }
         if let box = author.avatar {
             reading.avatar = image.cropping(to: box)
             reading.avatarBox = box
@@ -79,7 +83,8 @@ nonisolated struct PostParser {
         for line in lines.sorted(by: { $0.box.midY < $1.box.midY }) {
             if let last = out.last, abs(last.box.midY - line.box.midY) < min(last.box.height, line.box.height) * 0.5 {
                 let pair = [last, line].sorted { $0.box.minX < $1.box.minX }
-                out[out.count - 1] = Line(text: pair[0].text + " " + pair[1].text, box: last.box.union(line.box), handle: pair[0].handle ?? pair[1].handle)
+                let words = pair[0].words + pair[1].words.map { $0.moved(by: pair[0].text.count + 1) }
+                out[out.count - 1] = Line(text: pair[0].text + " " + pair[1].text, box: last.box.union(line.box), handle: pair[0].handle ?? pair[1].handle, words: words)
             } else {
                 out.append(line)
             }
@@ -120,14 +125,16 @@ nonisolated struct PostParser {
                 out += row.text
                 continue
             }
-            if row.text.firstMatch(of: #/^(\d{1,2}[.)]|[-–•·])\s/#) != nil {
+            // A list, with numbers, dots or emojis.
+            let isList = row.text.first?.isEmoji ?? false && previous.text.first?.isEmoji ?? false
+            if isList || row.text.firstMatch(of: #/^(\d{1,2}[.)]|[-–•·])\s/#) != nil {
                 out += "\n" + row.text
                 continue
             }
             // Would the next word have fitted? Then the author broke the line.
-            let letter = previous.box.width / CGFloat(max(previous.text.count, 1))
+            let letter = previous.box.width / max(previous.text.letters, 1)
             let isUnspaced = row.text.first?.isUnspaced ?? false
-            let word = (isUnspaced ? 2 : CGFloat(row.text.prefix { !$0.isWhitespace }.count + 1)) * letter
+            let word = (isUnspaced ? 2 : row.text.firstWord.letters + 1) * letter
             let cut = previous.box.maxX + word < edge - letter * 2
             let joint = isUnspaced && previous.text.last?.isUnspaced ?? false ? "" : " "
             out += (cut ? "\n" : joint) + row.text
@@ -140,6 +147,8 @@ nonisolated struct PostParser {
 nonisolated extension String {
     var firstWord: String { String(prefix { !$0.isWhitespace }) }
     var lastWord: String { String(reversed().prefix { !$0.isWhitespace }.reversed()) }
+    /// How long it is. An emoji takes up as much as two letters and a bit.
+    var letters: CGFloat { reduce(0) { $0 + ($1.isEmoji ? 2.4 : 1) } }
 }
 
 nonisolated extension Character {

@@ -2,13 +2,13 @@ import PhotosUI
 import SwiftData
 import SwiftUI
 
-/// Every saved image, together. The app opens on the newest one, full screen,
-/// and the wall is one step back.
+/// The front page: every saved image, together, and first of all the new screenshots
+/// that are still to be cleaned, one at a time. The first time, `Welcome`.
+/// From the design workshop: home wall=next add=label open=wall
 struct WallView: View {
     @Environment(\.modelContext) private var store
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var phase
-    @SavedLook private var look
     @Query(sort: \Post.createdAt, order: .reverse) private var posts: [Post]
     @Namespace private var zoom
     @State private var path: [Post] = []
@@ -16,8 +16,12 @@ struct WallView: View {
     /// everything until its screen is underneath.
     @State private var opening: Post?
     @State private var adding = Adding()
+    @State private var new = NewScreenshots()
+    /// The one that waits was tapped: until it's saved, no other takes its place.
+    @State private var cleaning = false
     @State private var picked: PhotosPickerItem?
     @State private var query = ""
+    @State private var searching = false
     /// The tweets to share together, in the order they were tapped. Nil when
     /// not choosing.
     @State private var chosen: [Post]?
@@ -27,10 +31,6 @@ struct WallView: View {
     /// Waits for Settings to close: two screens can't open at once.
     @State private var rescueNext = false
 
-    init(opening newest: Post?) {
-        _opening = State(initialValue: newest)
-    }
-
     var body: some View {
         NavigationStack(path: $path) {
             wall
@@ -39,7 +39,7 @@ struct WallView: View {
                 .overlay(alignment: .bottom) {
                     VStack(spacing: 12) {
                         if isReading { GettingReady(onGlass: true).multilineTextAlignment(.center) }
-                        bar.dynamicTypeSize(...DynamicTypeSize.overImage)
+                        if !isWelcome || isReading { bar.dynamicTypeSize(...DynamicTypeSize.overImage).away(while: settings) }
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 8)
@@ -64,6 +64,7 @@ struct WallView: View {
             if let opening { PostPage(post: opening) }
         }
         .task(id: opening) { await openUnderneath() }
+        .task(id: Looking(isIdle: isIdle, post: posts.first?.id, screenshot: new.newest, waiting: new.first?.id)) { if isIdle { await new.look(saved: posts) } }
         .overlay {
             if let capture = adding.captures.first {
                 CleaningView(capture: capture) { finish(capture) }.id(capture.id)
@@ -80,11 +81,13 @@ struct WallView: View {
         }
         .onChange(of: Errand.shared.cleanLast, initial: true) { _, asked in
             guard asked else { return }
-            Errand.shared.cleanLast = false
             // Whatever was open closes: the image takes the whole screen.
             (settings, rescuing, sharing, opening) = (false, false, false, nil)
             go(to: [])
-            Task { if let post = await adding.cleanLast(saved: posts) { open(post) } }
+            Task {
+                Errand.shared.cleanLast = false
+                if let post = await adding.cleanLast(saved: posts) { open(post) }
+            }
         }
         // A tap on the widget.
         .onOpenURL { url in
@@ -110,15 +113,51 @@ struct WallView: View {
         .animation(.easeOut(duration: 0.2), value: adding.waiting?.id)
     }
 
+    // MARK: The new screenshots
+
+    private struct Looking: Equatable {
+        let isIdle: Bool
+        let post: PersistentIdentifier?, screenshot: String?, waiting: UUID?
+    }
+
+    /// Nothing else is being added, which could be the same one.
+    private var isIdle: Bool {
+        phase == .active && !adding.isBusy && !cleaning && !rescuing && !Errand.shared.cleanLast
+    }
+
+    /// Once it's saved, its image is already in the same place.
+    private var waitingToClean: Capture? {
+        guard query.isEmpty, let capture = new.first, posts.first?.screenshot != capture.screenshot else { return nil }
+        return capture
+    }
+
     // MARK: The wall
 
+    private enum Tile: Identifiable {
+        case waiting(Capture), post(Post)
+        var id: AnyHashable {
+            switch self {
+            case .waiting(let capture): capture.id
+            case .post(let post): post.id
+            }
+        }
+    }
+
+    private var isWelcome: Bool { posts.isEmpty && waitingToClean == nil }
+
     private var wall: some View {
-        WallGrid(items: shown) { post, width in tile(post, width) } header: { EmptyView() }
+        WallGrid(items: (waitingToClean.map { [.waiting($0)] } ?? []) + shown.map(Tile.post)) { item, width in
+            switch item {
+            case .waiting(let capture): waitingTile(capture, width)
+            case .post(let post): tile(post, width)
+            }
+        } header: { EmptyView() }
+            .animation(.easeOut(duration: 0.3), value: new.first?.id)
             .scrollDismissesKeyboard(.immediately)
             .overlay {
-                if posts.isEmpty {
-                    Welcome(reading: isReading) { rescuing = true }
-                } else if shown.isEmpty {
+                if isWelcome {
+                    Welcome(picked: $picked, reading: isReading, underSettings: settings) { settings = true } findPosts: { rescuing = true }
+                } else if shown.isEmpty, !query.isEmpty {
                     Text("Nothing with “\(query)”").font(.title3.weight(.medium)).multilineTextAlignment(.center).padding(.horizontal, 40)
                 }
             }
@@ -128,27 +167,34 @@ struct WallView: View {
         query.isEmpty ? posts : posts.filter { Search.matches(query, text: $0.text, name: $0.name, handle: $0.handle) }
     }
 
-    private func tile(_ post: Post, _ width: CGFloat) -> some View {
-        Button {
-            if chosen == nil { path = [post] } else { toggle(post) }
-        } label: {
-            PostImage(canvas: PostCanvas(content: post.content, style: post.style, dark: post.dark ?? (scheme == .dark), look: look), width: width)
-                .opacity(chosen.map { $0.contains(post) ? 1 : 0.25 } ?? 1)
+    private func waitingTile(_ capture: Capture, _ width: CGFloat) -> some View {
+        WaitingTile(capture: capture, width: width) { cleaning = true } save: {
+            defer { cleaning = false }
+            return adding.save(capture, in: store) != nil
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(chosen?.contains(post) == true ? .isSelected : [])
-        .matchedTransitionSource(id: post.id, in: zoom)
-        .contextMenu {
-            if chosen == nil {
-                Button("Select several", systemImage: "square.grid.2x2") { withAnimation { chosen = [post] } }
-                Button("Delete", systemImage: "trash", role: .destructive) { delete(post) }
+            .opacity(chosen == nil ? 1 : 0.25)
+            .disabled(chosen != nil)
+            .contextMenu {
+                if chosen == nil { Button("Hide", systemImage: "eye.slash") { withAnimation { new.hide() } } }
             }
+    }
+
+    private func tile(_ post: Post, _ width: CGFloat) -> some View {
+        PostTile(post: post, width: width, chosen: chosen) {
+            if chosen == nil { path = [post] } else { toggle(post) }
+        } selectSeveral: {
+            withAnimation { chosen = [post] }
+        } delete: {
+            delete(post)
         }
+        .matchedTransitionSource(id: post.id, in: zoom)
     }
 
     /// Everywhere: also from the widget and from the files made to share it.
     private func delete(_ post: Post) {
         Shelf.remove(post.createdAt)
+        // Its screenshot is still in Photos, but it doesn't come back to the wall.
+        if let screenshot = post.screenshot { NewScreenshots.hide([screenshot]) }
         SharedFiles.clear()
         withAnimation { store.delete(post) }
         do {
@@ -166,42 +212,13 @@ struct WallView: View {
 
     // MARK: The bar
 
-    /// Glass, because the images scroll under it. The search shows up once the
-    /// wall no longer fits on the screen. While a screenshot covers the wall, there's
-    /// nothing to search nor to choose.
+    /// While a screenshot covers the wall, there's nothing to search nor to choose.
     @ViewBuilder private var bar: some View {
         if let chosen, adding.waiting == nil {
-            HStack {
-                round("xmark", "Stop selecting") { withAnimation { self.chosen = nil } }
-                Spacer()
-                Button { sharing = true } label: {
-                    Text("Share \(chosen.count)").fontWeight(.semibold).monospacedDigit().padding(.horizontal, 8).frame(minHeight: 32)
-                }
-                .buttonStyle(.glass)
-                .disabled(chosen.isEmpty)
-            }
+            ChoosingBar(count: chosen.count) { sharing = true } stop: { withAnimation { self.chosen = nil } }
         } else {
-            HStack(spacing: 12) {
-                round("gearshape", "Settings") { settings = true }
-                if adding.waiting == nil, posts.count > 6 || !query.isEmpty { SearchField(query: $query) } else { Spacer() }
-                PhotosPicker(selection: $picked, matching: .screenshots) { symbol("plus") }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .accessibilityLabel("Add a screenshot")
-                    .accessibilityValue(isReading ? Text("Reading") : Text(verbatim: ""))
-            }
+            WallBar(picked: $picked, query: $query, searching: $searching, canSearch: adding.waiting == nil && (posts.count > 6 || !query.isEmpty), isReading: isReading) { settings = true }
         }
-    }
-
-    private func round(_ name: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) { symbol(name) }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .accessibilityLabel(label)
-    }
-
-    private func symbol(_ name: String) -> some View {
-        Image(systemName: name).font(.title3.weight(.medium)).frame(width: 32, height: 32)
     }
 
     // MARK: Opening
@@ -218,8 +235,7 @@ struct WallView: View {
     }
 
     private func open(_ post: Post) {
-        query = ""
-        chosen = nil
+        (query, searching, chosen) = ("", false, nil)
         // Going back from it, the wall is there, even if another one is being read.
         adding.putAside()
         opening = path == [post] ? nil : post

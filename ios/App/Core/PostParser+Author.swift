@@ -12,6 +12,7 @@ nonisolated extension PostParser {
         var boxes: [CGRect]
         /// What follows the handle: "· 2 h".
         var after = ""
+        var badge: BadgeShape?
     }
 
     /// The first "@handle" with a round picture on its left. Mentions inside
@@ -47,6 +48,7 @@ nonisolated extension PostParser {
         if let name = try readName(handle: found.handle, avatar: author.avatar, first: author.name, from: author.boxes.map(\.minX).min() ?? 0) {
             author.name = name.text
             author.boxes = [name.box, found.handle]
+            author.badge = name.badge
         }
         return author
     }

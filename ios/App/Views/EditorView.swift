@@ -16,6 +16,7 @@ struct EditorView: View {
     @State private var correcting = false
     @State private var sharing = false
     @State private var choosing = false
+    @State private var width: CGFloat = 0
 
     init(post: Post) {
         self.post = post
@@ -61,6 +62,7 @@ struct EditorView: View {
             .accessibilityLabel("Back")
             .padding(.leading, 12)
         }
+        .overlay(alignment: .top) { StyleDots(shown: $shown) }
         .overlay(alignment: .bottomTrailing) {
             Button { sharing = true } label: {
                 Text("Share").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
@@ -78,11 +80,16 @@ struct EditorView: View {
         .buttonStyle(.plain)
         .foregroundStyle(dark ? Color.white : .black)
         .toolbar(.hidden, for: .navigationBar)
-        .preferredColorScheme(post.dark.map { $0 ? .dark : .light })
+        .ownLook(dark: post.dark)
         .onChange(of: shown) { _, style in if let style { post.style = style } }
+        // Chosen in the share menu: the image behind it changes too.
+        .onChange(of: post.style) { _, style in if shown != style { withAnimation { shown = style } } }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .fullScreenCover(isPresented: $correcting) { CorrectView(post: post) }
         .fullScreenCover(isPresented: $choosing) { PhraseView(post: post, dark: dark) }
-        .sheet(isPresented: $sharing) { ShareView(post: post, dark: dark) }
+        // The width by name, so SwiftUI knows the menu needs it. Without it, it could open
+        // with the first one, 0, and come out too short.
+        .sheet(isPresented: $sharing) { [width] in ShareView(post: post, dark: dark, width: width).ownLook(dark: post.dark) }
     }
 
     /// It comes up by itself, over the image, instead of sliding in.

@@ -78,9 +78,26 @@ nonisolated struct PHPhotosError: Error {
     let code: Code
 }
 
+nonisolated final class PHChange: NSObject {}
+
+nonisolated protocol PHPhotoLibraryChangeObserver: AnyObject, Sendable { func photoLibraryDidChange(_ change: PHChange) }
+
 nonisolated final class PHPhotoLibrary: NSObject, @unchecked Sendable {
     private static let only = PHPhotoLibrary()
     static func shared() -> PHPhotoLibrary { only }
+
+    static func authorizationStatus(for level: PHAccessLevel) -> PHAuthorizationStatus { SandboxLibrary.read(\.access) }
+
+    private struct Someone: Sendable { weak var observer: (any PHPhotoLibraryChangeObserver)? }
+    private let watching = Mutex<[Someone]>([])
+
+    func register(_ observer: any PHPhotoLibraryChangeObserver) { watching.withLock { $0.append(Someone(observer: observer)) } }
+
+    /// Something came in, or was deleted. Like Apple's, from a thread of its own.
+    static func tell() {
+        let all = only.watching.withLock { $0 }
+        DispatchQueue.global().async { all.forEach { $0.observer?.photoLibraryDidChange(PHChange()) } }
+    }
 
     static func requestAuthorization(for level: PHAccessLevel) async -> PHAuthorizationStatus {
         let known = SandboxLibrary.read(\.access)
@@ -108,6 +125,7 @@ nonisolated final class PHPhotoLibrary: NSObject, @unchecked Sendable {
             state.deleted += state.photos.map(\.id).filter(ids.contains)
             state.photos.removeAll { ids.contains($0.id) }
         }
+        Self.tell()
     }
 }
 

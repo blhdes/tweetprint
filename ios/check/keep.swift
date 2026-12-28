@@ -47,9 +47,27 @@ import SwiftData
         check("lo corregido se queda", fixed.text == "Las seis y media 🌅")
         check("igual que como quedó corregido", try store.keep(Post(reading("Las seis y media 🌅", "Cocina"))) === fixed)
 
+        var verified = reading("De noche el barrio se oye mejor", "alcaldia")
+        verified.badge = .government
+        let first = try store.keep(Post(reading("De noche el barrio se oye mejor", "alcaldia")))
+        check("sin insignia en la captura, no hay", first.badge == nil)
+        check("la misma captura otra vez trae su insignia", try store.keep(Post(verified)) === first && first.badge == .government)
+        first.name = "Otra persona"
+        check("con otro nombre, la insignia no sale", first.badge == nil && first.content.badge == nil)
+        first.name = "Nombre"
+        check("si vuelve el nombre, vuelve la insignia", first.badge == .government)
+        first.handle = "otra_persona"
+        check("con otro usuario, tampoco sale", first.badge == nil)
+        first.handle = "alcaldia"
+        first.text = "De noche el barrio se oye mejor."
+        check("corregir el texto no la quita", first.badge == .government)
+        first.text = "De noche el barrio se oye mejor"
+        let shared = Post(Inbox.Item(Capture(image: picture(0.3), reading: verified)))
+        check("por el menú Compartir también llega", shared.badge == .government)
+
         // Another reader sees only what is on the disk.
         let disk = try Posts.open(ModelConfiguration(url: place))
-        check("está en el disco al volver de keep", try disk.mainContext.fetchCount(FetchDescriptor<Post>()) == 7)
+        check("está en el disco al volver de keep", try disk.mainContext.fetchCount(FetchDescriptor<Post>()) == 8)
 
         print(bad == 0 ? "OK" : "\(bad) mal")
         if bad > 0 { exit(1) }
