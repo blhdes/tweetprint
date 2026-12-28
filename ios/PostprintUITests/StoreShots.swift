@@ -24,7 +24,7 @@ final class StoreShots: SandboxCase {
     func test_zh_Hans() throws { try shoot("zh-Hans", language: "zh-Hans") }
 
     /// The places on the wall of the ones that are opened (`SandboxStore.wall`).
-    private enum Place { static let selfie = 0, focus = 1, worries = 5, long = 8 }
+    private enum Place { static let selfie = 0, focus = 1, cat = 3, friday = 4, worries = 5, long = 8 }
 
     private func shoot(_ locale: String, language: String) throws {
         /// Opens the app, goes to the screen, and keeps it once everything has loaded.
@@ -53,6 +53,7 @@ final class StoreShots: SandboxCase {
         }
 
         try shot("wall", wait: 3) { try waitForWall() }
+        try shot("wall-dark", isDark: true, wait: 3) { try waitForWall() }
         try shot("wall-waiting", orders: ["ACCESS": "all", "LAST": "selfie"], wait: 2) {
             try waitForWall()
             try need(waiting, "the last screenshot, on the wall", within: 90)
@@ -63,6 +64,20 @@ final class StoreShots: SandboxCase {
         try need(row(t("Portrait")), "the menu to share")
         rest(2)
         try keep("share")
+
+        // Several at once: chosen on the wall, and what can be done with them.
+        try shot("several") {
+            try waitForWall()
+            let posts = try now(until: { $0.world.posts.count > Place.long }).world.posts
+            try openMenu(of: posts[Place.selfie].text)
+            try tap(app.buttons[t("Select several")].firstMatch, "«Select several»")
+            for place in [Place.focus, Place.cat, Place.friday] { try tap(tile(posts[place].text), "the post number \(place + 1)") }
+            try need(app.buttons[t("Share %lld", 4)].firstMatch, "«Share 4»")
+        }
+        try tap(app.buttons[t("Share %lld", 4)].firstMatch, "«Share 4»")
+        try need(row(t("Carousel")), "the menu to share several")
+        rest(2)
+        try keep("several-share")
 
         try shot("poster") { try openPost(Place.focus) }
         try shot("poster-light") { try openPost(Place.worries) }

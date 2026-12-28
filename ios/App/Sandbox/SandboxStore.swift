@@ -17,6 +17,10 @@ enum SandboxStore {
         .selfie: "courbet.jpg", .cats: "gatos.jpg", .friday: "perro.jpg", .plans: "ducreux.jpg", .coffee: "cafe.jpg", .cat: "gato.jpg", .sky: "cielo.jpg",
     ]
 
+    /// The accounts with X's badge, by their place in `people`: the one of the first post
+    /// and the one of the long one. The user asked for them to be seen (2026-12-28).
+    static let verified: Set<Int> = [3, 4]
+
     /// The wall, newest first. What each one chose for it: nil follows the iPhone.
     private static let wall: [(role: Role, style: PostStyle, isDark: Bool?)] = [
         (.selfie, .classic, nil), (.focus, .poster, true), (.group, .classic, nil), (.cat, .classic, nil), (.friday, .classic, true), (.worries, .poster, nil),
@@ -37,13 +41,16 @@ enum SandboxStore {
         let who = voice.people[post.author]
         return SandboxCapture(
             author: .init(name: who.name, handle: who.handle, hue: 0, picture: "cara-\(post.author + 1).jpg"),
-            text: post.text, picture: pictures[role], title: voice.title, date: voice.date
+            text: post.text, badge: verified.contains(post.author) ? .blue : nil, picture: pictures[role], title: voice.title, date: voice.date
         )
     }
 
     static func fillWall(in store: ModelContext, but last: String?, from day: Date) throws {
         for (i, one) in wall.enumerated() where one.role.rawValue != last {
-            let post = Post(capture(one.role).reading, date: day.addingTimeInterval(-86_400 - 3600 * Double(i)))
+            let capture = capture(one.role)
+            // The first one is shared, and the video needs its screenshot: only posts that came from one have it.
+            let original = i == 0 ? capture.image().cgImage.flatMap(Capture.original) : nil
+            let post = Post(capture.reading, date: day.addingTimeInterval(-86_400 - 3600 * Double(i)), original: original)
             (post.style, post.dark) = (one.style, one.isDark)
             store.insert(post)
         }
@@ -53,7 +60,7 @@ enum SandboxStore {
     /// For the widgets, as the app leaves it for them.
     static func tweet(_ role: Role) -> Shelf.Tweet {
         let reading = capture(role).reading, chosen = wall.first { $0.role == role }!
-        return .init(text: reading.text, name: reading.name, handle: reading.handle, avatar: reading.avatar?.encoded(as: .png), style: chosen.style.rawValue, dark: chosen.isDark, date: .distantPast)
+        return .init(text: reading.text, name: reading.name, handle: reading.handle, badge: reading.badge, avatar: reading.avatar?.encoded(as: .png), style: chosen.style.rawValue, dark: chosen.isDark, date: .distantPast)
     }
 }
 

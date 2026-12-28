@@ -30,6 +30,7 @@ enum Store {
                 let read = try ScreenshotReader.read(image)
                 if MacChecks.plain(read.text) != MacChecks.plain(capture.text) { wrong.append("\(post.role): \(read.text)") }
                 if read.name != capture.author.name || read.handle != capture.author.handle { wrong.append("\(post.role): \(read.name) @\(read.handle)") }
+                if read.badge != capture.badge { wrong.append("\(post.role): \(read.badge?.rawValue ?? "no badge")") }
                 if (read.photo != nil) != (capture.picture != nil) { wrong.append("\(post.role): photo \(read.photo != nil)") }
                 if !read.isPost { wrong.append("\(post.role): not a post") }
             }
@@ -54,6 +55,8 @@ enum Store {
         let store = try MacChecks.start("store")
         let posts = try store.fetch(FetchDescriptor<Post>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
         MacChecks.check("\(language): the wall has them all", posts.count == 14, "\(posts.count)")
+        let marked = posts.filter { $0.badge == .blue }.count
+        MacChecks.check("\(language): two accounts have the badge, in three posts", marked == 3 && Set(posts.filter { $0.badge != nil }.map(\.handle)).count == 2 && SandboxStore.tweet(.worries).badge == .blue, "\(marked)")
         guard ProcessInfo.processInfo.environment["PICTURES"] != nil, let app = MacChecks.app else { return try MacChecks.empty(store) }
         func keep(_ screen: some View, _ name: String, dark: Bool = false) {
             let window = OpenPost.phone(screen.modelContainer(app))
