@@ -19,6 +19,7 @@ struct MacChecks {
             let part = ProcessInfo.processInfo.environment["MAC_CHECKS"]
             if part == nil || part == "screens" {
                 try await recipes()
+                lines()
                 try opening()
             }
             if part == nil || part == "front" { try FrontPage.screens() }
@@ -45,6 +46,25 @@ struct MacChecks {
     @MainActor static func empty(_ store: ModelContext) throws {
         for post in try store.fetch(FetchDescriptor<Post>()) { store.delete(post) }
         try store.save()
+    }
+
+    // MARK: - The lines
+
+    /// In the App Store screenshots, German and French had lines starting with “ and with ».
+    @MainActor static func lines() {
+        for text in ["hab „kein Problem!“ geschrieben. es gab mehrere Probleme", "j’ai répondu « pas de souci ! » avec pas mal de soucis", "Quoi ? Rien : juste ça ; voilà !", "er sagt »kein Problem« und geht wieder nach Hause", "ho scritto “nessun problema!” con diversi problemi"] {
+            var wrong: [String] = []
+            for width in stride(from: CGFloat(140), to: 420, by: 7) {
+                for face in [Typeface(choice: .inter, weight: .semibold, tracking: -0.025), Typeface(choice: .sanFrancisco), Typeface()] {
+                    let cut = WordFitter(text: text, face: face, width: width, u: 4).fit(height: 400, room: 400, max: 48)
+                    // Nothing lost, nothing split, and no line with the end of the one before.
+                    let isWhole = cut.lines.joined(separator: " ") == text
+                    let isRight = !cut.lines.contains { $0.wholeMatch(of: #/[!?:;”].*|» .*|»|“ .*|“|.*(?:„| «)|«/#) != nil }
+                    if !isWhole || !isRight { wrong.append("\(Int(width)): \(cut.lines)") }
+                }
+            }
+            check("No line starts with what closes the one before: \(text.prefix(24))…", wrong.isEmpty, wrong.first ?? "")
+        }
     }
 
     // MARK: - The recipes

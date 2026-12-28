@@ -87,7 +87,7 @@ nonisolated struct WordFitter {
 
     private func lines(_ paragraph: String, _ size: CGFloat, _ width: CGFloat) -> [String] {
         guard !paragraph.isEmpty else { return [""] }
-        let written = attributed(paragraph, size), all = paragraph as NSString
+        let written = attributed(Self.glued(paragraph), size), all = paragraph as NSString
         let typesetter = CTTypesetterCreateWithAttributedString(written)
         var out: [String] = [], start = 0
         while start < all.length {
@@ -98,10 +98,33 @@ nonisolated struct WordFitter {
         return out
     }
 
+    /// The same text, letter by letter, so that no line starts with what closes the one
+    /// before: the space in «souci !» and « ainsi » doesn't break, and the “ that closes
+    /// a „ isn't taken for one that opens. Only for measuring: what's drawn is the original.
+    static func glued(_ text: String) -> String {
+        let (space, solid) = (UInt16(0x20), UInt16(0xA0))
+        var units = Array(text.utf16), isOpen = false
+        func isLetter(_ i: Int) -> Bool { units.indices.contains(i) && Unicode.Scalar(units[i]).map(CharacterSet.alphanumerics.contains) ?? true }
+        for i in units.indices {
+            switch units[i] {
+            case 0x201E: isOpen = true
+            case 0x201C where isOpen: (units[i], isOpen) = (0x201D, false)
+            case space where i > 0 && i + 1 < units.count:
+                let (before, after) = (units[i - 1], units[i + 1])
+                // In German they can go the other way round, »so«, and there the space breaks.
+                let opens = before == 0xAB && !isLetter(i - 2), closes = after == 0xBB && !isLetter(i + 2)
+                if opens || closes || "!?:;".utf16.contains(after) { units[i] = solid }
+            default: break
+            }
+        }
+        return String(decoding: units, as: UTF16.self)
+    }
+
     /// A long word can't be split, so it has to fit in one line. Japanese,
     /// Chinese and Korean break anywhere: no limit there.
     private func widestWord(of text: String, at size: CGFloat) -> CGFloat {
-        text.components(separatedBy: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "-")))
+        let between = CharacterSet.whitespacesAndNewlines.subtracting(CharacterSet(charactersIn: "\u{A0}\u{202F}")).union(CharacterSet(charactersIn: "-"))
+        return Self.glued(text).components(separatedBy: between)
             .filter { $0.firstMatch(of: #/[\u{3000}-\u{9fff}\u{ac00}-\u{d7af}\u{ff00}-\u{ffef}]/#) == nil }
             .map { CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed($0, size)), nil, nil, nil)) }
             .max() ?? 0
