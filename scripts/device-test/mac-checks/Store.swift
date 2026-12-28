@@ -39,6 +39,24 @@ enum Store {
         }
     }
 
+    /// The first look at each screenshot, the one that decides whether it's read at all.
+    static func quickLook() throws {
+        guard FileManager.default.fileExists(atPath: SandboxStart.storePhotos.path) else { return }
+        for language in languages {
+            setenv("SANDBOX_LANGUAGE", language, 1)
+            var missed: [String] = []
+            for post in SandboxStorePost.voice(language).posts { for (kind, isDark) in [(SandboxCapture.Kind.page, false), (.page, true), (.timeline, false)] {
+                var capture = SandboxStore.capture(post.role)
+                (capture.kind, capture.isDark) = (kind, isDark)
+                guard let image = CGImage.decode(capture.file()), try !ScreenshotReader.mayHoldPost(image) else { continue }
+                let seen = try Patience.recognize(image, cpuOnly: false) { ($0.recognitionLevel, $0.usesLanguageCorrection) = (.fast, false) }
+                missed.append("\(post.role) @\(capture.author.handle): \(seen.compactMap { $0.topCandidates(1).first?.string })")
+            } }
+            MacChecks.check("\(language): the quick look lets them all through", missed.isEmpty, missed.joined(separator: "\n      "))
+            fflush(stdout)
+        }
+    }
+
     private static func words(_ language: String) {
         let voice = SandboxStorePost.voice(language)
         MacChecks.check("\(language): one post of each", Set(voice.posts.map(\.role)).count == SandboxStorePost.Role.allCases.count && voice.posts.count == 14)

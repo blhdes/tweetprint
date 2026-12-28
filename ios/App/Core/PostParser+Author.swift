@@ -19,7 +19,7 @@ nonisolated extension PostParser {
     /// the text have none, so they never pass for the author.
     func findAuthor() throws -> Author? {
         // The post's own page: it has a title, and the whole date in gray.
-        let isPage = lines.contains { isTitle($0) || isDate($0.text) && isGray($0) }
+        let isPage = lines.contains { isTitle($0) || Self.isDate($0.text) && isGray($0) }
         let candidates = lines.map { besideName(isPage ? withAt($0) : $0) }.compactMap { line -> (author: Author, handle: CGRect, isMain: Bool)? in
             guard let match = line.text.firstMatch(of: Self.handle) else { return nil }
             let place = line.handle ?? line.box

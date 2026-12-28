@@ -62,7 +62,7 @@ nonisolated enum Screenshots {
     // MARK: Already looked at
 
     /// Change the number when the reader learns something new, to look again.
-    private static let notes = URL.applicationSupportDirectory.appending(path: "not-tweets-1.json")
+    private static let notes = URL.applicationSupportDirectory.appending(path: "not-tweets-2.json")
 
     /// The ones with no tweet in them, so the next search skips them.
     static func withoutTweet() -> Set<String> {

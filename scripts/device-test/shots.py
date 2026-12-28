@@ -25,12 +25,14 @@ def main():
     run, folder = Path(sys.argv[1]), Path(sys.argv[2])
     asked = [line.rpartition("/test_")[2].replace("_", "-") for line in (run / "wanted.txt").read_text().split()]
     results = dict(tests(json.loads((run / "tests.json").read_text())["testNodes"]))
-    found = {}
+    found, notes = {}, {}
     for test in json.loads((run / "attachments/manifest.json").read_text()):
         for picture in test["attachments"]:
             # Xcode adds `_0_<its number>` to the name.
             if match := re.match(r"shot__([\w-]+?)__([a-z0-9-]+)", picture.get("suggestedHumanReadableName", "")):
                 found.setdefault(match[1], {})[match[2]] = run / "attachments" / picture["exportedFileName"]
+            elif match := re.match(r"read__([a-zA-Z_]+?)_\d", picture.get("suggestedHumanReadableName", "")):
+                notes[match[1].replace("_", "-")] = (run / "attachments" / picture["exportedFileName"]).read_text()
     wrong = 0
     for locale in asked:
         pictures = found.get(locale, {})
@@ -43,7 +45,7 @@ def main():
         target.mkdir(parents=True)
         for name, file in pictures.items():
             shutil.copy(file, target / f"{name}.png")
-        print(f"   ✅ {locale}: {len(pictures)}")
+        print(f"   ✅ {locale}: {len(pictures)}. {notes.get(locale, '')}")
     sys.exit(1 if wrong else 0)
 
 

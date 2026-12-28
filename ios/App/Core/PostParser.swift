@@ -66,12 +66,14 @@ nonisolated struct PostParser {
     private func isPost(_ author: Author, _ reading: Reading) -> Bool {
         guard author.avatar != nil, !reading.name.isEmpty, !reading.text.isEmpty || reading.photo != nil,
               author.after.count(where: \.isLetter) <= 14 else { return false }
-        return author.after.contains(where: \.isNumber) || lines.contains { $0.box.minY > author.bottom && isDate($0.text) || isTitle($0) }
+        return author.after.contains(where: \.isNumber) || lines.contains { $0.box.minY > author.bottom && Self.isDate($0.text) || isTitle($0) }
     }
 
-    /// "Post", at the top and in the middle: the post's own page.
+    /// At the top and in the middle: the post's own page.
+    static let titles: Set = ["Post", "Tweet", "ポスト", "帖子", "貼文"]
+
     func isTitle(_ line: Line) -> Bool {
-        ["Post", "Tweet", "ポスト", "帖子", "貼文"].contains(line.text)
+        Self.titles.contains(line.text)
             && line.box.maxY < CGFloat(map.height) * 0.12 && abs(line.box.midX - width / 2) < width * 0.03
     }
 

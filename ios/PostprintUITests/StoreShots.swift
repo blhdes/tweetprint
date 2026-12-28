@@ -53,6 +53,7 @@ final class StoreShots: SandboxCase {
         }
 
         try shot("wall", wait: 3) { try waitForWall() }
+        let invented = try now().world.posts
         try shot("wall-dark", isDark: true, wait: 3) { try waitForWall() }
         try shot("wall-waiting", orders: ["ACCESS": "all", "LAST": "selfie"], wait: 2) {
             try waitForWall()
@@ -112,13 +113,7 @@ final class StoreShots: SandboxCase {
             try startSearch()
             try waitForSearchToEnd()
         }
-        // Which ones: the picture only shows the first six.
-        var read: Set<String> = []
-        for _ in 0..<5 {
-            read.formUnion(app.buttons.allElementsBoundByIndex.map(\.label).filter { $0.count > 12 })
-            app.swipeUp()
-        }
-        print("[shots] \(locale) found \(read.count): \(read.sorted().map { $0.prefix(48) })")
+        try compareReading(with: invented)
 
         for half in ["light", "dark"] {
             try shot(half == "dark" ? "split-dark" : "split", orders: ["SPLIT": half], wait: 2) {
@@ -129,5 +124,30 @@ final class StoreShots: SandboxCase {
         try shot("widget", orders: ["HOME": "1"], wait: 2) {
             try need(app.staticTexts["Postprint"].firstMatch, "the Home Screen with the widgets")
         }
+    }
+
+    /// The posts it found were read by the app itself, and the picture only shows six. It
+    /// saves them, and what doesn't match what was drawn is said at the end (`shots.py`).
+    private func compareReading(with invented: [World.Row]) throws {
+        guard let save = (1...invented.count).reversed().lazy.map({ self.app.buttons[self.t("Save %lld", $0)].firstMatch }).first(where: \.exists) else { throw lost("There's no button to save") }
+        try tap(save, "the button to save")
+        let read = try now(until: { !$0.world.posts.isEmpty }).world.posts
+        func plain(_ text: String) -> String { String(text.filter { $0.isLetter || $0.isNumber }) }
+        var different: [String] = []
+        for post in invented {
+            // Two can be of the same account: the one that starts alike.
+            let same = read.filter { $0.handle == post.handle || $0.name == post.name }
+            guard let found = same.first(where: { plain($0.text) == plain(post.text) }) ?? same.first(where: { plain($0.text).prefix(5) == plain(post.text).prefix(5) }) else {
+                different.append("falta @\(post.handle): \(post.text.prefix(50))")
+                continue
+            }
+            if plain(found.text) != plain(post.text) { different.append("@\(post.handle), otro texto: \(found.text)") }
+            if found.name != post.name || found.handle != post.handle || found.badge != post.badge { different.append("@\(post.handle): \(found.name) @\(found.handle) \(found.badge ?? "")") }
+            if found.hasPhoto != post.hasPhoto { different.append("@\(post.handle): foto \(found.hasPhoto)") }
+        }
+        let note = XCTAttachment(string: "\(read.count) de \(invented.count) posts leídos" + different.map { "\n      · \($0)" }.joined())
+        note.name = "read__\(name.components(separatedBy: "test_").last?.prefix(while: { $0 != "]" }) ?? "")"
+        note.lifetime = .keepAlways
+        add(note)
     }
 }

@@ -89,13 +89,20 @@ nonisolated enum ScreenshotReader {
         return many(0x4E00...0x9FFF) ? ["zh-Hans", "zh-Hant", "en-US"] : nil
     }
 
-    /// A quick look, about ten times faster than reading: every post has an "@".
+    /// A quick look, about ten times faster than reading: every post has an "@". It can
+    /// miss that whole line, in one of every fifteen pages, and then the date or the title
+    /// is enough: what doesn't pass here is never read, and nobody would know.
     static func mayHoldPost(_ image: CGImage) throws -> Bool {
         let found = try Patience.recognize(image, cpuOnly: false) { request in
             request.recognitionLevel = .fast
             request.usesLanguageCorrection = false
         }
-        return found.contains { $0.topCandidates(1).first?.string.contains(PostParser.handle) ?? false }
+        return found.contains {
+            guard let text = $0.topCandidates(1).first?.string else { return false }
+            // From 0 to 1, from the bottom left corner.
+            let isOnTop = $0.boundingBox.minY > 0.88 && abs($0.boundingBox.midX - 0.5) < 0.03
+            return text.contains(PostParser.handle) || PostParser.isDate(text) || isOnTop && PostParser.titles.contains(text)
+        }
     }
 
     /// Reading takes a moment, so it happens away from the screen's thread. And

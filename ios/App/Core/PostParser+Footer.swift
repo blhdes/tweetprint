@@ -69,7 +69,7 @@ nonisolated extension PostParser {
     /// "Replying to @example" or "Show translation", between the author and the
     /// text.
     private func isBeforeText(_ row: Line, of author: Author) -> Bool {
-        (isGray(row) || isButton(row)) && !isDate(row.text) && row.box.minY - author.bottom < row.box.height * 2
+        (isGray(row) || isButton(row)) && !Self.isDate(row.text) && row.box.minY - author.bottom < row.box.height * 2
     }
 
     /// The same black or white, the same margin and about the same size as the
@@ -82,7 +82,7 @@ nonisolated extension PostParser {
     private func isStrong(_ row: Line) -> Bool { (map.strength(row.plain ?? row.box) ?? 0) > 0.5 }
 
     /// "18:42 · 23 dic 2026", in any language: a time, and a year or a dot.
-    func isDate(_ text: String) -> Bool {
+    static func isDate(_ text: String) -> Bool {
         text.count < 80 && text.contains(#/(?:^|\D)\d{1,2}[:.]\d{2}(?:\D|$)/#) && text.contains(#/\b20\d\d\b|20\d\d年|[·•・]/#)
     }
 
@@ -101,7 +101,7 @@ nonisolated extension PostParser {
         // X's date and counters are gray. In black, "3 - 1", "10:00 · Taller"
         // or "1998, 2004" were written by the author.
         if isStrong(row) { return isReply(row, to: author) }
-        if isDate(text) { return true }
+        if Self.isDate(text) { return true }
         // Only counters: "312  1,2 mil  9.871".
         let leftovers = text.replacing(#/[\d.,]+\s?(mil|mill|mi|Mio|Mln|Tsd|K|k|M|B|万|亿|萬|億)?\b/#, with: "")
         let numbers = text.matches(of: #/\d[\d.,]*/#).count

@@ -23,7 +23,10 @@ struct MacChecks {
                 try opening()
             }
             if part == nil || part == "front" { try FrontPage.screens() }
-            if part == nil || part == "store" { try Store.all() }
+            if part == nil || part == "store" {
+                try Store.all()
+                try Store.quickLook()
+            }
             // Only if asked for: a hundred pages. STORE_LANGUAGES=es,ja for some of them.
             if part == "store-reading" { try Store.reading() }
             if part == nil || part == "waiting" { try await waiting() }
