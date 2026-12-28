@@ -24,7 +24,14 @@ import SwiftUI
 
     var body: some Scene {
         WindowGroup {
-            if let container { WallView().modelContainer(container) } else { CantOpen() }
+            if let container {
+                WallView().modelContainer(container)
+                    #if APP_SANDBOX
+                    .statusBarHidden(SandboxStart.isForTheStore)
+                    #endif
+            } else {
+                CantOpen()
+            }
         }
     }
 

@@ -255,7 +255,7 @@ enum FrontPage {
 
     private static func written(_ image: CGImage?) -> Int { image.map { Posters.Pixels($0).darkDots() } ?? 0 }
 
-    private static func save(_ image: CGImage?, _ name: String) {
+    static func save(_ image: CGImage?, _ name: String) {
         guard let folder = ProcessInfo.processInfo.environment["PICTURES"] else { return }
         do {
             try image?.encoded(as: .png)?.write(to: URL(fileURLWithPath: "\(folder)/\(name).png"))

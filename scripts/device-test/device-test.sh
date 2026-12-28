@@ -13,6 +13,12 @@
 #   scripts/device-test/device-test.sh --go        # every section, on the iPhone
 #   scripts/device-test/device-test.sh --go 4 S09_Languages S07_Search/test2_tooFast
 #   scripts/device-test/device-test.sh --go again  # what went wrong or wasn't reached last time
+#   scripts/device-test/device-test.sh --go --settings 10   # the checks that need the iPhone's own
+#                                                  # settings changed: ⛔ only with its owner's yes
+#   scripts/device-test/device-test.sh settings-back   # puts them back, if a run was cut short
+#   scripts/device-test/device-test.sh shots       # the App Store screenshots: says what it would take
+#   scripts/device-test/device-test.sh shots --go  # takes them, in every language
+#   scripts/device-test/device-test.sh shots --go es-ES ja   # only in these
 #   scripts/device-test/device-test.sh report      # writes the last run's page again
 #   scripts/device-test/device-test.sh collect     # after the boxes by hand from Xcode: adds
 #                                                  # to that page what the real app wrote down
@@ -20,7 +26,8 @@
 #   scripts/device-test/device-test.sh clean --go  # deletes them: never the reports nor their pictures
 #   scripts/device-test/device-test.sh clean all --go   # the last run's too, once it's been looked at
 #
-# Each run leaves test-results/<date-time>/REPORT.html, out of git.
+# Each run leaves test-results/<date-time>/REPORT.html, out of git. The screenshots
+# go to store/screenshots/raw/<language>/, and their recording is deleted.
 #
 # Needs the iPhone connected and unlocked, with Developer Mode and
 # Settings → Developer → Enable UI Automation on. And Do Not Disturb, so no
@@ -37,6 +44,7 @@ stop() { echo "device-test.sh: $1" >&2; exit 1; }
 settings="$(python3 -B "$here/check.py" settings)" || stop "device-test.json can't be read"
 eval "$settings"
 checks="$robot/Checks"
+shots="$robot/StoreShots.swift"
 target="$(basename "$robot")"
 products="$derived/Build/Products/Sandbox-iphoneos"
 
@@ -51,11 +59,18 @@ last_run() {
 
 mode="plan"
 go=""
+mayChange=""
 wanted=()
+locales=()
 for argument in "$@"; do
   case "$argument" in
     --go) go=1 ;;
-    build|report|collect|clean) mode="$argument" ;;
+    --settings) mayChange=1 ;;
+    build|report|collect|clean|shots|settings-back) mode="$argument" ;;
+    [a-z][a-z]|[a-z][a-z]-*)
+      [ "$mode" = "shots" ] || stop "a language goes after «shots»"
+      grep -q "func test_${argument//-/_}()" "$shots" || stop "there's no language $argument in $shots"
+      locales+=("$argument") ;;
     all)
       [ "$mode" = "clean" ] || stop "«all» goes after «clean»"
       keepRuns=0 ;;
@@ -80,10 +95,19 @@ PY
   esac
 done
 if [ -n "$go" ] && [ "$mode" = "plan" ]; then mode="go"; fi
-if [ ${#wanted[@]} -eq 0 ]; then
+if [ ${#wanted[@]} -eq 0 ] && [ "$mode" != "shots" ]; then
   for file in "$checks"/S*.swift; do
     [ -e "$file" ] || stop "there are no checks yet in $checks"
+    if [ -z "$mayChange" ] && grep -q "try changesSettings()" "$file"; then
+      echo "· $(basename "$file" .swift) stays out: it changes the iPhone's settings. With its owner's yes, --settings"
+      continue
+    fi
     wanted+=("$(basename "$file" .swift)")
+  done
+fi
+if [ -z "$mayChange" ] && [ ${#wanted[@]} -gt 0 ]; then
+  for check in "${wanted[@]}"; do
+    if grep -q "try changesSettings()" "$checks/${check%%/*}.swift"; then stop "$check changes the iPhone's settings: only with its owner's yes, and then --settings"; fi
   done
 fi
 
@@ -150,12 +174,12 @@ copy_log() {
 }
 
 udid=""
-case "$mode" in plan|go|collect)
+case "$mode" in plan|go|collect|shots|settings-back)
   { read -r udid; read -r model; read -r missing; } < <(find_iphone 2>/dev/null) || true
   if [ -z "$udid" ]; then echo "iPhone: none paired with this Mac."
   else echo "iPhone: $model${missing:+, $missing}."
   fi
-  if [ "$mode" != "plan" ]; then
+  if [ "$mode" != "plan" ] && [ "$mode$go" != "shots" ]; then
     [ -n "$udid" ] || stop "there's no iPhone to use"
     [ -z "$missing" ] || stop "the iPhone is $missing"
   fi ;;
@@ -192,7 +216,31 @@ take_turn() {
     rm -f "$turn"
     ln -sn "$mine" "$turn" 2>/dev/null || stop "another robot has just started: wait for it"
   fi
-  trap 'rm -f "$turn"' EXIT
+  trap leave EXIT
+}
+
+# However it ends: first the iPhone's settings, and then the turn.
+leave() {
+  local code=$?
+  put_back || code=1
+  rm -f "$turn"
+  exit "$code"
+}
+
+# ── The iPhone's own settings ────────────────────────────────────────────────
+
+changed=""
+change_settings() {
+  echo "== the iPhone's settings, only for this run"
+  changed=1
+  IPHONE_ID="$udid" python3 -B "$here/device_settings.py" on || stop "the iPhone didn't take them"
+}
+
+put_back() {
+  [ -n "$changed" ] || return 0
+  if IPHONE_ID="$udid" python3 -B "$here/device_settings.py" back; then changed=""; return 0; fi
+  echo "   ⚠️ the iPhone's settings are NOT back: connect it and run «device-test.sh settings-back»" >&2
+  return 1
 }
 
 # One launched from Xcode, or by a script from before the turns.
@@ -200,6 +248,18 @@ nobody_else() {
   if pgrep -f "xcodebuild (test|test-without-building) " >/dev/null; then stop "another robot is using an iPhone from this Mac: wait for it"; fi
 }
 
+# What has to be so before a run.
+ready() {
+  # Its log has the iPhone's ID in it, and its pictures are nobody else's business.
+  git check-ignore -q "$1/x" || stop "${1%%/*}/ has to be in .gitignore first"
+  local free
+  free="$(df -m . | awk 'NR == 2 { print $4 }')"
+  if [ "$free" -lt 10240 ]; then stop "there are only $((free / 1024)) GB free, and the recordings of a pass take several: «clean» first"; fi
+  nobody_else
+  take_turn
+}
+
+# Leaves in a folder what the tests in `wanted` did.
 run_robot() {
   local run="$1" only=() check
   for check in "${wanted[@]}"; do only+=("-only-testing:$target/$check"); done
@@ -208,7 +268,7 @@ run_robot() {
   echo "== on the iPhone: ${wanted[*]}"
   echo "   Leave it unlocked and don't touch it. The first time, iOS asks for its code."
   # It says no when a check fails, and that's for the report.
-  xcodebuild test-without-building "$projectFlag" "$project" -scheme "$scheme" -configuration Sandbox \
+  TEST_RUNNER_MAY_CHANGE_SETTINGS="${mayChange:+yes}" xcodebuild test-without-building "$projectFlag" "$project" -scheme "$scheme" -configuration Sandbox \
     -destination "platform=iOS,id=$udid" -derivedDataPath "$derived" "${only[@]}" -resultBundlePath "$run/run.xcresult" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 900 -maximum-test-execution-time-allowance 900 \
     2>&1 | tee "$run/xcodebuild.log" | grep -E "error:|Test Case .*(passed|failed)|\*\* TEST" || true
@@ -218,6 +278,48 @@ run_robot() {
   fi
   xcrun xcresulttool get test-results tests --path "$run/run.xcresult" >"$run/tests.json"
   copy_log "$testBundle" "$run/sandbox.log"
+}
+
+# The photos of the screenshots, from this Mac to the test app's own folder.
+copy_photos() {
+  local there
+  echo "== copying the photos to «${scheme}»"
+  xcrun devicectl device install app --device "$udid" "$products/$product.app" >/dev/null
+  xcrun devicectl device copy to --device "$udid" --domain-type appDataContainer --domain-identifier "$testBundle" \
+    --source "$shotPhotos" --destination Documents/StorePhotos >/dev/null
+  there="$(xcrun devicectl device info files --device "$udid" --domain-type appDataContainer --domain-identifier "$testBundle" \
+    --subdirectory Documents/StorePhotos 2>/dev/null | grep -ciE '\.(jpe?g|png|heic)' || true)"
+  [ "$there" -ge "$(find "$shotPhotos" -type f ! -name '.*' | wc -l)" ] || stop "only $there photos got to the iPhone"
+  echo "   $there photos"
+}
+
+take_shots() {
+  local run="build/shots" name locale
+  [ -f "$shots" ] || stop "there's no $shots"
+  wanted=()
+  if [ ${#locales[@]} -eq 0 ]; then
+    while IFS= read -r name; do locales+=("$name"); done < <(sed -nE 's/.*func test_([A-Za-z_]+)\(\).*/\1/p' "$shots" | tr _ -)
+  fi
+  [ ${#locales[@]} -gt 0 ] || stop "there are no languages in $shots"
+  for locale in "${locales[@]}"; do wanted+=("$(basename "$shots" .swift)/test_${locale//-/_}"); done
+  echo "· the App Store screenshots in ${locales[*]} → $shotsFolder/"
+  if [ -n "$shotPhotos" ]; then
+    [ -d "$shotPhotos" ] || stop "there are no photos in $shotPhotos"
+    git check-ignore -q "$shotsFolder/x" || stop "$shotsFolder/ has to be in .gitignore first: there are real photos in them"
+  fi
+  if [ -z "$go" ]; then echo "This was just the plan: --go takes them."; return; fi
+  ready "$run"
+  rm -rf "$run"
+  mkdir -p "$run"
+  build signed -destination "platform=iOS,id=$udid" -allowProvisioningUpdates
+  if [ -n "$shotPhotos" ]; then copy_photos; fi
+  run_robot "$run"
+  xcrun xcresulttool export attachments --path "$run/run.xcresult" --output-path "$run/attachments" >/dev/null
+  echo "== the screenshots"
+  python3 -B "$here/shots.py" "$run" "$shotsFolder" || stop "not all of them. What the robot did is in $run/run.xcresult"
+  # The recordings are only for finding out what went wrong.
+  rm -rf "$run"
+  echo "   $((SECONDS / 60)) minutes in all"
 }
 
 write_report() {
@@ -280,20 +382,19 @@ case "$mode" in
 
   clean) clean ;;
 
+  settings-back) changed=1; put_back ;;
+
+  shots) take_shots ;;
+
   go)
-    # Its log has the iPhone's ID in it, and its pictures are nobody else's business.
-    git check-ignore -q test-results/x || stop "test-results/ has to be in .gitignore first"
-    free="$(df -m . | awk 'NR == 2 { print $4 }')"
-    if [ "$free" -lt 10240 ]; then stop "there are only $((free / 1024)) GB free, and the recordings of a pass take several: «clean» first"; fi
-    nobody_else
-    take_turn
+    ready test-results
     run="test-results/$(date +%Y-%m-%d-%H%M)"
     [ ! -e "$run" ] || run="$run-$(date +%S)"
     mkdir -p "$run"
-    # Without -allowProvisioningUpdates: the profile that's here covers it, and
-    # nothing gets registered at Apple without asking.
-    build signed -destination "platform=iOS,id=$udid"
+    build signed -destination "platform=iOS,id=$udid" -allowProvisioningUpdates
+    if [ -n "$mayChange" ]; then change_settings; fi
     run_robot "$run"
+    put_back || true
     write_report "$run"
     echo "   $((SECONDS / 60)) minutes in all"
     ;;

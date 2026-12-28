@@ -18,6 +18,13 @@ import UIKit
 enum SandboxStart {
     static let bundleIdentifier = "agu.postprint.pruebas"
 
+    /// Real photos for the App Store screenshots. They aren't in the repo:
+    /// `device-test.sh shots` copies them here from this app's `store.photos`.
+    static nonisolated let storePhotos = URL.documentsDirectory.appendingPathComponent("StorePhotos")
+
+    /// The App Store screenshots go without the iPhone's hour, signal and battery.
+    static var isForTheStore: Bool { ProcessInfo.processInfo.environment["SANDBOX_STORE"] != nil }
+
     static func run() {
         // Starting over erases the app's own data: never in the real app.
         guard Bundle.main.bundleIdentifier == bundleIdentifier else {
@@ -65,7 +72,7 @@ enum SandboxStart {
         // but without its key iOS keeps it inside the test app.
         UserDefaults.standard.removePersistentDomain(forName: SharedFolder.id)
         for folder in [URL.applicationSupportDirectory, .cachesDirectory, .documentsDirectory, .temporaryDirectory] {
-            for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name != DeviceTestLog.fileName {
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name != DeviceTestLog.fileName && name != storePhotos.lastPathComponent {
                 do {
                     try FileManager.default.removeItem(at: folder.appendingPathComponent(name))
                 } catch {

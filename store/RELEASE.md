@@ -57,14 +57,14 @@
 
 ## 4. Screenshots
 
-- ⬜ Demo mode and demo content (rights checked)
-- ⬜ Capture UI test runs on the iPhone
-- ⬜ Koubou template and captions
+- ✅ Demo content: 14 invented posts in each of the 8 languages, public-domain paintings and the user's own photos. Usernames free on X on 2026-12-28. Pictures and licences in `~/Pictures/Postprint capturas/`, out of the repo
+- ⏳ Robot (`device-test.sh shots`, [`StoreShots.swift`](../ios/PostprintUITests/StoreShots.swift)): written, not run yet. 👉 Needs a yes for that iPhone
+- ⬜ Workshop with Apple's frame and the captions, then `compose.sh`, as in Warket
 - ⬜ Validated and uploaded
 
 ## 5. Build and submit
 
-- ⬜ Final testing on the iPhone (by you): the list is in [`TESTS.md`](../TESTS.md)
+- ✅ Final testing on the iPhone (2026-12-28): [`TESTS.md`](../TESTS.md)
 - ⬜ Archive and upload
 - ⬜ TestFlight check
 - ⬜ Review notes
@@ -83,3 +83,4 @@
 - 2026-12-23: copy in 8 locales, privacy policy and support page written. Nothing sent to Apple, nothing published.
 - 2026-12-23: general review, 13 fixes (saving before deleting, repeated posts, posts that came out cut, the first reading, privacy page, accessibility). Checked on the Mac only. On the iPhone, look first at how long the first reading takes after installing.
 - 2026-12-24: the repo is public (the user). Every test, on the Mac and on the iPhone, is now in `TESTS.md`; the next session runs them. Fixed on the way: the "Getting ready to read" note covered the button of the first screen.
+- 2026-12-28: MIT licence, everything merged to `main`. Screenshots start on `feat/postprint-capturas`, with the user's changes: realistic posts, meme pictures, the Home Screen widget, a minimalist style with strong captions, and Apple's frame. The new posts showed a fault of the app, fixed: in German and French, a line could start with the closing quotation mark of the one before.

@@ -117,6 +117,5 @@ Lo que no es mío sigue con sus propias condiciones, y la MIT no lo cubre:
 - **Fuentes Inter y JetBrains Mono:** OFL, junto a sus archivos.
 - **Datos de los emojis** (`ios/App/Emojis.txt`): licencia de Unicode, junto al archivo.
 - **Insignias de verificado de X** (`ios/App/Badges/`, `workshop/badges/`): son marcas de X Corp.
-- **Posts de ejemplo del taller** (`workshop/samples.js`, `workshop/media/`): sus textos y fotos son de quienes los publicaron.
 
 Postprint no está afiliada a X.

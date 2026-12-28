@@ -29,6 +29,9 @@ struct RescueView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.wall(dark: dark))
         .buttonStyle(.plain)
+        #if APP_SANDBOX
+        .statusBarHidden(SandboxStart.isForTheStore)
+        #endif
         .task { await rescue.start(saved: posts) }
         // A long search would stop when the screen turns off.
         .onChange(of: rescue.stage) { _, stage in UIApplication.shared.isIdleTimerDisabled = stage == .looking }

@@ -31,6 +31,10 @@
     ],
     "mayLookAt": []
   },
+  "store": {
+    "folder": "store/screenshots/raw",
+    "photos": "~/Pictures/Postprint capturas/iphone"
+  },
   "macChecks": {
     "leaveOut": [
       "ios/App/App.swift",

@@ -1,0 +1,95 @@
+#if APP_SANDBOX
+import SwiftData
+import SwiftUI
+
+/// The world of the App Store screenshots: the wall of someone who has used the app
+/// for months (`store`), and the same posts still among the screenshots of someone
+/// who has just installed it (`storeFirst`). Always the same, in each language.
+@MainActor
+enum SandboxStore {
+    /// The app's own, unless the Mac checks ask for another.
+    static var language: String { ProcessInfo.processInfo.environment["SANDBOX_LANGUAGE"] ?? Bundle.main.preferredLocalizations.first ?? "en" }
+    private static var voice: SandboxStorePost.Voice { SandboxStorePost.voice(language) }
+
+    typealias Role = SandboxStorePost.Role
+
+    private static let pictures: [Role: String] = [
+        .selfie: "courbet.jpg", .cats: "gatos.jpg", .friday: "perro.jpg", .plans: "ducreux.jpg", .coffee: "cafe.jpg", .cat: "gato.jpg", .sky: "cielo.jpg",
+    ]
+
+    /// The wall, newest first. What each one chose for it: nil follows the iPhone.
+    private static let wall: [(role: Role, style: PostStyle, isDark: Bool?)] = [
+        (.selfie, .classic, nil), (.focus, .poster, true), (.group, .classic, nil), (.cat, .classic, nil), (.friday, .classic, true), (.worries, .poster, nil),
+        (.toast, .mono, nil), (.sky, .poster, nil), (.long, .classic, nil), (.cats, .classic, nil), (.hardware, .classic, true), (.coffee, .classic, nil),
+        (.plans, .classic, nil), (.accordion, .poster, nil),
+    ]
+
+    /// Among the screenshots, what isn't a post too.
+    static var library: [(id: String, capture: SandboxCapture)] {
+        let found: [Role] = [.selfie, .toast, .cats, .friday, .group, .sky, .worries, .coffee, .focus, .plans, .hardware, .cat, .long, .accordion]
+        let posts = found.map { ($0.rawValue, capture($0)) }
+        return Array(posts.prefix(3)) + SandboxCapture.others + posts.dropFirst(3)
+    }
+
+    static func capture(_ role: Role) -> SandboxCapture {
+        let voice = voice
+        guard let post = voice.posts.first(where: { $0.role == role }) else { fatalError("[sandbox] there's no «\(role)» in \(language)") }
+        let who = voice.people[post.author]
+        return SandboxCapture(
+            author: .init(name: who.name, handle: who.handle, hue: 0, picture: "cara-\(post.author + 1).jpg"),
+            text: post.text, picture: pictures[role], title: voice.title, date: voice.date
+        )
+    }
+
+    static func fillWall(in store: ModelContext, but last: String?, from day: Date) throws {
+        for (i, one) in wall.enumerated() where one.role.rawValue != last {
+            let post = Post(capture(one.role).reading, date: day.addingTimeInterval(-86_400 - 3600 * Double(i)))
+            (post.style, post.dark) = (one.style, one.isDark)
+            store.insert(post)
+        }
+        try store.save()
+    }
+
+    /// For the widgets, as the app leaves it for them.
+    static func tweet(_ role: Role) -> Shelf.Tweet {
+        let reading = capture(role).reading, chosen = wall.first { $0.role == role }!
+        return .init(text: reading.text, name: reading.name, handle: reading.handle, avatar: reading.avatar?.encoded(as: .png), style: chosen.style.rawValue, dark: chosen.isDark, date: .distantPast)
+    }
+}
+
+/// A Home Screen with two of the app's widgets, that the robot can't have: the test app
+/// goes without them. What's in each one is the widget's own code (`WidgetTweet`), in
+/// the sizes and places of an iPhone 13. No other app in it.
+struct SandboxHomeScreen: View {
+    private static let left: CGFloat = 26, top: CGFloat = 77, row: CGFloat = 98, column = (338 - 60) / CGFloat(3)
+
+    @Environment(\.colorScheme) private var scheme
+    @SavedLook private var look
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear.overlay { if let picture = SandboxCapture.stored("fondo.jpg") { Image(uiImage: picture).resizable().scaledToFill() } }
+            widget(SandboxStore.tweet(.focus), CGSize(width: 338, height: 354)).offset(x: Self.left, y: Self.top)
+            widget(SandboxStore.tweet(.worries), CGSize(width: 158, height: 158)).offset(x: Self.left, y: Self.top + 4 * Self.row)
+            if let icon = SandboxCapture.stored("icono.png") {
+                VStack(spacing: 5) {
+                    Image(uiImage: icon).resizable().frame(width: 60, height: 60)
+                    Text(verbatim: "Postprint").font(.system(size: 12)).foregroundStyle(.white).fixedSize()
+                }
+                .frame(width: 60)
+                .offset(x: Self.left + 2 * Self.column, y: Self.top + 4 * Self.row)
+            }
+        }
+        .ignoresSafeArea()
+        .statusBarHidden()
+    }
+
+    /// As `TurnView` in `Extensions/Widgets`.
+    private func widget(_ tweet: Shelf.Tweet, _ size: CGSize) -> some View {
+        let dark = tweet.dark ?? (scheme == .dark)
+        return WidgetTweet(tweet: tweet, space: .init(size: CGSize(width: size.width - 32, height: size.height - 32)), dark: dark, look: look)
+            .frame(width: size.width, height: size.height)
+            .background(dark ? Color.black : .white, in: .rect(cornerRadius: 24, style: .continuous))
+    }
+}
+#endif

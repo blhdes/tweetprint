@@ -59,6 +59,9 @@ struct PhraseView: View {
         .allowsHitTesting(stage == .choosing)
         .presentationBackground(.clear)
         .ownLook(dark: post.dark)   // for the clock
+        #if APP_SANDBOX
+        .statusBarHidden(SandboxStart.isForTheStore)
+        #endif
         .onAppear { withAnimation(.easeOut(duration: 0.3)) { stage = .choosing } }
     }
 

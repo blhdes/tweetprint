@@ -18,3 +18,6 @@ __pycache__/
 # The robot: builds, and runs with pictures of the iPhone and its ID in them
 /build
 /test-results
+# The App Store screenshots: there are photos in them that aren't of the repo
+/store/screenshots/raw/
+/store/screenshots/final/

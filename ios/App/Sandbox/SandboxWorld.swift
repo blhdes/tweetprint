@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 /// - `SANDBOX_READER`: `8x2`, the next two pictures take eight seconds more to be read.
 /// - `SANDBOX_ERRAND`: opened with «Clean the last screenshot».
 /// - `SANDBOX_SHARE`: a picture's name, to open the share menu's screen with it.
+/// - `SANDBOX_HOME`: over the app, a Home Screen with its widgets (`SandboxHomeScreen`).
 @MainActor
 enum SandboxWorld {
     struct Report: Encodable {
@@ -59,7 +60,12 @@ enum SandboxWorld {
         do {
             try FileManager.default.createDirectory(at: .applicationSupportDirectory.appending(path: "shared"), withIntermediateDirectories: true)
             let saved = try recipe.map(Saved.init(recipe:)) ?? Saved.last()
-            if recipe != nil { try fillWall(saved.recipe) }
+            if recipe == "store" {
+                // The last screenshot isn't on the wall yet.
+                try SandboxStore.fillWall(in: door().mainContext, but: orders["SANDBOX_LAST"], from: day)
+            } else if recipe != nil {
+                try fillWall(saved.recipe)
+            }
             fillLibrary(saved, access: orders["SANDBOX_ACCESS"], last: orders["SANDBOX_LAST"])
             report.recipe = recipe ?? "last time"
         } catch {
@@ -78,6 +84,7 @@ enum SandboxWorld {
         if let wait = orders["SANDBOX_READER"] { slowDown(wait) }
         if orders["SANDBOX_ERRAND"] != nil { Errand.shared.cleanLast = true }
         if let id = orders["SANDBOX_SHARE"] { openShareScreen(with: id) }
+        if orders["SANDBOX_HOME"] != nil { SandboxScreen.cover { _ in UIHostingController(rootView: SandboxHomeScreen()) } }
         refresh()
     }
 
@@ -147,6 +154,7 @@ enum SandboxWorld {
 
     static func capture(_ id: String) -> SandboxCapture {
         if id == "paisaje" { return SandboxCapture(kind: .camera) }
+        if let role = SandboxStorePost.Role(rawValue: id) { return SandboxStore.capture(role) }
         guard let found = (SandboxCapture.named + SandboxCapture.others).first(where: { $0.id == id }) else { fatalError("[sandbox] there's no picture called «\(id)»") }
         return found.capture
     }
@@ -155,7 +163,7 @@ enum SandboxWorld {
     private static func posts(_ recipe: String) -> [SandboxCapture] {
         let some = ["colores", "foto", "corto", "horas", "solofoto-a", "verificada", "oscuro", "largo"].map(capture)
         return switch recipe {
-        case "normal", "many", "nothing": []
+        case "normal", "many", "nothing", "store", "storeFirst": []
         case "six": Array(some.prefix(6))
         case "wall": some
         case "full": (0..<300).map(SandboxCapture.filler)
@@ -167,6 +175,7 @@ enum SandboxWorld {
         var all: [(id: String, capture: SandboxCapture, isInCloud: Bool)] = []
         switch recipe {
         case "nothing": break
+        case "store", "storeFirst": all = SandboxStore.library.map { ($0.id, $0.capture, false) }
         case "many":
             // One post in five, and the rest nothing to do with it.
             for i in 0..<160 {

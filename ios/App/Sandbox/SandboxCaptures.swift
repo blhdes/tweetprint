@@ -12,6 +12,8 @@ nonisolated struct SandboxCapture: Sendable {
         let name: String, handle: String
         /// From 0 to 1, for the color of the picture.
         let hue: CGFloat
+        /// A real picture instead, by its file in `SandboxStart.storePhotos`.
+        var picture: String?
         static let first = Author(name: "Nombre de ejemplo", handle: "ejemplo1", hue: 0.08)
         static let second = Author(name: "Otra persona", handle: "ejemplo2", hue: 0.5)
         static let third = Author(name: "Ángela Muñoz", handle: "ejemplo3", hue: 0.75)
@@ -34,6 +36,10 @@ nonisolated struct SandboxCapture: Sendable {
     /// The photo goes on below the screen, down to the box to answer. The date can't be seen.
     var isTall = false
     var quote: Quote?
+    /// A real photo, by its file in `SandboxStart.storePhotos`. Only for the App Store.
+    var picture: String?
+    /// What X writes around it, in the language of the iPhone.
+    var title = "Post", date = "18:42 · 23 dic 2026 · 48 mil visualizaciones"
 
     // MARK: - The ones the list asks for
 
@@ -125,7 +131,7 @@ nonisolated struct SandboxCapture: Sendable {
 
     private func drawPage() {
         write("18:42", 40, 22, 17, .semibold)
-        write("Post", 183, 60, 17, .bold)
+        write(title, 183, 60, 17, .bold)
         Self.face(author, in: CGRect(x: 16, y: 96, width: 40, height: 40))
         let end = write(author.name, 64, 97, 16, .bold)
         drawBadge(at: end.x + 3, 98.5)
@@ -141,8 +147,9 @@ nonisolated struct SandboxCapture: Sendable {
         if !text.isEmpty { y = write(text, 16, y, 17).y + 12 }
         if isTall { return drawTallPhoto(from: y) }
         if !photos.isEmpty { y = drawPhotos(at: y) + 12 }
+        if let picture = Self.stored(picture) { y = draw(picture, at: y) + 12 }
         if let quote { y = draw(quote, at: y) + 12 }
-        write("18:42 · 23 dic 2026 · 48 mil visualizaciones", 16, y + 2, 15, color: dim)
+        write(date, 16, y + 2, 15, color: dim)
         for (i, count) in ["312", "1.204", "9.871", "540"].enumerated() { write(count, 16 + CGFloat(i) * 110, y + 48, 14, color: dim) }
         // Someone's answer, that must not come in.
         guard y < 640 else { return }
@@ -209,6 +216,31 @@ nonisolated struct SandboxCapture: Sendable {
         for x in stride(from: CGFloat(30), to: 380, by: 80) { fill(CGRect(x: x, y: 800, width: 20, height: 18), ink, radius: 5) }
     }
 
+    /// Whole, as X shows one alone, unless it's too tall for the page. Gives back where it ends.
+    private func draw(_ picture: UIImage, at y: CGFloat) -> CGFloat {
+        let box = CGRect(x: 16, y: y, width: 370, height: min(370 * picture.size.height / picture.size.width, 480))
+        let context = UIGraphicsGetCurrentContext()!
+        context.saveGState()
+        UIBezierPath(roundedRect: box, cornerRadius: 16).addClip()
+        Self.fill(box, with: picture)
+        context.restoreGState()
+        return box.maxY
+    }
+
+    private static func fill(_ box: CGRect, with picture: UIImage) {
+        let scale = max(box.width / picture.size.width, box.height / picture.size.height)
+        let size = CGSize(width: picture.size.width * scale, height: picture.size.height * scale)
+        picture.draw(in: CGRect(x: box.midX - size.width / 2, y: box.midY - size.height / 2, width: size.width, height: size.height))
+    }
+
+    /// Without it, the App Store screenshots would be wrong: better to stop.
+    static func stored(_ name: String?) -> UIImage? {
+        guard let name else { return nil }
+        let file = SandboxStart.storePhotos.appending(path: name)
+        guard let picture = UIImage(contentsOfFile: file.path) else { fatalError("[sandbox] «\(name)» isn't in \(SandboxStart.storePhotos.path)") }
+        return picture
+    }
+
     private func draw(_ quote: Quote, at y: CGFloat) -> CGFloat {
         Self.face(quote.author, in: CGRect(x: 28, y: y + 12, width: 20, height: 20))
         let end = write(quote.author.name, 54, y + 12, 15, .bold)
@@ -245,6 +277,13 @@ nonisolated struct SandboxCapture: Sendable {
 
     /// Someone's round picture.
     static func face(_ author: Author, in box: CGRect) {
+        if let picture = stored(author.picture) {
+            let context = UIGraphicsGetCurrentContext()!
+            context.saveGState()
+            UIBezierPath(ovalIn: box).addClip()
+            fill(box, with: picture)
+            return context.restoreGState()
+        }
         UIColor(hue: author.hue, saturation: 0.6, brightness: 0.5, alpha: 1).setFill()
         UIBezierPath(ovalIn: box).fill()
         UIColor(hue: author.hue, saturation: 0.2, brightness: 0.95, alpha: 1).setFill()
@@ -289,6 +328,7 @@ nonisolated struct SandboxCapture: Sendable {
         var reading = Reading(text: text, name: author.name, handle: author.handle, badge: badge)
         reading.avatar = picture(CGSize(width: 120, height: 120)) { Self.face(author, in: $0) }
         if let photo = photos.first { reading.photo = picture(CGSize(width: 1080, height: 670)) { Self.landscape(photo, in: $0) } }
+        if let photo = Self.stored(self.picture) { reading.photo = photo.cgImage }
         return reading
     }
 }
