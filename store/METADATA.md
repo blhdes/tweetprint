@@ -29,7 +29,7 @@ PARA COMPARTIR O PARA IMPRIMIR
 • Un vídeo corto que va de la captura a la imagen limpia.
 
 SIEMPRE A MANO
-Comparte una captura directamente con Postprint. Limpia la última con Siri, el botón de acción o el centro de control. Y pon tu muro en la pantalla de inicio o en la de bloqueo: el widget muestra un post distinto cada pocas horas, siempre entero.
+Comparte una captura directamente con Postprint. Limpia la última con Siri, el botón de acción o el centro de control. Y pon tu muro en la pantalla de inicio: el widget muestra un post distinto cada media hora, siempre entero.
 
 SE QUEDA EN TU IPHONE
 Todo se lee en tu iPhone, sin internet. Sin cuenta, sin anuncios, sin rastreo.
@@ -65,7 +65,7 @@ TO SHARE OR TO PRINT
 • A short video that goes from the screenshot to the clean image.
 
 ALWAYS AT HAND
-Share a screenshot straight to Postprint. Clean the last one with Siri, the Action button or Control Center. And put your wall on the Home Screen or the Lock Screen: the widget shows a different post every few hours, always whole.
+Share a screenshot straight to Postprint. Clean the last one with Siri, the Action button or Control Center. And put your wall on the Home Screen: the widget shows a different post every half hour, always whole.
 
 IT STAYS ON YOUR IPHONE
 Everything is read on your iPhone, without internet. No account, no ads, no tracking.
@@ -101,7 +101,7 @@ ZUM TEILEN ODER ZUM DRUCKEN
 • Ein kurzes Video vom Screenshot bis zum klaren Bild.
 
 IMMER ZUR HAND
-Teile einen Screenshot direkt mit Postprint. Säubere den letzten mit Siri, der Aktionstaste oder im Kontrollzentrum. Und bring deine Wand auf den Home-Bildschirm oder den Sperrbildschirm: Das Widget zeigt alle paar Stunden einen anderen Post, immer ganz.
+Teile einen Screenshot direkt mit Postprint. Säubere den letzten mit Siri, der Aktionstaste oder im Kontrollzentrum. Und bring deine Wand auf den Home-Bildschirm: Das Widget zeigt jede halbe Stunde einen anderen Post, immer ganz.
 
 ES BLEIBT AUF DEINEM IPHONE
 Alles wird auf deinem iPhone gelesen, ohne Internet. Kein Account, keine Werbung, kein Tracking.
@@ -137,7 +137,7 @@ Classic, Poster et Mono, en clair ou en sombre. Quatre polices, et une couleur p
 • Une courte vidéo qui va de la capture à l’image épurée.
 
 TOUJOURS SOUS LA MAIN
-Partagez une capture directement avec Postprint. Nettoyez la dernière avec Siri, le bouton Action ou le centre de contrôle. Et placez votre mur sur l’écran d’accueil ou l’écran verrouillé : le widget montre un post différent toutes les quelques heures, toujours en entier.
+Partagez une capture directement avec Postprint. Nettoyez la dernière avec Siri, le bouton Action ou le centre de contrôle. Et placez votre mur sur l’écran d’accueil : le widget montre un post différent toutes les demi-heures, toujours en entier.
 
 TOUT RESTE SUR VOTRE IPHONE
 Tout est lu sur votre iPhone, sans internet. Pas de compte, pas de publicité, pas de suivi.
@@ -173,7 +173,7 @@ DA CONDIVIDERE O DA STAMPARE
 • Un breve video che va dallo screenshot all’immagine pulita.
 
 SEMPRE A PORTATA DI MANO
-Condividi uno screenshot direttamente con Postprint. Pulisci l’ultimo con Siri, il tasto Azione o il Centro di Controllo. E metti il tuo muro nella schermata Home o nella schermata di blocco: il widget mostra un post diverso ogni poche ore, sempre per intero.
+Condividi uno screenshot direttamente con Postprint. Pulisci l’ultimo con Siri, il tasto Azione o il Centro di Controllo. E metti il tuo muro nella schermata Home: il widget mostra un post diverso ogni mezz’ora, sempre per intero.
 
 RESTA SUL TUO IPHONE
 Tutto viene letto sul tuo iPhone, senza internet. Nessun account, nessuna pubblicità, nessun tracciamento.
@@ -209,7 +209,7 @@ Classic、Poster、Mono。ライトとダーク。フォントは4種類。ハ�
 • スクリーンショットがきれいな画像になるまでの短い動画。
 
 いつでも手元に
-スクリーンショットをPostprintに直接共有。最後の1枚は、Siri、アクションボタン、コントロールセンターからきれいにできます。ホーム画面やロック画面のウィジェットには、数時間ごとに違う投稿が、いつも全文で表示されます。
+スクリーンショットをPostprintに直接共有。最後の1枚は、Siri、アクションボタン、コントロールセンターからきれいにできます。ホーム画面のウィジェットには、30分ごとに違う投稿が、いつも全文で表示されます。
 
 データはiPhoneの中だけ
 読み取りはすべてiPhoneの中で、インターネットなしで行われます。アカウントも、広告も、トラッキングもありません。
@@ -245,7 +245,7 @@ PARA COMPARTILHAR OU IMPRIMIR
 • Um vídeo curto que vai da captura à imagem limpa.
 
 SEMPRE À MÃO
-Compartilhe uma captura direto com o Postprint. Limpe a última com a Siri, o botão de Ação ou a Central de Controle. E coloque o seu mural na Tela de Início ou na Tela Bloqueada: o widget mostra um post diferente a cada poucas horas, sempre inteiro.
+Compartilhe uma captura direto com o Postprint. Limpe a última com a Siri, o botão de Ação ou a Central de Controle. E coloque o seu mural na Tela de Início: o widget mostra um post diferente a cada meia hora, sempre inteiro.
 
 FICA NO SEU IPHONE
 Tudo é lido no seu iPhone, sem internet. Sem conta, sem anúncios, sem rastreamento.
@@ -281,7 +281,7 @@ Classic、Poster 和 Mono，浅色或深色。四种字体，还可以为话题�
 • 一段从截屏变成简洁图片的短视频。
 
 随手可用
-把截屏直接分享给 Postprint。用 Siri、操作按钮或控制中心清理最近的一张。还可以把你的墙放到主屏幕或锁定屏幕：小组件每隔几小时显示一条不同的帖子，始终完整。
+把截屏直接分享给 Postprint。用 Siri、操作按钮或控制中心清理最近的一张。还可以把你的墙放到主屏幕：小组件每半小时显示一条不同的帖子，始终完整。
 
 只留在你的 iPhone 上
 所有识别都在你的 iPhone 上完成，无需联网。没有账户，没有广告，没有跟踪。
