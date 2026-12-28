@@ -112,6 +112,13 @@ final class StoreShots: SandboxCase {
             try startSearch()
             try waitForSearchToEnd()
         }
+        // Which ones: the picture only shows the first six.
+        var read: Set<String> = []
+        for _ in 0..<5 {
+            read.formUnion(app.buttons.allElementsBoundByIndex.map(\.label).filter { $0.count > 12 })
+            app.swipeUp()
+        }
+        print("[shots] \(locale) found \(read.count): \(read.sorted().map { $0.prefix(48) })")
 
         for half in ["light", "dark"] {
             try shot(half == "dark" ? "split-dark" : "split", orders: ["SPLIT": half], wait: 2) {

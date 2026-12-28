@@ -169,6 +169,7 @@ nonisolated struct SandboxCapture: Sendable {
         drawInLine(.init(name: "Quien contesta", handle: "ejemplo9", hue: 0.9), "Yo ni lo intento, la verdad.", at: y + 100)
     }
 
+    /// Counts under a thousand: from there on, each language writes them its own way.
     /// The button to follow, the counts with their symbols (Apple's), the answers and the box for one more.
     private func draw(_ around: Around, at y: CGFloat) {
         let label = around.follow as NSString, font: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 15, weight: .bold)]
@@ -176,13 +177,13 @@ nonisolated struct SandboxCapture: Sendable {
         fill(CGRect(x: 386 - width, y: 99, width: width, height: 34), ink, radius: 17)
         write(around.follow, 386 - width + 16, 107, 15, .bold, color: isDark ? .black : .white)
         write(date, 16, y + 2, 15, color: dim)
-        for (i, one) in [("bubble.left", "312"), ("arrow.2.squarepath", "1,2k"), ("heart", "9,8k"), ("bookmark", "540")].enumerated() {
+        for (i, one) in [("bubble.left", "312"), ("arrow.2.squarepath", "86"), ("heart", "940"), ("bookmark", "540")].enumerated() {
             let x = 16 + CGFloat(i) * 98
             UIImage(systemName: one.0, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16))?.withTintColor(dim, renderingMode: .alwaysOriginal).draw(at: CGPoint(x: x, y: y + 42))
             write(one.1, x + 27, y + 44, 14, color: dim)
         }
         var next = y + 88
-        for reply in around.replies where next < 705 { next = drawInLine(reply.author, reply.text, at: next, counts: ["2", "8", "146", "3,1k"]) + 12 }
+        for reply in around.replies where next < 705 { next = drawInLine(reply.author, reply.text, at: next, counts: ["2", "8", "46", "310"]) + 12 }
         (isDark ? UIColor.black : .white).setFill()
         UIRectFill(CGRect(x: 0, y: 770, width: 402, height: 104))
         fill(CGRect(x: 16, y: 782, width: 370, height: 38), isDark ? Self.rgb(32, 35, 39) : Self.rgb(239, 243, 244), radius: 19)

@@ -80,10 +80,37 @@ enum SandboxStore {
 /// of the front page (`workshop/home.html`, first=finger). The app does it by itself, all at
 /// once, so this is only to tell it in one picture.
 struct SandboxSplitScreen: View {
-    private let half: CGFloat = 0.46, bar: CGFloat = 3
+    private static let bar: CGFloat = 3
     let before: UIImage, after: UIImage
+    /// Where the bar is, as a part of the width.
+    private let half: CGFloat
 
-    init(dark: Bool) { (before, after) = SandboxStore.beforeAndAfter(dark: dark) }
+    init(dark: Bool) {
+        (before, after) = SandboxStore.beforeAndAfter(dark: dark)
+        half = Self.quietest(after)
+    }
+
+    /// The place to the left of the title where the bar covers the fewest letters:
+    /// the words fall differently in each language.
+    private static func quietest(_ clean: UIImage) -> CGFloat {
+        guard let image = clean.cgImage, let map = PixelMap(image) else { return 0.45 }
+        let point = CGFloat(image.width) / clean.size.width
+        func ink(_ y: Int, _ columns: some Sequence<Int>) -> Int { columns.reduce(0) { $0 + (map.isInk($1, y) ? 1 : 0) } }
+        // The author and the words: from under the title to the picture, the first row that's nearly full.
+        let across = Array(stride(from: Int(24 * point), to: Int(376 * point), by: 4))
+        var end = Int(96 * point)
+        while end < Int(400 * point), ink(end, across) * 10 < across.count * 7 { end += 1 }
+
+        var best: CGFloat = 180, fewest = Int.max
+        // From the middle to the left: between equals, the nearest to the middle.
+        for place in stride(from: CGFloat(180), through: 150, by: -0.5) {
+            let columns = Int((place - bar / 2 - 1) * point)...Int((place + bar / 2 + 1) * point)
+            var covered = 0
+            for y in Int(96 * point)..<end where ink(y, columns) > 0 { covered += 1 }
+            if covered < fewest { (best, fewest) = (place, covered) }
+        }
+        return best / clean.size.width
+    }
 
     var body: some View {
         GeometryReader { screen in
@@ -91,7 +118,7 @@ struct SandboxSplitScreen: View {
             ZStack(alignment: .topLeading) {
                 page(before, width)
                 page(after, width).mask(alignment: .leading) { Rectangle().frame(width: width * half) }
-                Rectangle().fill(.black).frame(width: bar).offset(x: width * half - bar / 2)
+                Rectangle().fill(.black).frame(width: Self.bar).offset(x: width * half - Self.bar / 2)
             }
         }
         .background(.white)

@@ -207,7 +207,7 @@ nonisolated struct SandboxStorePost: Sendable {
             ],
             phrase: "Quasi niente è rotto, è solo che qualcuno si è spaventato e ha smesso di toccarlo.",
             title: "Post", date: "18:42 · 23 dic 2026 · 48.200 visualizzazioni",
-            follow: "Segui", answer: "Posta la tua risposta", replies: ["la mia lo fa sempre, secondo me apposta", "io in ogni videochiamata"]
+            follow: "Segui", answer: "Posta la tua risposta", replies: ["la mia lo fa sempre, apposta", "io in ogni videochiamata"]
         ),
         "pt-BR": Voice(
             people: [
