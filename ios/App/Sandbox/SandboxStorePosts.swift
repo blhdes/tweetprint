@@ -247,7 +247,7 @@ nonisolated struct SandboxStorePost: Sendable {
         "ja": Voice(
             people: [
                 ("のら", "nora_ima_muri"), ("だい", "dai_janaihou"), ("てお", "teo_wifi_nashi"), ("ゆい", "yui_daitai"), ("佐藤", "chiisai_sato3"), ("みら", "mira_to_soup"),
-                ("かる", "karu_tabun"), ("アナ", "ana_okuremasu"), ("3年2組", "kumi_3_2_group"), ("おり🌱", "ori_shokubutsu"),
+                ("かる", "karudatabun"), ("アナ", "ana_okuremasu"), ("3年2組", "kumi_3_2_group"), ("おり🌱", "ori_shokubutsu"),
             ],
             posts: [
                 .init(.selfie, 3, "昼ごはん撮ろうとしてカメラ開いたら、インカメだった"),
