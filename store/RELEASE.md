@@ -60,9 +60,11 @@
 
 - ✅ Demo content: 14 invented posts in each of the 8 languages, public-domain paintings and the user's own photos. Usernames free on X on 2026-12-28. Pictures and licences in `~/Pictures/Postprint capturas/`, out of the repo
 - ✅ Robot (`device-test.sh shots`, [`StoreShots.swift`](../ios/PostprintUITests/StoreShots.swift)): run on 2026-12-28, 17 captures in each of the 8 languages, all looked at
-- ⏳ Workshop, in Spanish first (the user): [`compose/workshop.html`](screenshots/compose/workshop.html), published privately. 👉 The user picks pictures, order, captions and look, and pastes the line back
-- ⬜ That line into `DEFAULTS`, the captions of the other 7 languages, and `compose.sh` with Apple's frame, as in Warket
-- ⬜ Validated and uploaded
+- ✅ Workshop, in Spanish first (the user): [`compose/workshop.html`](screenshots/compose/workshop.html). Chosen on 2026-12-28, as proposed: nine pictures, the first on black, Inter, hook captions. It's `DEFAULTS` in [`shots.js`](screenshots/compose/shots.js)
+- ✅ The captions of the other 7 languages and Apple's frame: `store/screenshots/compose/compose.sh` leaves nine in each language at 1206 × 2622 in `store/screenshots/final/`, out of git
+- ⚠️ X's blue badge is in them (asked for by the user). If Apple refuses it: empty `SandboxStore.verified`, take them again (`device-test.sh shots --go`), compose and send again
+- ✅ Size and transparency checked by `compose.sh`
+- ⬜ Uploaded
 
 ## 5. Build and submit
 

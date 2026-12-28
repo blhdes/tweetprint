@@ -51,6 +51,40 @@ export const CAPTIONS = {
   },
 };
 
+// The other languages of the listing, with the user's choice for Spanish (2026-12-28) told in
+// each one's own way, not word by word. German keeps its capitals. «Wall» is the app's word.
+export const LOCALES = {
+  "es-ES": {},
+  "en-US": { captions: {
+    split: "what they said. / nothing else.", wall: "all together / on your wall", widget: "always / in sight", found: "already in your / screenshots",
+    poster: "say it / big", phrase: "keep just / one line", share: "ready / to share", look: "your font, / your color", several: "several posts, / one carousel",
+  } },
+  "de-DE": { lower: false, captions: {
+    split: "Nur der Post. / Sonst nichts.", wall: "Alles zusammen / auf deiner Wand", widget: "Immer / im Blick", found: "Schon in deinen / Screenshots",
+    poster: "Sag es / in groß", phrase: "Nur der Satz, / der zählt", share: "Bereit / zum Teilen", look: "Deine Schrift, / deine Farbe", several: "Mehrere Posts, / ein Karussell",
+  } },
+  "fr-FR": { captions: {
+    split: "le post. / rien d’autre.", wall: "tout réuni / sur votre mur", widget: "toujours / sous les yeux", found: "déjà dans / vos captures",
+    poster: "dites-le / en grand", phrase: "ne gardez / qu’une phrase", share: "prêt / à partager", look: "votre police, / votre couleur", several: "plusieurs posts, / un carrousel",
+  } },
+  "it": { captions: {
+    split: "solo il post. / nient’altro.", wall: "tutto insieme / sul tuo muro", widget: "sempre / in vista", found: "già nei tuoi / screenshot",
+    poster: "dillo / in grande", phrase: "tieni solo / una frase", share: "pronto da / condividere", look: "il tuo font, / il tuo colore", several: "tanti post, / un carosello",
+  } },
+  "pt-BR": { captions: {
+    split: "só o post. / nada mais.", wall: "tudo junto / no seu mural", widget: "sempre / à vista", found: "já estão nas / suas capturas",
+    poster: "em letras / garrafais", phrase: "fique só com / uma frase", share: "pronto para / compartilhar", look: "sua fonte, / sua cor", several: "vários posts, / um carrossel",
+  } },
+  "ja": { captions: {
+    split: "残るのは / 投稿だけ", wall: "ぜんぶ / ウォールに", widget: "いつも / 目に入る", found: "もうスクショの / 中にある",
+    poster: "言葉を / 大きく", phrase: "ひとことだけ / 残す", share: "すぐに / 共有できる", look: "好きな書体と / 好きな色で", several: "複数の投稿を / カルーセルに",
+  } },
+  "zh-Hans": { captions: {
+    split: "只留下 / 帖子本身", wall: "全都在 / 你的墙上", widget: "抬眼 / 就能看到", found: "早就在 / 你的截屏里",
+    poster: "把话 / 放大", phrase: "只留 / 一句话", share: "随时 / 可以分享", look: "你的字体 / 你的颜色", several: "多条帖子 / 一组轮播图",
+  } },
+};
+
 // Letter spacing that suits each typeface at this size, in em.
 export const FONTS = { Inter: -0.035, "Instrument Serif": -0.015, Newsreader: -0.025 };
 

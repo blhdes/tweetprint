@@ -9,8 +9,10 @@
 .shot * { margin: 0; box-sizing: border-box; }
 .shot h1 {
   position: absolute; inset-inline: var(--side) 2cqw; display: flex; align-items: center;
-  font: var(--weight) calc(var(--size) * 1cqh) / 1.05 var(--font), sans-serif; letter-spacing: var(--spacing);
+  font: var(--weight) calc(var(--size) * 1cqh) / 1.05 var(--font), "Noto Sans JP", sans-serif; letter-spacing: var(--spacing);
 }
+.shot h1:lang(ja), .shot h1:lang(zh) { letter-spacing: 0; font-size: calc(var(--size) * .88cqh); line-height: 1.2; }
+.shot h1:lang(zh) { font-family: var(--font), "Noto Sans SC", sans-serif; }
 .shot[data-align="center"] h1 { inset-inline: 2cqw; justify-content: center; text-align: center; }
 .shot .phone { position: absolute; left: 50%; translate: -50% 0; }
 .shot .phone[data-frame="plain"] { background: #0b0b0c; border-radius: 14.6% / 6.96%; }
