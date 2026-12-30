@@ -121,9 +121,10 @@ Además:
 - [x] **32** 🤖 «Para imprimir» da una hoja A4.
 - [x] **33** 📸 «Vídeo, de la captura a la imagen» dura de 5 a 11 segundos y acaba con el post entero.
 - [x] **34** 🤖 Elige «Oscuro» en ese menú y comparte. La imagen sale oscura.
-- [x] **35** 🤖 En el muro, mantén pulsado un post → «Seleccionar varios», elige tres y compártelos. «Carrusel» da tres imágenes en orden. «Juntos, para imprimir», una hoja A4 con las tres.
+- [ ] **35** 🤖 En el muro, mantén pulsado un post → «Seleccionar varios», elige tres y compártelos. «Carrusel» da tres imágenes en orden. «En cuadrícula, para imprimir», una hoja A4 con las tres.
 - [x] **52 ★** 🤖 En «Compartir» salen los tres estilos en pequeño, con tu post. Tocas uno, y cambian la imagen que sacas y el post de detrás.
 - [x] **55 ★** ✋ «Compartir» → «Historia» → Instagram → historia. Se abre Instagram con la imagen puesta, sin el aviso «Content currently unavailable». No hace falta publicarla. «Guardar imagen» la deja en Fotos.
+- [ ] **69** 📸 Ahí mismo, con varios elegidos, «En tiras, para imprimir» da una hoja A4 con un post debajo de otro, enteros y a todo el ancho. Debajo se elige la marca para cortar: «Sin marcas» (al principio), «Línea de puntos» o «Rayitas». La que dejas sigue ahí la próxima vez.
 
 ### Widget
 

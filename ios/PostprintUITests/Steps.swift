@@ -200,13 +200,13 @@ extension SandboxCase {
     func row(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
 
     /// Taps a row and gives back what the invented menu says of its file.
-    func file(of name: String, _ id: String, within seconds: TimeInterval = 30) throws -> String {
+    func file(of name: String, _ id: String, as picture: String? = nil, within seconds: TimeInterval = 30) throws -> String {
         let row = row(name)
         if !row.isHittable { try reveal(row, "«\(name)»") }
         try tap(row, "«\(name)»")
         let title = try need(app.staticTexts["sandbox.share.title"].firstMatch, "the file of «\(name)»", within: seconds)
         rest(0.8)
-        snap(id, "file-\(name)")
+        snap(id, "file-\(picture ?? name)")
         let said = title.label
         try tap(app.buttons["sandbox.share.close"].firstMatch, "closing the invented menu")
         _ = time(upTo: 5) { !title.exists }

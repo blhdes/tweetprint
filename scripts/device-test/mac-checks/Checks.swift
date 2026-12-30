@@ -255,6 +255,14 @@ struct MacChecks {
             check("Instagram gets the picture itself, and the rest the file", forInstagram?.size == CGSize(width: 1080, height: 1350) && shared.item(for: "com.apple.UIKit.activity.Mail") as? URL == place && shared.item(for: nil) as? URL == place)
             let paper = await SandboxShare.describe(file: try SharedSheets(canvases: [image.canvas], name: "hoja").write())
             check("The page to print", paper.text.contains("1 pages · 595 × 842 pt"), paper.text)
+            // Twelve short ones, one after another: none is cut in two and none is left out.
+            let strip = StripCanvas(content: post.content, style: .classic, dark: false, look: Look()), many = Array(repeating: strip, count: 12)
+            let sheets = Exporter.sheets(of: many.map(\.height)), most = Int(StripCanvas.page.height / strip.height)
+            check("In strips, as many in each page as fit", sheets.flatMap(Array.init) == Array(0..<12) && sheets.dropLast().allSatisfy { $0.count == most }, "\(sheets)")
+            for cut in CutMark.allCases {
+                let page = await SandboxShare.describe(file: try SharedStrips(strips: many, cut: cut, name: "tiras").write())
+                check("The page in strips, with «\(cut)»", page.text.contains("\(sheets.count) pages · 595 × 842 pt"), page.text)
+            }
             let film = await SandboxShare.describe(file: try await SharedVideo(screenshot: post.original ?? Data(), clean: image).write())
             check("The video", film.text.contains("1080 × 1920") && film.picture != nil, film.text)
         }

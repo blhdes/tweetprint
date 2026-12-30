@@ -107,7 +107,44 @@ final class S09_SacarImagenes: SandboxCase {
         let images = try file(of: t("Carousel"), "35", within: 60).matches(of: #/\d\d-\S+ · \d+ × \d+/#).map { String($0.output) }
         let isInOrder = images.count == 3 && images[0].hasPrefix("01-ejemplo1-perder") && images[1].hasPrefix("02-ejemplo2-mañana") && images[2].hasPrefix("03-ejemplo3-mi-abuela")
         check("35", "The carousel is three images, in the order they were tapped", isInOrder && images.allSatisfy { $0.hasSuffix("1080 × 1350") }, images.joined(separator: " / "))
-        let sheet = try file(of: t("Together, for printing"), "35")
-        check("35", "Together, one A4", sheet.contains("1 pages · 595 × 842 pt"), sheet)
+        let sheet = try file(of: t("In a grid, for printing"), "35")
+        check("35", "In a grid, one A4", sheet.contains("1 pages · 595 × 842 pt"), sheet)
+    }
+
+    /// One under another, as wide as the page, and with a mark to cut only if it's asked for.
+    func test6_strips() throws {
+        covers("69")
+        try open(startOver: "photos", look: .light)
+        try waitForWall()
+        try chooseThree()
+        let marks = ["No marks", "Dotted line", "Edge marks"].map { t($0) }
+        func marked() -> [String] { marks.filter { app.buttons[$0].firstMatch.isSelected } }
+        check("69", "The three marks can be tapped, and there's none to begin with", marks.allSatisfy { app.buttons[$0].firstMatch.isHittable } && marked() == [marks[0]], marked().joined(separator: ", "))
+        snap("69", "menu")
+        for mark in marks {
+            try tap(app.buttons[mark].firstMatch, "«\(mark)»")
+            rest(0.5)
+            check("69", "«\(mark)» is marked, and only that one", marked() == [mark], marked().joined(separator: ", "))
+            let sheet = try file(of: t("In strips, for printing"), "69", as: "strips-\(mark)")
+            check("69", "\(mark): one A4", sheet.contains("1 pages · 595 × 842 pt"), sheet)
+        }
+        note("69", "Each one as wide as the page, whole, and the marks between them", .review, "Look at the pictures of the files")
+        app.terminate()
+        try open(startOver: nil, look: .light)
+        try waitForWall()
+        try chooseThree()
+        check("69", "Closed and opened, the mark is still the last one", marked() == [marks[2]], marked().joined(separator: ", "))
+    }
+
+    /// One of X with a photo and two of Instagram, one with words and one without.
+    private func chooseThree() throws {
+        try openMenu(of: Pretend.photo.text)
+        try tap(app.buttons[t("Select several")].firstMatch, "«Seleccionar varios»")
+        rest(0.8)
+        for capture in [Pretend.igNightWords, Pretend.igShort] { try tap(tile(capture.text), "«\(capture.id)»") }
+        rest(0.4)
+        try tap(t("Share %lld", 3))
+        try need(row(t("In strips, for printing")), "the menu for several")
+        rest(0.8)
     }
 }

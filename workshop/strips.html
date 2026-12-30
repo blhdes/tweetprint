@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller de tiras</title>
+<meta name="claude:search" content="Taller interactivo para diseñar una hoja A4 de posts en tiras: uno debajo de otro, a todo el ancho, para recortarlos solo con cortes horizontales. Compara la cuadrícula de hoy con las tiras, el alto de cada una, el sitio del autor y de la foto y la marca de corte, en claro y en oscuro, y da una línea con los valores para copiar. Estudio de diseño, maqueta de impresión, hoja para recortar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="strips.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taller de tiras</h1>
+    <p>Un post debajo de otro, a todo el ancho de la hoja, para recortarlos solo en horizontal. Pulsa el nombre de lo que prefieras, ajusta con los controles y copia la línea. Los textos y las cuentas son inventados.</p>
+  </header>
+  <div class="cols">
+    <div class="stage">
+      <section><h2>Los mismos posts, hoy y en tiras</h2><div class="pair" id="both"></div></section>
+      <section><h2>El alto de cada tira</h2><div class="pair" id="heights"></div></section>
+      <section><h2>Dónde va el autor</h2><div class="trio" id="authors"></div></section>
+      <section><h2>Dónde va la foto</h2><div class="pair" id="photos"></div></section>
+      <section><h2>La marca para cortar</h2><div class="pair" id="cuts"></div></section>
+      <section><h2>En los tres estilos</h2><div class="trio" id="styles"></div></section>
+      <section><h2>Cómo se elige en la app</h2><div class="phones" id="menus"></div></section>
+    </div>
+    <aside>
+      <h2>Ajustes</h2>
+      <div id="controls"></div>
+      <h2>Línea para pegar</h2>
+      <code id="line"></code>
+      <button id="copy" class="strong">Copiar</button> <span id="copied" role="status"></span>
+    </aside>
+  </div>
+</main>
+<div id="probe" aria-hidden="true"></div>
+<script src="common.js"></script>
+<script src="styles.js"></script>
+<script src="strips.js"></script>
+</body>
+</html>

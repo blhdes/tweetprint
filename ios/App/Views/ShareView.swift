@@ -91,6 +91,8 @@ struct FormatRow: View {
     let title: LocalizedStringKey
     let detail: String?
     var symbol: String?
+    /// Columns and rows, if several posts go in it.
+    var pieces = (1, 1)
 
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -99,7 +101,7 @@ struct FormatRow: View {
         let isLarge = textSize.isAccessibilitySize
         let words = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 16))
         HStack(spacing: 16) {
-            Rectangle().frame(width: 28 / ratio, height: 28)
+            shape.frame(width: 28 / ratio, height: 28)
                 .overlay { if let symbol { Image(systemName: symbol).font(.system(size: 8)).foregroundStyle(.background) } }
                 .frame(width: 32)
             words {
@@ -110,6 +112,16 @@ struct FormatRow: View {
         .padding(.vertical, isLarge ? 10 : 0)
         .frame(minHeight: 54)
         .contentShape(.rect)
+    }
+
+    private var shape: some View {
+        HStack(spacing: 1.5) {
+            ForEach(0..<pieces.0, id: \.self) { _ in
+                VStack(spacing: 1.5) {
+                    ForEach(0..<pieces.1, id: \.self) { _ in Rectangle() }
+                }
+            }
+        }
     }
 }
 

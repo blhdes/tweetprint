@@ -62,5 +62,17 @@ import UniformTypeIdentifiers
                 }
             }
         }
+        // The page in strips: all of them, in the three styles and with the three marks.
+        let endless = PostContent(text: Array(repeating: long, count: 9).joined(separator: "\n\n"), name: "Nombre de ejemplo", handle: "ejemplo1", avatar: post.avatar)
+        let several = cases.map(\.1) + abroad.map { PostContent(text: $0.1, name: "Nombre de ejemplo", handle: "ejemplo1", avatar: post.avatar) } + [endless]
+        for (style, cut) in zip(PostStyle.allCases, CutMark.allCases) + [(.classic, .edges), (.classic, .dots)] {
+            let strips = several.map { StripCanvas(content: $0, style: style, dark: cut == .dots, look: Look(ink: Ink("#00B4FF"))) }
+            let sheets = Exporter.sheets(of: strips.map(\.height))
+            print("strips", style, cut, "pages:", sheets)
+            // In their order, none left out, and each page with no more than fits.
+            let isRight = sheets.flatMap(Array.init) == Array(strips.indices) && sheets.allSatisfy { strips[$0].map(\.height).reduce(0, +) <= PageFormat.print.size.height + 0.5 }
+            if !isRight { print("strips", style, "ARE WRONG", strips.map(\.height)); exit(1) }
+            try Exporter.strips(strips, cut: cut, to: URL(fileURLWithPath: "\(args[1])/tiras-\(style)-\(cut).pdf"))
+        }
     }
 }

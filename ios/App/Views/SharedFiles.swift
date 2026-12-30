@@ -50,6 +50,18 @@ struct SharedSheets: Shareable {
     }
 }
 
+struct SharedStrips: Shareable {
+    let strips: [StripCanvas]
+    let cut: CutMark
+    let name: String
+
+    func write() throws -> URL {
+        let url = try SharedFiles.new(name, "pdf")
+        try Exporter.strips(strips, cut: cut, to: url)
+        return url
+    }
+}
+
 struct SharedVideo: Shareable {
     let screenshot: Data
     let clean: SharedImage

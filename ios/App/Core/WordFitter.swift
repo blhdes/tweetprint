@@ -33,6 +33,8 @@ nonisolated struct WordFitter {
     let width: CGFloat
     /// One percent of the page width.
     let u: CGFloat
+    /// How narrow a paragraph may get so that its lines are alike, as part of the width.
+    var narrowest: CGFloat = 0.4
 
     /// As big as fits in `height`, up to `max`. If that is hard to read
     /// (a very long post), the words may use all of `room`.
@@ -82,7 +84,7 @@ nonisolated struct WordFitter {
         let best = lines(paragraph, size, width)
         guard best.count > 1 else { return best }
         // Never narrower than its longest word, or the word would be split.
-        var (low, high) = (Swift.max(width * 0.4, widestWord(of: paragraph, at: size)), width)
+        var (low, high) = (Swift.max(width * narrowest, widestWord(of: paragraph, at: size)), width)
         guard low < high else { return best }
         for _ in 0..<9 {
             let middle = (low + high) / 2
