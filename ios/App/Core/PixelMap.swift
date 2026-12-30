@@ -32,6 +32,22 @@ nonisolated struct PixelMap {
         (self.bytes, self.width, self.height, self.background) = (bytes, width, height, background)
     }
 
+    /// The same pixels over another background. Instagram's photos go from edge to edge,
+    /// so the most common color down the left can be a photo's.
+    func over(_ background: (r: Int, g: Int, b: Int)) -> PixelMap { PixelMap(bytes: bytes, width: width, height: height, background: background) }
+
+    /// The colors down the left edge that can be a page: almost white or almost black, the
+    /// most common first.
+    var pages: [(r: Int, g: Int, b: Int)] {
+        var votes: [Int: Int] = [:]
+        for y in 0..<height {
+            let i = (y * width + 2) * 4, (r, g, b) = (Int(bytes[i]), Int(bytes[i + 1]), Int(bytes[i + 2]))
+            guard max(r, g, b) - min(r, g, b) < 14, r + g + b > 735 || r + g + b < 75 else { continue }
+            votes[r << 16 | g << 8 | b, default: 0] += 1
+        }
+        return votes.filter { $0.value > height / 25 }.sorted { $0.value > $1.value }.prefix(3).map { ($0.key >> 16 & 255, $0.key >> 8 & 255, $0.key & 255) }
+    }
+
     /// The same background, without keeping all the pixels: before it's read, the
     /// screenshot is already on screen. Nil if there's nothing to see in it.
     static func background(of image: CGImage) -> CGColor? {
@@ -155,14 +171,15 @@ nonisolated struct PixelMap {
 
     /// The image in strips a bit wider than tall, cut where nothing is drawn so
     /// no letter is split. Empty ones are left out.
-    func strips() -> [Range<Int>] {
+    func strips(of rows: Range<Int>? = nil) -> [Range<Int>] {
+        let height = min(height, rows?.upperBound ?? height)
         // The line that joins the posts of a thread doesn't count as drawn.
         let blank = (0..<height).map { y in
             var ink = 0
             for x in 0..<width where isInk(x, y) { ink += 1; if ink > width / 150 { return false } }
             return true
         }
-        var out: [Range<Int>] = [], start = 0
+        var out: [Range<Int>] = [], start = max(0, rows?.lowerBound ?? 0)
         while start < height {
             var cut = min(height, start + width * 7 / 10)
             if cut < height {

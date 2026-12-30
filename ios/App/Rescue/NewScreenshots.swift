@@ -130,8 +130,10 @@ import Photos
     private static func isSaved(_ capture: Capture, _ posts: [Post]) -> Bool {
         let (text, handle) = (capture.reading.text, capture.reading.handle), key = Post.key(handle: handle, text: text)
         // Making a post of it takes a moment: only if there's one that says the same.
-        let alike = posts.filter { $0.readAs == key || ($0.text == text && $0.handle == handle) }
-        return !alike.isEmpty && alike.contains(where: Post(capture).isSame)
+        // The photo of a post from Instagram that already has its words, too.
+        let half = capture.reading.isInstagram && text.isEmpty
+        let alike = posts.filter { $0.readAs == key || ($0.text == text && $0.handle == handle) || (half && $0.isInstagram && InstagramPair.user($0.handle) == InstagramPair.user(handle)) }
+        return !alike.isEmpty && alike.contains(where: Post(capture).isInside)
     }
 
     // MARK: The ones that don't come back
@@ -143,12 +145,5 @@ import Photos
     static func hide(_ ids: [String]) {
         guard !ids.isEmpty else { return }
         UserDefaults.standard.set(Array((ids + hidden.filter { !ids.contains($0) }).prefix(200)), forKey: key)
-    }
-}
-
-extension Post {
-    /// The same post, captured again or as it was before being corrected.
-    func isSame(as other: Post) -> Bool {
-        (readAs == other.readAs || (text == other.text && handle == other.handle)) && hasSamePhoto(as: other)
     }
 }

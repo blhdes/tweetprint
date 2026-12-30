@@ -56,7 +56,7 @@ struct WidgetTweet: View {
                 }
                 if !tweet.handle.isEmpty {
                     HStack(spacing: 0) {
-                        OneLine(text: AttributedString("@" + tweet.handle), face: style.signatureFace(look.font), size: 11).opacity(0.6)
+                        OneLine(text: AttributedString(PostContent.user(tweet.handle, isInstagram: tweet.isInstagram ?? false)), face: style.signatureFace(look.font), size: 11).opacity(0.6)
                         if let badge = tweet.badge { BadgeMark(badge: badge, letters: 11) }
                     }
                 }

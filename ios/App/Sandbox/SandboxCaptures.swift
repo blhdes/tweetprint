@@ -6,7 +6,7 @@ import UIKit
 /// or post in any of them; the badges are X's own, as in a real one. The robot
 /// knows them by the same names (`Pretend.swift`).
 nonisolated struct SandboxCapture: Sendable {
-    enum Kind: Sendable { case page, timeline, chat, notes, settings, map, camera }
+    enum Kind: Sendable { case page, timeline, instagram, chat, notes, settings, map, camera }
 
     struct Author: Sendable, Equatable {
         let name: String, handle: String
@@ -38,6 +38,8 @@ nonisolated struct SandboxCapture: Sendable {
     var quote: Quote?
     /// A real photo, by its file in `SandboxStart.storePhotos`. Only for the App Store.
     var picture: String?
+    /// What a post of Instagram has of its own (`SandboxInstagram.swift`).
+    var instagram: SandboxInstagram?
     /// What X writes around it, in the language of the iPhone.
     var title = "Post", date = "18:42 · 23 dic 2026 · 48 mil visualizaciones"
 
@@ -117,6 +119,7 @@ nonisolated struct SandboxCapture: Sendable {
             switch kind {
             case .page: drawPage()
             case .timeline: drawTimeline()
+            case .instagram: drawInstagram()
             case .chat: drawChat()
             case .notes:
                 write("Lista", 20, 90, 30, .bold)
@@ -361,7 +364,8 @@ nonisolated struct SandboxCapture: Sendable {
         }
         var reading = Reading(text: text, name: author.name, handle: author.handle, badge: badge)
         reading.avatar = picture(CGSize(width: 120, height: 120)) { Self.face(author, in: $0) }
-        if let photo = photos.first { reading.photo = picture(CGSize(width: 1080, height: 670)) { Self.landscape(photo, in: $0) } }
+        if let photo = photos.first { reading.photo = picture(CGSize(width: 1080, height: instagram.map { 1080 * $0.ratio } ?? 670)) { Self.landscape(photo, in: $0) } }
+        if let instagram { (reading.isInstagram, reading.opening) = (true, instagram.opening ?? "") }
         if let photo = Self.stored(self.picture) { reading.photo = photo.cgImage }
         return reading
     }

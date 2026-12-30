@@ -22,6 +22,9 @@ import UniformTypeIdentifiers
             ("azul", PostContent(text: "Volver andando a casa y llegar antes.", name: "Ángela Muñoz", handle: "ejemplo3", badge: .blue, avatar: post.avatar)),
             ("dorada", PostContent(text: "El pan está mejor los martes.", name: "Otra persona", handle: "ejemplo2", badge: .business, avatar: foto.avatar)),
             ("gris", PostContent(text: "De noche el barrio se oye mejor.", name: "Nombre de ejemplo", handle: "ejemplo1", badge: .government, avatar: post.avatar)),
+            ("insta", PostContent(text: "Salí a por pan y volví dos horas después, sin pan y con esta foto. Ha sido el mejor rato de la semana.", handle: "ejemplo.uno", avatar: foto.avatar, photo: foto.photo, isInstagram: true)),
+            ("insta-largo", PostContent(text: long + "\n\n" + long, handle: "ejemplo.uno", avatar: foto.avatar, photo: foto.photo, isInstagram: true)),
+            ("insta-foto", PostContent(handle: "ejemplo.uno", avatar: foto.avatar, photo: foto.photo, isInstagram: true)),
             ("largo", PostContent(text: long, name: "Un nombre larguísimo que no cabe de ninguna manera en la línea", handle: "ejemplo1", avatar: post.avatar)),
         ]
         // The cleaning animation, halfway: only what stays should be visible.

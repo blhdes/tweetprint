@@ -34,8 +34,12 @@ struct PostCanvas: View {
     var blockHeight: CGFloat {
         let (words, photo) = fitted()
         let letters = words.map { (CGFloat($0.lines.count) * (FittedWords.capHeight + face.leading) - face.leading) * $0.size } ?? 0
-        return head + letters + photo.height + (letters > 0 && photo.height > 0 ? style.photoGap * u : 0)
+        return head + letters + photo.height + (letters > 0 && photo.height > 0 ? photoGap : 0)
     }
+    /// The photo leads and the words go under it.
+    private var isPhotoFirst: Bool { content.isInstagram && content.photo != nil }
+    private var photoGap: CGFloat { (isPhotoFirst ? PhotoFirst.gap : style.photoGap) * u }
+    private var photoRadius: CGFloat { (isPhotoFirst ? PhotoFirst.radius : style.photoRadius) * u }
     private var textColor: Color { dark ? .white : .black }
     private var muted: Color { Color(white: dark ? 0.62 : 0.4) }
 
@@ -63,17 +67,20 @@ struct PostCanvas: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
+    /// In Instagram there's only the user, and it goes as big as a name.
+    private var title: String { content.isInstagram ? content.user : content.name }
+
     private var author: some View {
         HStack(spacing: 2.6 * u) {
             if let avatar = content.avatar { round(avatar, 9 * u) }
             VStack(alignment: .leading, spacing: 1.5 * u) {
-                if !content.name.isEmpty {
+                if !title.isEmpty {
                     HStack(spacing: 0) {
-                        line(content.name, Typeface(choice: face.choice, weight: .bold), 3.4 * u)
+                        line(title, Typeface(choice: face.choice, weight: .bold), 3.4 * u)
                         if let badge = content.badge { BadgeMark(badge: badge, letters: 3.4 * u) }
                     }
                 }
-                if !content.handle.isEmpty { line("@" + content.handle, face, 3.1 * u).foregroundStyle(muted) }
+                if !content.isInstagram, !content.handle.isEmpty { line(content.user, face, 3.1 * u).foregroundStyle(muted) }
             }
         }
     }
@@ -88,7 +95,7 @@ struct PostCanvas: View {
                 HStack(spacing: 2.2 * u) {
                     if let signed { round(signed, foot) }
                     HStack(spacing: 0) {
-                        line("@" + content.handle, style.signatureFace(look.font), style.signatureSize * u).foregroundStyle(style == .mono ? muted : textColor)
+                        line(content.user, style.signatureFace(look.font), style.signatureSize * u).foregroundStyle(style == .mono ? muted : textColor)
                         if let badge = content.badge { BadgeMark(badge: badge, letters: style.signatureSize * u) }
                     }
                 }
@@ -100,18 +107,21 @@ struct PostCanvas: View {
 
     // MARK: Parts
 
-    /// The words at the size they come out, and the photo under them.
+    /// The words at the size they come out, and the photo that goes with them.
     private func fitted() -> (words: FittedWords?, photo: CGSize) {
-        let photo = photoSize(maxHeight: space * (content.text.isEmpty ? 1 : 0.6))
-        guard !content.text.isEmpty else { return (nil, photo) }
-        let room = photo.height > 0 ? space - photo.height - style.photoGap * u : space
-        let words = WordFitter(text: content.text, face: face, width: column, u: u).fit(height: min(room, space * 0.62), room: room, max: style.maxSize * u)
+        guard !content.text.isEmpty else { return (nil, photoSize(maxHeight: space)) }
+        let fitter = WordFitter(text: content.text, face: face, width: column, u: u)
+        let tallest = isPhotoFirst ? PhotoFirst(fitter: fitter, space: space).photoHeight(ratio: photoRatio) : space * 0.6
+        let photo = photoSize(maxHeight: tallest)
+        let room = photo.height > 0 ? space - photo.height - photoGap : space
+        let words = fitter.fit(height: min(room, space * 0.62), room: room, max: style.maxSize * (isPhotoFirst ? PhotoFirst.letters : 1) * u)
         return (words, photo)
     }
 
     @ViewBuilder private var words: some View {
         let (words, photo) = fitted()
-        VStack(alignment: .leading, spacing: style.photoGap * u) {
+        VStack(alignment: .leading, spacing: photoGap) {
+            if isPhotoFirst { picture(photo) }
             if let words {
                 VStack(alignment: .leading, spacing: face.leading * words.size) {
                     ForEach(Array(words.lines.enumerated()), id: \.offset) { _, text in
@@ -119,11 +129,15 @@ struct PostCanvas: View {
                     }
                 }
             }
-            if let picture = content.photo {
-                Image(decorative: picture, scale: 1).resizable().interpolation(.high)
-                    .frame(width: photo.width, height: photo.height)
-                    .clipShape(.rect(cornerRadius: style.photoRadius * u, style: .continuous))
-            }
+            if !isPhotoFirst { picture(photo) }
+        }
+    }
+
+    @ViewBuilder private func picture(_ size: CGSize) -> some View {
+        if let photo = content.photo {
+            Image(decorative: photo, scale: 1).resizable().interpolation(.high)
+                .frame(width: size.width, height: size.height)
+                .clipShape(.rect(cornerRadius: photoRadius, style: .continuous))
         }
     }
 
@@ -136,11 +150,12 @@ struct PostCanvas: View {
 
     /// Never cropped: full width, or narrower if it's too tall.
     private func photoSize(maxHeight: CGFloat) -> CGSize {
-        guard let photo = content.photo else { return .zero }
-        let ratio = CGFloat(photo.height) / CGFloat(photo.width)
-        let height = min(column * ratio, maxHeight)
-        return CGSize(width: height / ratio, height: height)
+        guard content.photo != nil else { return .zero }
+        let height = min(column * photoRatio, maxHeight)
+        return CGSize(width: height / photoRatio, height: height)
     }
+
+    private var photoRatio: CGFloat { content.photo.map { CGFloat($0.height) / CGFloat($0.width) } ?? 1 }
 
     /// One line, as tall as its capital letters, cut with "…" if too long.
     private func line(_ text: String, _ face: Typeface, _ size: CGFloat) -> some View {

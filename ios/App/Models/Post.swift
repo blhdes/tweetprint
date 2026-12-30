@@ -25,6 +25,11 @@ import UniformTypeIdentifiers
     /// Whose badge it is, as it was read. With another name or user it isn't shown:
     /// it can't end up on somebody who doesn't have it.
     private var badgeOwner: String?
+    /// From Instagram: the photo leads, and the user goes without the "@".
+    private(set) var isInstagram: Bool = false
+    /// The start of the words, when Instagram cut them. With it, the screenshot that has
+    /// all of them is known to be of this post.
+    private(set) var opening: String?
     /// The author and the words as they were read, before fixing anything, to
     /// know the post if it's captured again.
     private(set) var readAs: String = ""
@@ -33,6 +38,8 @@ import UniformTypeIdentifiers
         text = reading.text
         name = reading.name
         handle = reading.handle
+        isInstagram = reading.isInstagram
+        opening = reading.opening.isEmpty ? nil : reading.opening
         avatar = reading.avatar?.encoded(as: .png)
         photo = reading.photo?.encoded(as: .jpeg)
         createdAt = date
@@ -51,6 +58,34 @@ import UniformTypeIdentifiers
     func takeBadge(from other: Post) {
         guard badgeName == nil, other.badgeOwner == author else { return }
         (badgeName, badgeOwner) = (other.badgeName, other.badgeOwner)
+    }
+
+    /// One has the photo without words, and the other one its words.
+    func isOtherHalf(of other: Post) -> Bool {
+        guard isInstagram, other.isInstagram, InstagramPair.user(handle) == InstagramPair.user(other.handle) else { return false }
+        let (picture, words) = text.isEmpty ? (self, other) : (other, self)
+        guard picture.text.isEmpty, picture.photo != nil, !words.text.isEmpty else { return false }
+        // If the photo is still on screen with the words opened, that's enough. With another
+        // photo, it's a post on its own.
+        return words.photo == nil ? InstagramPair.starts(words.text, with: picture.opening ?? "") : picture.hasSamePhoto(as: words)
+    }
+
+    /// Nothing in it that isn't in `other`.
+    func isInside(_ other: Post) -> Bool { isSame(as: other) || (text.isEmpty && other.photo != nil && isOtherHalf(of: other)) }
+
+    /// The same post, captured again or as it was before being corrected.
+    func isSame(as other: Post) -> Bool {
+        (readAs == other.readAs || (text == other.text && handle == other.handle)) && hasSamePhoto(as: other)
+    }
+
+    /// Takes what it lacks from its other half. What's there stays: it can be fixed by hand.
+    func complete(with other: Post) {
+        // A "_" is easily lost, and never invented.
+        if readAs.hasPrefix(Self.key(handle: handle, text: "")), other.handle.count > handle.count { handle = other.handle }
+        if text.isEmpty { (text, readAs, opening) = (other.text, other.readAs, nil) }
+        avatar = avatar ?? other.avatar
+        // The video starts from the screenshot with the photo.
+        if photo == nil, other.photo != nil { (photo, original) = (other.photo, other.original ?? original) }
     }
 
     static func key(handle: String, text: String) -> String { handle.lowercased() + "\n" + text }
@@ -78,7 +113,7 @@ import UniformTypeIdentifiers
     var visibleText: String { phrase ?? text }
 
     var content: PostContent {
-        PostContent(text: visibleText, name: name, handle: handle, badge: badge, avatar: Pictures.image(avatar), photo: Pictures.image(photo))
+        PostContent(text: visibleText, name: name, handle: handle, badge: badge, avatar: Pictures.image(avatar), photo: Pictures.image(photo), isInstagram: isInstagram)
     }
 }
 

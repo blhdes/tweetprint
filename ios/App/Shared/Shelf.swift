@@ -13,6 +13,8 @@ nonisolated enum Shelf {
         /// Nil follows the iPhone's light or dark mode.
         var dark: Bool?
         var date: Date
+        /// Nil in what was there from before the app knew Instagram.
+        var isInstagram: Bool?
     }
 
     private static var file: URL? {

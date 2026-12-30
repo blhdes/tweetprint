@@ -20,6 +20,12 @@ nonisolated struct Reading: @unchecked Sendable {
     var background = CGColor(red: 1, green: 1, blue: 1, alpha: 1)
     /// It has everything a post has. Pictures the person picks are read anyway.
     var isPost = false
+    /// From Instagram: the photo leads, and the author is a user without a name.
+    var isInstagram = false
+    /// The words Instagram cuts with a «… more», as far as they can be read. They aren't in
+    /// `text`: a sentence left halfway isn't what the author wrote. With them, another
+    /// screenshot with all the words can be known to be of the same post.
+    var opening = ""
 }
 
 /// Turns a screenshot of a post into its words, its author and its pictures.
@@ -63,9 +69,20 @@ nonisolated enum ScreenshotReader {
 
     static func read(_ image: CGImage, cpuOnly: Bool = false) throws -> Reading {
         guard let map = PixelMap(image) else { return Reading(text: try recognize(image, cpuOnly: cpuOnly).map(\.text).joined(separator: "\n")) }
+        // Instagram's are known by how they're built, without reading them.
+        if let page = InstagramPage(map) {
+            let parser = InstagramParser(image: image, page: page, lines: { try lines(of: image, page.map, $0, cpuOnly: cpuOnly, inTheLanguageOf: $1) }) { try recognize($0, cpuOnly: cpuOnly, corrected: false) }
+            if let reading = try parser.parse() { return reading }
+        }
+        return try PostParser(image: image, map: map, lines: lines(of: image, map, 0..<map.height, cpuOnly: cpuOnly)) { try recognize($0, cpuOnly: cpuOnly, corrected: false) }.parse()
+    }
+
+    /// What's written in these rows. `own` leaves only the lines that say in which language
+    /// it's read: what the app writes around them can be in another.
+    private static func lines(of image: CGImage, _ map: PixelMap, _ rows: Range<Int>, cpuOnly: Bool, inTheLanguageOf own: ([Line]) -> [Line] = { $0 }) throws -> [Line] {
         // Vision skips whole lines in a tall image, so it reads it in strips.
         // One that came through a chat has tiny letters: bigger, it misses less.
-        let strips = map.strips(), small = image.width < 900
+        let strips = map.strips(of: rows), small = image.width < 900
         func readAll(in languages: [String]? = nil) throws -> [Line] {
             try strips.flatMap { rows -> [Line] in
                 let strip = CGRect(x: 0, y: rows.lowerBound, width: image.width, height: rows.count)
@@ -73,11 +90,11 @@ nonisolated enum ScreenshotReader {
                 return try recognize(piece, scale: small ? 2 : 1, cpuOnly: cpuOnly, languages: languages).map { $0.moved(down: strip.minY) }
             }
         }
-        var lines = try readAll()
+        let lines = try readAll()
         // Each line guesses its own language, and a short one with a mention
         // can pass for English. Knowing the language, it no longer does.
-        if let languages = languages(of: lines) { lines = try readAll(in: languages).map { $0.withMentions(from: lines) } }
-        return try PostParser(image: image, map: map, lines: lines) { try recognize($0, cpuOnly: cpuOnly, corrected: false) }.parse()
+        guard let languages = languages(of: own(lines)) else { return lines }
+        return try readAll(in: languages).map { $0.withMentions(from: lines) }
     }
 
     /// Only for the ones that don't use the Latin alphabet.
@@ -94,6 +111,8 @@ nonisolated enum ScreenshotReader {
     /// small gray words now and then, more so among Chinese or Japanese ones, and in a
     /// third of it it doesn't: first by thirds, and then whole, just in case.
     static func mayHoldPost(_ image: CGImage) throws -> Bool {
+        // Instagram's have no "@", but they're known by how they're built.
+        if let map = PixelMap(image), InstagramPage(map) != nil { return true }
         let third = image.height / 3, extra = image.width / 20
         // Each one goes a bit into the one before, so that no line is cut in two.
         let thirds = (0..<3).lazy.compactMap { image.cropping(to: CGRect(x: 0, y: max(0, $0 * third - extra), width: image.width, height: third + extra)) }

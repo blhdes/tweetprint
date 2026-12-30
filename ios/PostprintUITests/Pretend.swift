@@ -54,6 +54,27 @@ enum Pretend {
     static let foreign = one("traducir", abroad, "The bread is better on Tuesdays and nobody here can tell you why.")
     static let tall = one("alta", second, "Desde el faro, justo antes de la lluvia.", photo: true)
 
+    // Instagram (`SandboxInstagram.swift`): there's a user and no name.
+    private static let fair = ("", "ejemplo_fotos_"), light = ("", "ejemplo7"), night = ("", "ejemplo_noche")
+    private static let fairWords = """
+        La feria del barrio cumple cuarenta años y sigue oliendo igual. El primer año hubo tres puestos y una rifa. \
+        Este año hay veinte, y la rifa la sigue llevando Carmen. Venid el sábado, desde las once. #feria con @ejemplo8
+        """
+    /// Its words are cut, so only the photo comes out. The other screenshot has them, and
+    /// both of them are `igWhole`.
+    static let igPhoto = one("ig-foto", fair, photo: true), igWords = one("ig-pie", fair, fairWords)
+    static let igWhole = one("ig-foto + ig-pie", fair, fairWords, photo: true)
+    /// Whole in one screenshot.
+    static let igShort = one("ig-corta", ("", "ejemplo.pan"), "Pan de martes, recién hecho.", photo: true)
+    /// Nothing of its words can be seen: only a person knows that these two are one post.
+    static let igTall = one("ig-faro", light, photo: true)
+    static let igTallWords = one("ig-faro-pie", light, "Subir los 217 escalones del faro tiene premio. Desde arriba se ve el pueblo entero, y los días claros la isla.")
+    /// Dark, with several photos.
+    static let igNight = one("ig-noche", night, photo: true)
+    static let igNightWords = one("ig-noche-pie", night, "Anoche se fue la luz en toda la calle. Sacamos las sillas y nadie quiso que volviera.", photo: true)
+    /// The posts among the screenshots of `instagram`, with the one of X.
+    static let igFindable = 6
+
     /// The posts among the screenshots of `normal`: these seventeen, and two more only in iCloud.
     static let findable = 17, inCloud = 2
     /// The wall of `wall`, newest first. The first six are the wall of `six`.
@@ -66,6 +87,7 @@ struct World: Decodable {
         let text: String, name: String, handle: String, style: String
         let hasPhoto: Bool, hasOriginal: Bool
         let dark: Bool?, phrase: String?, badge: String?
+        let isInstagram: Bool
     }
 
     let recipe: String

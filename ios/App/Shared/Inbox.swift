@@ -22,6 +22,9 @@ nonisolated enum Inbox {
         var badge: Badge?
         var avatar, photo, original: Data?
         var date: Date
+        /// Nil in what was waiting from before the app knew Instagram.
+        var isInstagram: Bool?
+        var opening: String?
     }
 
     enum Arrival {

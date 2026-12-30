@@ -27,7 +27,10 @@ struct EditorView: View {
 
     /// Always by the first style, so it doesn't come and go when swiping.
     private var isLong: Bool {
-        PostCanvas(content: post.content, style: .classic, dark: dark, look: look).letterSize.map { $0 < Self.small } ?? false
+        let content = post.content
+        // Under a photo from Instagram all the letters are smaller.
+        let small = Self.small * (content.isInstagram && content.photo != nil ? PhotoFirst.letters : 1)
+        return PostCanvas(content: content, style: .classic, dark: dark, look: look).letterSize.map { $0 < small } ?? false
     }
 
     var body: some View {
@@ -74,6 +77,8 @@ struct EditorView: View {
                 Button(action: choosePhrase) { Text("Phrase").frame(minHeight: 44).contentShape(.rect) }
                     .accessibilityHint("Keeps only a part of the text")
                     .padding(.leading, 24)
+            } else if post.isInstagram, post.text.isEmpty {
+                CaptionButton(post: post).padding(.leading, 24)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.overImage)

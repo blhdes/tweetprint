@@ -26,6 +26,7 @@ enum SandboxWorld {
             var phrase: String?
             /// The one that's shown, if its account is verified.
             var badge: String?
+            var isInstagram: Bool
         }
 
         var recipe = ""
@@ -64,6 +65,8 @@ enum SandboxWorld {
             if recipe == "store" {
                 // The last screenshot isn't on the wall yet.
                 try SandboxStore.fillWall(in: door().mainContext, but: orders["SANDBOX_LAST"], from: day)
+            } else if recipe == "before" {
+                try fillWallBefore()
             } else if recipe != nil {
                 try fillWall(saved.recipe)
             }
@@ -157,17 +160,19 @@ enum SandboxWorld {
     static func capture(_ id: String) -> SandboxCapture {
         if id == "paisaje" { return SandboxCapture(kind: .camera) }
         if let role = SandboxStorePost.Role(rawValue: id) { return SandboxStore.capture(role) }
-        guard let found = (SandboxCapture.named + SandboxCapture.others).first(where: { $0.id == id }) else { fatalError("[sandbox] there's no picture called «\(id)»") }
+        guard let found = (SandboxCapture.named + SandboxCapture.others + SandboxCapture.instagram).first(where: { $0.id == id }) else { fatalError("[sandbox] there's no picture called «\(id)»") }
         return found.capture
     }
 
-    /// The posts that are already on the wall.
-    private static func posts(_ recipe: String) -> [SandboxCapture] {
+    /// The posts that are already on the wall, newest first.
+    static func captures(of recipe: String) -> [SandboxCapture] {
         let some = ["colores", "foto", "corto", "horas", "solofoto-a", "verificada", "oscuro", "largo"].map(capture)
         return switch recipe {
-        case "normal", "many", "nothing", "store", "storeFirst": []
+        case "normal", "many", "nothing", "store", "storeFirst", "instagram": []
+        // One with all its words, one with only its photo, one with several lines, and one of X.
+        case "photos": ["ig-corta", "ig-faro", "ig-noche-pie", "foto"].map(capture)
         case "six": Array(some.prefix(6))
-        case "wall": some
+        case "wall", "before": some
         case "full": (0..<300).map(SandboxCapture.filler)
         default: fatalError("[sandbox] there's no recipe called «\(recipe)»")
         }
@@ -178,6 +183,8 @@ enum SandboxWorld {
         switch recipe {
         case "nothing": break
         case "store", "storeFirst": all = SandboxStore.library.map { ($0.id, $0.capture, false) }
+        // The ones of Instagram, one of X, and what isn't a post.
+        case "instagram", "photos": all = (SandboxCapture.instagram + [("corto", capture("corto"))] + SandboxCapture.others).map { ($0.id, $0.capture, false) }
         case "many":
             // One post in five, and the rest nothing to do with it.
             for i in 0..<160 {
@@ -200,13 +207,25 @@ enum SandboxWorld {
     }
 
     private static func fillWall(_ recipe: String) throws {
-        let posts = posts(recipe)
+        let posts = captures(of: recipe)
         guard !posts.isEmpty else { return }
         let store = try door().mainContext
         for (i, capture) in posts.enumerated() {
             store.insert(Post(capture.reading, date: day.addingTimeInterval(-86_400 - 3600 * Double(i))))
         }
         try store.save()
+    }
+
+    /// A wall as Postprint 1.0 left it on the disk. Opening it is what updating the app does.
+    private static func fillWallBefore() throws {
+        let place = ModelConfiguration(), store = try ModelContainer(for: Schema(versionedSchema: PostsV1.self), configurations: place)
+        for (i, capture) in captures(of: "before").enumerated() {
+            let reading = capture.reading
+            let post = PostsV1.Post(text: reading.text, name: reading.name, handle: reading.handle, createdAt: day.addingTimeInterval(-86_400 - 3600 * Double(i)), styleName: i == 1 ? PostStyle.poster.rawValue : PostStyle.classic.rawValue)
+            (post.avatar, post.photo) = (reading.avatar?.encoded(as: .png), reading.photo?.encoded(as: .jpeg))
+            store.mainContext.insert(post)
+        }
+        try store.mainContext.save()
     }
 
     private static func fillLibrary(_ saved: Saved, access: String?, last: String?) {
@@ -248,7 +267,7 @@ enum SandboxWorld {
             var first = FetchDescriptor<Post>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
             first.fetchLimit = 30
             new.posts = try store.fetch(first).map { post in
-                .init(text: post.text, name: post.name, handle: post.handle, style: post.style.rawValue, hasPhoto: post.photo != nil, hasOriginal: post.original != nil, dark: post.dark, phrase: post.phrase, badge: post.badge?.rawValue)
+                .init(text: post.text, name: post.name, handle: post.handle, style: post.style.rawValue, hasPhoto: post.photo != nil, hasOriginal: post.original != nil, dark: post.dark, phrase: post.phrase, badge: post.badge?.rawValue, isInstagram: post.isInstagram)
             }
         } catch {
             print("[sandbox] the wall can't be read: \(error)")

@@ -17,9 +17,10 @@ struct CorrectView: View {
                 .padding(.horizontal, -5)   // the editor's own inner margin
                 .focused($writing)
                 .accessibilityLabel("Text")
-            TextField("Name", text: $post.name).frame(minHeight: 44)
+            // In Instagram there's only the user.
+            if !post.isInstagram { TextField("Name", text: $post.name).frame(minHeight: 44) }
             HStack(spacing: 0) {
-                Text(verbatim: "@").foregroundStyle(.secondary)
+                if !post.isInstagram { Text(verbatim: "@").foregroundStyle(.secondary) }
                 TextField("user", text: $post.handle)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()

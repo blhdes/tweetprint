@@ -44,7 +44,7 @@ nonisolated extension PostParser {
     }
 
     /// With the rows that only have emojis: above, between two others or below.
-    private func withEmojiRows(_ body: [Line], from top: CGFloat, to end: CGFloat, left: CGFloat) -> [Line] {
+    func withEmojiRows(_ body: [Line], from top: CGFloat, to end: CGFloat, left: CGFloat) -> [Line] {
         // The words of a post are all the same size. With none, X's own.
         let size = body.map(\.box.height).sorted().dropFirst(body.count / 2).first ?? width * 0.042
         var out: [Line] = [], top = top

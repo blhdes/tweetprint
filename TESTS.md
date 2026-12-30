@@ -142,6 +142,22 @@ Además:
 ### Actualizar
 
 - [x] **44 ★** ✋ Vuelve a instalarla desde Xcode, sin borrarla. Tus posts siguen ahí.
+- [ ] **58 ★** 🤖✋ Actualiza desde la 1.0. Siguen todos tus posts, en su orden y con su estilo, y se ven como antes.
+
+### Instagram
+
+Solo posts de foto y pie. Reels, historias y comentarios, más adelante.
+
+- [ ] **59 ★** 🤖 Añade una captura de un post de Instagram con el pie cortado («… más»). Sale la foto entera y el usuario debajo, sin «@» y sin el trozo de pie.
+- [ ] **60** 🤖 Con un pie corto, que se ve entero, basta una captura: la foto y, debajo, el pie más pequeño.
+- [ ] **61 ★** 🤖 Toca «más» en ese mismo post, haz otra captura y añádela. Se junta con la primera: un solo post, con la foto y el pie entero. En modo oscuro, igual.
+- [ ] **62** 🤖 Al revés, primero la del pie y luego la de la foto: también un solo post. Si añades otra vez cualquiera de las dos, no se repite.
+- [ ] **63 ★** 🤖 Si la primera captura no enseña nada del pie, la app no puede saber que van juntas. Abre el post de la foto y toca «Añadir el pie»: eliges la otra y aparece. Si eliges una que no lo tiene, lo dice y no cambia nada. En un post de X no sale ese botón.
+- [ ] **64** 🤖 Haz las dos capturas seguidas y vuelve a la app: esperan en el muro, una detrás de otra. Al limpiarlas queda un solo post.
+- [ ] **65** 🤖 «Buscar posts en mis capturas» junta las dos capturas de un post, y al borrar se lleva las dos.
+- [ ] **66 ★** 📸 Los tres estilos, en claro y en oscuro: primero la foto, y el pie debajo. Los posts de X siguen como antes.
+- [ ] **67** 📸 «Compartir» saca un post de Instagram entero en Vertical, Cuadrado, Historia y «Para imprimir».
+- [ ] **68** 📸 «Añadir el pie», su aviso y la pantalla de corregir, con la letra al máximo, en alemán y en japonés: nada cortado.
 
 ## Lo que no se puede probar a mano
 
@@ -179,5 +195,6 @@ Además:
 | 28/12/2026 | iPhone 13, a mano | Ale, con la app real instalada a las 11:09, dos ratos: el muro y el menú Compartir, y lo de fuera de la app (Centro de control, pantalla bloqueada, Atajos, Siri, widget y Reducir movimiento). Todo bien. Marcadas la 17, 18, 19, 20, 22, 23, 24, 36, 37, 38, 42, 44, 56 y 57. La 21 pasa a ser solo del robot. No dijo los segundos de la 17. Pide cambiar el widget cada 30 minutos, poder pasar de un post a otro en él, y quitar el de la pantalla bloqueada |
 | 28/12/2026 | Mac | Widget: cambia cada 30 minutos, y sin el de la pantalla bloqueada (cambian la 36 y la 39). Los de la pantalla de inicio salen idénticos a los de antes, píxel a píxel. `screens` y M3, bien; `front` se quedó sin respuesta del lector de Apple, y no toca el widget. Sin instalar |
 | 28/12/2026 | Mac, con capturas reales | La mitad a mano de la 5 y las suyas, sin el iPhone: las 60 capturas reales de Ale, que cubren todos los tipos, leídas con el código de hoy. De las 50 normales, 49 con el texto y la foto bien y 44 perfectas; la otra tiene una letra en mayúscula de más. Los nombres que fallan son los que ya fallaban. Dos cosas solo están probadas con capturas inventadas: dos posts de solo foto del mismo autor, y la insignia gris |
+| 30/12/2026 | Mac | Instagram, en la rama `feat/instagram`: entran la 58 y de la 59 a la 68, sin pasar aún por el iPhone. Pantallas inventadas en los 8 idiomas: bien, después de arreglar dos cosas del lector: con Instagram en japonés o chino, un pie en español perdía las tildes, y con el pie en japonés, chino o coreano fallaba el usuario. Un muro como el de la 1.0 se abre entero. Las capturas reales de X y de Instagram, igual que antes de esos arreglos. De M1, `keep`, `find` y `test`: OK; M3, bien. Sin repetir: el resto de M1, M2, M4 y M5 |
 
 Después de esto vienen TestFlight y la tienda: [`store/RELEASE.md`](store/RELEASE.md).

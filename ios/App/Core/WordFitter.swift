@@ -45,22 +45,28 @@ nonisolated struct WordFitter {
             if widest <= width { break }
             limit *= width * 0.998 / widest
         }
-        let readable = 3.2 * u
         var size = biggest(upTo: limit, height)
         if size < readable { size = biggest(upTo: min(limit, readable), room) }
         return FittedWords(size: size, lines: paragraphs.flatMap { isBalanced ? balanced($0, size) : lines($0, size, width) })
     }
+
+    /// The smallest letter that isn't hard to read.
+    private var readable: CGFloat { 3.2 * u }
+    /// What all the words take with it.
+    var readableHeight: CGFloat { height(at: readable) }
 
     /// One line as it's written, to know where each of its letters is.
     func line(_ text: String, at size: CGFloat) -> CTLine { CTLineCreateWithAttributedString(attributed(text, size)) }
 
     private var paragraphs: [String] { text.components(separatedBy: "\n") }
 
+    private func height(at size: CGFloat) -> CGFloat {
+        let count = CGFloat(paragraphs.reduce(0) { $0 + lines($1, size, width).count })
+        return (count * FittedWords.capHeight + (count - 1) * face.leading) * size
+    }
+
     private func biggest(upTo max: CGFloat, _ height: CGFloat) -> CGFloat {
-        func fits(_ size: CGFloat) -> Bool {
-            let count = CGFloat(paragraphs.reduce(0) { $0 + lines($1, size, width).count })
-            return (count * FittedWords.capHeight + (count - 1) * face.leading) * size <= height
-        }
+        func fits(_ size: CGFloat) -> Bool { self.height(at: size) <= height }
         if fits(max) { return max }
         var (low, high) = (0.8 * u, max)
         for _ in 0..<9 {

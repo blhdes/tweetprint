@@ -1,0 +1,27 @@
+/* Workshop of the Instagram posts. Page, controls and iPhone come from app.css. */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 40px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#shapes { gap: 24px; }
+.three .page { width: 100%; }
+figcaption .still { font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+
+/* The image: the author on top (Classic) or at the foot, and the photo with its words. */
+.in { position: absolute; display: flex; flex-direction: column; }
+.in.classic { justify-content: center; }
+.who { display: flex; align-items: center; flex: none; }
+.in.signed .who { margin-top: auto; }
+.pic { flex: none; object-fit: cover; }
+.pic.left { align-self: flex-start; }
+.pic.center { align-self: center; }
+
+/* The app */
+.phone .swipe { inset: calc(96 * var(--pt)) 0 calc(88 * var(--pt)); }
+.phone .swipe .page { width: calc(402 * var(--pt)); }
+.phone button:disabled { cursor: default; }
+.dots { position: absolute; z-index: 2; top: calc(58 * var(--pt)); left: 0; right: 0; height: calc(44 * var(--pt)); display: flex; justify-content: center; }
+.phone .dots button { min-width: calc(18 * var(--pt)); display: grid; place-items: center; }
+.dots button::before { content: ""; width: calc(6 * var(--pt)); height: calc(6 * var(--pt)); border-radius: 50%; background: var(--fg); opacity: .25; }
+.dots button[aria-pressed=true]::before { opacity: 1; }
+.scroller { padding: calc(66 * var(--pt)) calc(16 * var(--pt)) calc(40 * var(--pt)); }
+.wall, .wall > div { gap: calc(11 * var(--pt)); }
+.wall .page { width: 100%; border-radius: calc(4.5 * var(--pt)); }

@@ -111,11 +111,12 @@ nonisolated struct PostParser {
 
     /// Rebuilds the paragraphs: a wrapped line continues the sentence, a big
     /// gap is a blank line, and a line cut short on purpose stays cut.
-    private func join(_ rows: [Line]) -> String {
+    /// `edge` is where the text wraps, if it's known.
+    func join(_ rows: [Line], upTo edge: CGFloat? = nil) -> String {
         guard var out = rows.first?.text, let longest = rows.map(\.box.maxX).max() else { return "" }
         // In a whole iPhone screenshot the text always wraps at the same place.
         // In a cut one, the longest line shows where.
-        let edge = map.height * 2 > map.width * 3 ? width * 0.95 : min(longest, width * 0.93)
+        let edge = edge ?? (map.height * 2 > map.width * 3 ? width * 0.95 : min(longest, width * 0.93))
         let steps = zip(rows, rows.dropFirst()).map { $1.box.midY - $0.box.midY }
         let step = steps.min() ?? 0
         for (previous, row) in zip(rows, rows.dropFirst()) {

@@ -33,6 +33,13 @@ struct MacChecks {
             if part == nil || part == "front" { try await FrontPage.waiting() }
             if part == nil || part == "reading" { try await reading() }
             if part == nil || part == "searching" { try await searching() }
+            if part == nil || part == "updating" { try Instagram.updating() }
+            // Apple's reader many times: one part on its own.
+            if part == "instagram" {
+                try await Instagram.reading()
+                try await Instagram.joining()
+                try await Instagram.searching()
+            }
             if part == nil || part == "sharing" { try await shareMenu() }
         } catch {
             check("Nothing stopped halfway", false, "\(error)")

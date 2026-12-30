@@ -148,7 +148,7 @@ struct RescueView: View {
     // MARK: After saving
 
     private var saved: some View {
-        Message("\(rescue.savedIDs.count) posts on your wall", "The screenshots are still in Photos. If you delete them, you can get them back for 30 days in Recently Deleted.") {
+        Message("\(rescue.savedPosts) posts on your wall", "The screenshots are still in Photos. If you delete them, you can get them back for 30 days in Recently Deleted.") {
             Button { Task { await delete() } } label: { row("Delete \(rescue.savedIDs.count) screenshots") }
             Button { dismiss() } label: { row("Keep them") }
         }

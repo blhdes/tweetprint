@@ -9,11 +9,17 @@ struct PostContent {
     var badge: Badge?
     var avatar: CGImage?
     var photo: CGImage?
+    /// From Instagram: see `PhotoFirst`.
+    var isInstagram = false
+
+    /// The user as it's written where the post comes from.
+    var user: String { Self.user(handle, isInstagram: isInstagram) }
+    static func user(_ handle: String, isInstagram: Bool) -> String { isInstagram ? handle : "@" + handle }
 }
 
 extension PostContent {
     init(_ reading: Reading) {
-        self.init(text: reading.text, name: reading.name, handle: reading.handle, badge: reading.badge, avatar: reading.avatar, photo: reading.photo)
+        self.init(text: reading.text, name: reading.name, handle: reading.handle, badge: reading.badge, avatar: reading.avatar, photo: reading.photo, isInstagram: reading.isInstagram)
     }
 }
 

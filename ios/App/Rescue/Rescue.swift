@@ -11,6 +11,9 @@ import SwiftData
         /// The screenshot it came from.
         let id: String
         let post: Post
+        /// And the one with its other half, in a post from Instagram.
+        var others: [String] = []
+        var screenshots: [String] { [id] + others }
     }
 
     private(set) var stage = Stage.asking
@@ -23,6 +26,8 @@ import SwiftData
     private(set) var inCloud: [PHAsset] = []
     /// The person gave access to some photos, not all.
     private(set) var limited = false
+    private(set) var savedPosts = 0
+    /// The screenshots of those.
     private(set) var savedIDs: [String] = []
     /// Couldn't be read. The next search tries them again.
     private(set) var unread = 0
@@ -32,6 +37,8 @@ import SwiftData
     /// Goes up when a search starts or stops: one that isn't the last has ended.
     private var search = 0
     private var known: [String: [Post]] = [:]
+    /// The ones from Instagram, by user: one post can come in two screenshots.
+    private var instagram: [String: [Post]] = [:]
     private var withoutTweet: Set<String> = []
 
     var chosen: [Found] { found.filter { !dropped.contains($0.id) } }
@@ -46,6 +53,7 @@ import SwiftData
         limited = access == .limited
         // As it was read, and as it is now if it was fixed by hand.
         for post in posts { for key in Set([post.readAs, Post.key(handle: post.handle, text: post.text)]) { known[key, default: []].append(post) } }
+        instagram = Dictionary(grouping: posts.filter(\.isInstagram)) { InstagramPair.user($0.handle) }
         withoutTweet = Screenshots.withoutTweet()
         let skip = withoutTweet.union(posts.compactMap(\.screenshot))
         await look(at: Screenshots.all().filter { !skip.contains($0.localIdentifier) }, fromCloud: false)
@@ -71,11 +79,13 @@ import SwiftData
 
     /// The screenshots can be deleted next, so the posts have to be on the disk.
     func save(in store: ModelContext) throws {
-        for item in chosen { store.insert(item.post) }
+        // Half of one from Instagram may be on the wall already.
+        for item in chosen { if item.post.isInstagram { _ = try store.keep(item.post) } else { store.insert(item.post) } }
         try store.save()
-        savedIDs = chosen.map(\.id)
+        savedPosts = chosen.count
+        savedIDs = chosen.flatMap(\.screenshots)
         // Tapped out here, it doesn't wait on the wall either.
-        NewScreenshots.hide(found.map(\.id).filter(dropped.contains))
+        NewScreenshots.hide(found.filter { dropped.contains($0.id) }.flatMap(\.screenshots))
         stage = .saved
     }
 
@@ -139,8 +149,21 @@ import SwiftData
     /// The same tweet is often captured twice: the newest one stays.
     private func add(_ reading: Reading, _ original: Data?, from asset: PHAsset) {
         let post = Post(reading, date: asset.creationDate ?? .now, screenshot: asset.localIdentifier, original: original)
+        if post.isInstagram { return addInstagram(post, from: asset.localIdentifier) }
         guard !known[post.readAs, default: []].contains(where: post.hasSamePhoto) else { return }
         known[post.readAs, default: []].append(post)
         found.append(Found(id: asset.localIdentifier, post: post))
+    }
+
+    /// The photo and its words, if they're in two screenshots, are one post.
+    private func addInstagram(_ post: Post, from screenshot: String) {
+        let user = InstagramPair.user(post.handle)
+        if instagram[user, default: []].contains(where: post.isInside) { return }
+        if let half = found.firstIndex(where: { $0.post.isOtherHalf(of: post) }) {
+            found[half].post.complete(with: post)
+            return found[half].others.append(screenshot)
+        }
+        instagram[user, default: []].append(post)
+        found.append(Found(id: screenshot, post: post))
     }
 }
