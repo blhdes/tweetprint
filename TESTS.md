@@ -69,6 +69,7 @@ Además:
   - [x] 🤖✋ otro idioma
   - [x] 🤖✋ con «Mostrar traducción» encima del texto: el botón no entra
   - [x] 🤖✋ con una foto tan alta que tapa la fecha: sale entera y sin la caja de responder
+  - [ ] 🤖✋ una cita entre comillas: salen las dos comillas, y el punto del final
 - [x] **6** 🤖 Añade una captura que ya tenías. No se repite: se abre la de antes.
 - [x] **7** 🤖 Toca la imagen, corrige una palabra y pulsa «Listo». Añade otra vez la misma captura: no se repite y conserva tu corrección.
 - [x] **50 ★** 🤖✋ La insignia de una cuenta verificada sale en los tres estilos: junto al nombre en Clásico, y junto al usuario en Póster y Mono. Azul, dorada y gris. Si cambias el nombre o el usuario, se quita.
@@ -121,10 +122,10 @@ Además:
 - [x] **32** 🤖 «Para imprimir» da una hoja A4.
 - [x] **33** 📸 «Vídeo, de la captura a la imagen» dura de 5 a 11 segundos y acaba con el post entero.
 - [x] **34** 🤖 Elige «Oscuro» en ese menú y comparte. La imagen sale oscura.
-- [ ] **35** 🤖 En el muro, mantén pulsado un post → «Seleccionar varios», elige tres y compártelos. «Carrusel» da tres imágenes en orden. «En cuadrícula, para imprimir», una hoja A4 con las tres.
+- [x] **35** 🤖 En el muro, mantén pulsado un post → «Seleccionar varios», elige tres y compártelos. «Carrusel» da tres imágenes en orden. «En cuadrícula, para imprimir», una hoja A4 con las tres.
 - [x] **52 ★** 🤖 En «Compartir» salen los tres estilos en pequeño, con tu post. Tocas uno, y cambian la imagen que sacas y el post de detrás.
 - [x] **55 ★** ✋ «Compartir» → «Historia» → Instagram → historia. Se abre Instagram con la imagen puesta, sin el aviso «Content currently unavailable». No hace falta publicarla. «Guardar imagen» la deja en Fotos.
-- [ ] **69** 📸 Ahí mismo, con varios elegidos, «En tiras, para imprimir» da una hoja A4 con un post debajo de otro, enteros y a todo el ancho. Debajo se elige la marca para cortar: «Sin marcas» (al principio), «Línea de puntos» o «Rayitas». La que dejas sigue ahí la próxima vez.
+- [x] **69** 📸 Ahí mismo, con varios elegidos, «En tiras, para imprimir» da una hoja A4 con un post debajo de otro, enteros y a todo el ancho. Debajo se elige la marca para cortar: «Sin marcas» (al principio), «Línea de puntos» o «Rayitas». La que dejas sigue ahí la próxima vez.
 
 ### Widget
 
@@ -143,22 +144,22 @@ Además:
 ### Actualizar
 
 - [x] **44 ★** ✋ Vuelve a instalarla desde Xcode, sin borrarla. Tus posts siguen ahí.
-- [ ] **58 ★** 🤖✋ Actualiza desde la 1.0. Siguen todos tus posts, en su orden y con su estilo, y se ven como antes.
+- [x] **58 ★** 🤖✋ Actualiza desde la 1.0. Siguen todos tus posts, en su orden y con su estilo, y se ven como antes.
 
 ### Instagram
 
 Solo posts de foto y pie. Reels, historias y comentarios, más adelante.
 
-- [ ] **59 ★** 🤖 Añade una captura de un post de Instagram con el pie cortado («… más»). Sale la foto entera y el usuario debajo, sin «@» y sin el trozo de pie.
-- [ ] **60** 🤖 Con un pie corto, que se ve entero, basta una captura: la foto y, debajo, el pie más pequeño.
-- [ ] **61 ★** 🤖 Toca «más» en ese mismo post, haz otra captura y añádela. Se junta con la primera: un solo post, con la foto y el pie entero. En modo oscuro, igual.
-- [ ] **62** 🤖 Al revés, primero la del pie y luego la de la foto: también un solo post. Si añades otra vez cualquiera de las dos, no se repite.
-- [ ] **63 ★** 🤖 Si la primera captura no enseña nada del pie, la app no puede saber que van juntas. Abre el post de la foto y toca «Añadir el pie»: eliges la otra y aparece. Si eliges una que no lo tiene, lo dice y no cambia nada. En un post de X no sale ese botón.
-- [ ] **64** 🤖 Haz las dos capturas seguidas y vuelve a la app: esperan en el muro, una detrás de otra. Al limpiarlas queda un solo post.
-- [ ] **65** 🤖 «Buscar posts en mis capturas» junta las dos capturas de un post, y al borrar se lleva las dos.
-- [ ] **66 ★** 📸 Los tres estilos, en claro y en oscuro: primero la foto, y el pie debajo. Los posts de X siguen como antes.
-- [ ] **67** 📸 «Compartir» saca un post de Instagram entero en Vertical, Cuadrado, Historia y «Para imprimir».
-- [ ] **68** 📸 «Añadir el pie», su aviso y la pantalla de corregir, con la letra al máximo, en alemán y en japonés: nada cortado.
+- [x] **59 ★** 🤖 Añade una captura de un post de Instagram con el pie cortado («… más»). Sale la foto entera y el usuario debajo, sin «@» y sin el trozo de pie.
+- [x] **60** 🤖 Con un pie corto, que se ve entero, basta una captura: la foto y, debajo, el pie más pequeño.
+- [x] **61 ★** 🤖 Toca «más» en ese mismo post, haz otra captura y añádela. Se junta con la primera: un solo post, con la foto y el pie entero. En modo oscuro, igual.
+- [x] **62** 🤖 Al revés, primero la del pie y luego la de la foto: también un solo post. Si añades otra vez cualquiera de las dos, no se repite.
+- [x] **63 ★** 🤖 Si la primera captura no enseña nada del pie, la app no puede saber que van juntas. Abre el post de la foto y toca «Añadir el pie»: eliges la otra y aparece. Si eliges una que no lo tiene, lo dice y no cambia nada. En un post de X no sale ese botón.
+- [x] **64** 🤖 Haz las dos capturas seguidas y vuelve a la app: esperan en el muro, una detrás de otra. Al limpiarlas queda un solo post.
+- [x] **65** 🤖 «Buscar posts en mis capturas» junta las dos capturas de un post, y al borrar se lleva las dos.
+- [x] **66 ★** 📸 Los tres estilos, en claro y en oscuro: primero la foto, y el pie debajo. Los posts de X siguen como antes.
+- [x] **67** 📸 «Compartir» saca un post de Instagram entero en Vertical, Cuadrado, Historia y «Para imprimir».
+- [x] **68** 📸 «Añadir el pie», su aviso y la pantalla de corregir, con la letra al máximo, en alemán y en japonés: nada cortado.
 
 ## Lo que no se puede probar a mano
 
@@ -197,5 +198,10 @@ Solo posts de foto y pie. Reels, historias y comentarios, más adelante.
 | 28/12/2026 | Mac | Widget: cambia cada 30 minutos, y sin el de la pantalla bloqueada (cambian la 36 y la 39). Los de la pantalla de inicio salen idénticos a los de antes, píxel a píxel. `screens` y M3, bien; `front` se quedó sin respuesta del lector de Apple, y no toca el widget. Sin instalar |
 | 28/12/2026 | Mac, con capturas reales | La mitad a mano de la 5 y las suyas, sin el iPhone: las 60 capturas reales de Ale, que cubren todos los tipos, leídas con el código de hoy. De las 50 normales, 49 con el texto y la foto bien y 44 perfectas; la otra tiene una letra en mayúscula de más. Los nombres que fallan son los que ya fallaban. Dos cosas solo están probadas con capturas inventadas: dos posts de solo foto del mismo autor, y la insignia gris |
 | 30/12/2026 | Mac | Instagram, en la rama `feat/instagram`: entran la 58 y de la 59 a la 68, sin pasar aún por el iPhone. Pantallas inventadas en los 8 idiomas: bien, después de arreglar dos cosas del lector: con Instagram en japonés o chino, un pie en español perdía las tildes, y con el pie en japonés, chino o coreano fallaba el usuario. Un muro como el de la 1.0 se abre entero. Las capturas reales de X y de Instagram, igual que antes de esos arreglos. De M1, `keep`, `find` y `test`: OK; M3, bien. Sin repetir: el resto de M1, M2, M4 y M5 |
+| 30/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: secciones 4 a 9, 12 y 13, sin fallos pendientes. Arreglado en la app: en el pie de un post de Instagram, el iPhone leía «@ejemplo8» como «@ejemplos»; en el Mac no pasaba. Repetidas las tres pruebas afectadas, bien. Hoja en tiras, con las tres marcas para cortar: bien. Marcadas la 35 y de la 59 a la 69; a la 58 le falta la mitad a mano. Los posts de X, como siempre |
+| 30/12/2026 | Mac | Entra la hoja en tiras (casilla 69), y la 35 cambia de nombre. Las pruebas de la app en el Mac: las 270 bien, a la segunda. Dos fallaban por la propia prueba: el muro de la 1.0 se miraba el último, detrás de otros muros, y se borraba un archivo con su nombre viejo. De M2, los 88 dibujos de siempre, iguales píxel a píxel que antes de las tiras; M3, bien. De M1, siete de ocho OK (sin `emojis`). Sin repetir: vídeo, M4 y M5 |
+| 31/12/2026 | iPhone 13, a mano | Ale, con la app real instalada el 30/12 a las 23:26: no falta ningún post, y la hoja para imprimir se ve bien. Marcada la 58. No dijo nada aparte del orden ni del estilo, ni si la hoja la vio en papel o en pantalla. Sin probar en la app real: Instagram |
+| 31/12/2026 | Mac | Una cita entre comillas podía salir a medias: «feliz.”» se leía «felizi». Arreglado, y entra la 5.15. En las 60 capturas reales de X solo cambia una, a mejor; las de Instagram, iguales. De M1, `test`, `keep`, `find`, `whole`, `wall` y `screens` (a la segunda): OK. M3 y las pruebas de la app que leen capturas, bien. Los pies de Instagram no llevan el arreglo |
+| 31/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: la cita inventada de la 5.15, bien; falta la mitad a mano. Y en la app real, con el sí de Ale: dos capturas de un post de foto de Instagram, una con el pie abierto, se limpian y se juntan solas en un post, con la foto entera, el usuario y el pie. Los 33 posts que había siguen igual y en su orden |
 
 Después de esto vienen TestFlight y la tienda: [`store/RELEASE.md`](store/RELEASE.md).

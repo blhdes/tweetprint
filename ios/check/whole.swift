@@ -50,13 +50,15 @@ func post(_ lines: [String], next: Bool) -> CGImage {
             ["Nos vimos a las 18:30 en 2024", "y no hemos vuelto a hablar."],
             ["Los años buenos:", "1998, 2004, 2011", "Los demás, regular."],
             ["Espera un momento", "", "", "", "Ya está."],
+            ["“A veces lo que más miedo da es", "que salga bien, porque entonces", "ya no queda excusa.”", "", "— Mi abuela"],
+            ["Dice mi vecina: “El pan de ayer”.", "“Sabe mejor tostado.”"],
             ["Espera un momento", "", "", "", "", "", "Un poco más.", "", "Ya está."],
         ]
         for lines in posts {
             for next in [false, true] {
                 let r = try ScreenshotReader.read(post(lines, next: next), cpuOnly: true)
                 // How the lines are joined is another matter: here, only the words.
-                func words(_ text: String) -> [Substring] { text.split(whereSeparator: \.isWhitespace) }
+                func words(_ text: String) -> [String] { text.split(whereSeparator: \.isWhitespace).map { String($0.replacing(#/[“”]/#, with: "\"")) } }
                 if r.isPost, r.handle == "ejemplo1", words(r.text) == words(lines.joined(separator: "\n")) { continue }
                 bad += 1
                 print("MAL", next ? "timeline" : "post", lines, "→", r.isPost, r.text.debugDescription)
@@ -85,6 +87,21 @@ func post(_ lines: [String], next: Bool) -> CGImage {
             if letters(r.text) == letters(expected) { continue }
             bad += 1
             print("MAL", lines, "→", r.text.debugDescription)
+        }
+        // The marks of a quote pass for something else, and the row read again on its own
+        // gives them back. Nothing else is taken from it.
+        for (row, again, expected) in [
+            ("unhappyi", "unhappy.”", "unhappy.”"), ("excusaii", "excusa.”", "excusa.”"), ("hola.i", "hola.”", "hola.”"), ("unhappy", "unhappy.\"", "unhappy.\""), ("'Hola a todos", "\"Hola a todos", "\"Hola a todos"),
+            ("#Hola a todos", "• \"Hola a todos", "\"Hola a todos"), ("iHola a todos", "\"Hola a todos", "\"Hola a todos"), ("- 'Hola", "- \"Hola", "- \"Hola"),
+            ("¿Y si no?", "¿Y si no?", "¿Y si no?"), ("¿Hola?\"", "¿\"Hola?\"", "¿\"Hola?\""), ("#Hola a todos", "#Hola a todos", "#Hola a todos"),
+            ("esquí", "esqui", "esquí"), ("esqui", "esqu.\"", "esqu.\""), ("Mañana voy", "Manana voy\"", "Mañana voy"), ("Voy a Bari", "Voy a Bari", "Voy a Bari"),
+        ] where PostParser.withMarks(row, from: again) != expected {
+            bad += 1
+            print("MAL", row, "+", again, "→", PostParser.withMarks(row, from: again))
+        }
+        for (text, isHalf) in [("'Hola. No sé quéi", true), ("\"Hola\"", false), ("¿Hola", true), ("¿Hola?", false), ("¡Vamos!", false), ("iPhone nuevo", false), ("iSometimes", true), ("I'm fine, it's ok", false), ("'Hola' dijo", false), ("«Hola", true), ("#Hola", false)] where PostParser.isHalfQuoted([text]) != isHalf {
+            bad += 1
+            print("MAL", text, "is it half a quote?", !isHalf)
         }
         // The one that closed the app: a "+" cut by the right edge, under an "@".
         for (symbol, x) in [("+", 388.0), ("+", 392), ("+", 396), ("›", 392), ("•", 394), ("+.", 390)] {

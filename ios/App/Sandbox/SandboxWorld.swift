@@ -160,7 +160,7 @@ enum SandboxWorld {
     static func capture(_ id: String) -> SandboxCapture {
         if id == "paisaje" { return SandboxCapture(kind: .camera) }
         if let role = SandboxStorePost.Role(rawValue: id) { return SandboxStore.capture(role) }
-        guard let found = (SandboxCapture.named + SandboxCapture.others + SandboxCapture.instagram).first(where: { $0.id == id }) else { fatalError("[sandbox] there's no picture called «\(id)»") }
+        guard let found = (SandboxCapture.named + SandboxCapture.extra + SandboxCapture.others + SandboxCapture.instagram).first(where: { $0.id == id }) else { fatalError("[sandbox] there's no picture called «\(id)»") }
         return found.capture
     }
 
@@ -197,6 +197,7 @@ enum SandboxWorld {
             all.append(("corto-otra-vez", capture("corto"), false))
             all += [("nube-1", .filler(21), true), ("nube-2", .filler(42), true)]
         }
+        if let last, let one = SandboxCapture.extra.first(where: { $0.id == last }) { all.append((last, one.capture, false)) }
         if let place = all.firstIndex(where: { $0.id == last }) { all.insert(all.remove(at: place), at: 0) }
         var photos = all.enumerated().map { i, one in
             SandboxLibrary.Photo(id: one.id, capture: one.capture, date: day.addingTimeInterval(-3600 * Double(i)), isInCloud: one.isInCloud)

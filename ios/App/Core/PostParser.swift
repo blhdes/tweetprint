@@ -40,7 +40,7 @@ nonisolated struct PostParser {
         }
 
         let photo = findPhoto(below: author.bottom).flatMap { belongs($0, to: author) ? $0 : nil }
-        let body = bodyRows(of: author, photo: photo)
+        let body = try withQuotes(bodyRows(of: author, photo: photo))
         reading.text = LinkCleaner.clean(Self.inOneAlphabet(withQuote(join(body))))
         // Links fade away with the rest.
         for (i, row) in body.enumerated() {
@@ -92,13 +92,6 @@ nonisolated struct PostParser {
             }
         }
         return out
-    }
-
-    /// The mark that opens a quote can be read as "¿", "¡" or "i". Then the one
-    /// that closes it is left alone.
-    private func withQuote(_ text: String) -> String {
-        guard text.count(where: { "\"“”".contains($0) }) % 2 == 1, !text.contains(#/[?!]/#) else { return text }
-        return text.replacing(#/^(?:[¿¡]|i(?!Phone|Pad|Pod|Mac|OS|Cloud|Tunes|Message|Movie))(?=\p{Lu})/#, with: "\"")
     }
 
     /// A long link wraps onto the next row and ends in "…", sometimes read as

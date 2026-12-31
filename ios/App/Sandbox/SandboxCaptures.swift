@@ -84,6 +84,11 @@ nonisolated struct SandboxCapture: Sendable {
         ("alta", .init(author: .second, text: "Desde el faro, justo antes de la lluvia.", photos: [0.28], isTall: true)),
     ]
 
+    /// Not among the photos unless it's asked for as the last one: `SANDBOX_LAST=cita`.
+    static let extra: [(id: String, capture: SandboxCapture)] = [
+        ("cita", .init(author: .third, text: "“A veces lo que más miedo da es que salga bien, porque entonces ya no queda excusa.”\n\n— Mi abuela")),
+    ]
+
     static let others: [(id: String, capture: SandboxCapture)] = [
         ("chat", .init(kind: .chat)), ("nota", .init(kind: .notes)), ("ajustes", .init(kind: .settings)), ("mapa", .init(kind: .map)),
     ]

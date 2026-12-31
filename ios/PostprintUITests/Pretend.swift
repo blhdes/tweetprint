@@ -50,6 +50,9 @@ enum Pretend {
     /// With a hashtag and a mention. The newest one of a wall that starts full.
     static let colors = one("colores", third, "Mi abuela decía «¿has comido?» y ya estaba todo dicho. #SantCugat con @ejemplo1")
 
+    /// Between quotes, that in a whole screen pass for something else. Only with `LAST=cita`.
+    static let quotation = one("cita", third, "\"A veces lo que más miedo da es que salga bien, porque entonces ya no queda excusa.\" — Mi abuela")
+
     /// With «Mostrar traducción» over the words, and a photo that hides the date.
     static let foreign = one("traducir", abroad, "The bread is better on Tuesdays and nobody here can tell you why.")
     static let tall = one("alta", second, "Desde el faro, justo antes de la lluvia.", photo: true)

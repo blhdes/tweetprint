@@ -119,6 +119,13 @@ final class S04_LeerBien: SandboxCase {
         snap("5", "wall-4")
     }
 
+    func test9_betweenQuotes() throws {
+        covers("5.15")
+        try open(orders: ["LAST": "cita"])
+        try waitForWall()
+        try read("5.15", Pretend.quotation)
+    }
+
     func test5_oneThatWasThere() throws {
         covers("6")
         try open()

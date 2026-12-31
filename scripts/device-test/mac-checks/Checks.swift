@@ -17,6 +17,8 @@ struct MacChecks {
             // With this Mac's memory full, Apple's reader stops answering. The first part
             // doesn't need it, and the others can go one at a time: MAC_CHECKS=reading …/run.sh
             let part = ProcessInfo.processInfo.environment["MAC_CHECKS"]
+            // The first one: updated, the app opens the wall of 1.0 before any other.
+            if part == nil || part == "updating" { try Instagram.updating() }
             if part == nil || part == "screens" {
                 try await recipes()
                 lines()
@@ -33,7 +35,6 @@ struct MacChecks {
             if part == nil || part == "front" { try await FrontPage.waiting() }
             if part == nil || part == "reading" { try await reading() }
             if part == nil || part == "searching" { try await searching() }
-            if part == nil || part == "updating" { try Instagram.updating() }
             // Apple's reader many times: one part on its own.
             if part == "instagram" {
                 try await Instagram.reading()
@@ -149,7 +150,7 @@ struct MacChecks {
     // MARK: - Each kind of screenshot
 
     @MainActor static func reading() async throws {
-        let store = try start("normal")
+        let store = try start("normal", ["SANDBOX_LAST": "cita"])
         for (id, capture) in SandboxCapture.named {
             let adding = Adding()
             await adding.read(PhotosPickerItem(id: id))
@@ -163,6 +164,10 @@ struct MacChecks {
             check("Reading «\(id)»", isFine, "\(read.name) @\(read.handle), \(read.photo == nil ? "no photo" : "photo"), \(read.badge?.rawValue ?? "no badge"): \(read.text.debugDescription)")
             _ = adding.save(found, in: store)
         }
+        let quotation = Adding()
+        await quotation.read(PhotosPickerItem(id: "cita"))
+        let words = quotation.captures.first?.reading.text ?? ""
+        check("Reading «cita»: the quote opens and closes", words.hasPrefix("\"A veces") && words.contains("excusa.\"") && words.hasSuffix("— Mi abuela"), words.debugDescription)
         SandboxWorld.refresh()
         check("All of them stay on the wall", SandboxWorld.report.postCount == SandboxCapture.named.count, "\(SandboxWorld.report.postCount)")
 
@@ -213,7 +218,7 @@ struct MacChecks {
 
         // As when the app closes halfway: what was found isn't saved, and what
         // had been looked at isn't looked at again.
-        try? FileManager.default.removeItem(at: .applicationSupportDirectory.appending(path: "not-tweets-1.json"))
+        try? FileManager.default.removeItem(at: .applicationSupportDirectory.appending(path: "not-tweets-2.json"))
         _ = try start("many", ["SANDBOX_ACCESS": "all"])
         let long = Rescue()
         let work = Task { await long.start(saved: []) }
