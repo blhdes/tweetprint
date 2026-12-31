@@ -44,7 +44,7 @@ nonisolated extension PostParser {
         let pictured = candidates.filter { $0.author.avatar != nil }
         guard let found = pictured.first(where: \.isMain) ?? pictured.first ?? candidates.first else { return nil }
         var author = found.author
-        author.handle = wholeHandle(author, at: found.handle)
+        author.handle = try wholeHandle(author, at: found.handle)
         if let name = try readName(handle: found.handle, avatar: author.avatar, first: author.name, from: author.boxes.map(\.minX).min() ?? 0) {
             author.name = name.text
             author.boxes = [name.box, found.handle]

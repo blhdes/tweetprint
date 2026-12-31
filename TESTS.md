@@ -70,6 +70,7 @@ Además:
   - [x] 🤖✋ con «Mostrar traducción» encima del texto: el botón no entra
   - [x] 🤖✋ con una foto tan alta que tapa la fecha: sale entera y sin la caja de responder
   - [ ] 🤖✋ una cita entre comillas: salen las dos comillas, y el punto del final
+  - [ ] 🤖 un usuario con «_» y una mención que acaba en número: salen enteros
 - [x] **6** 🤖 Añade una captura que ya tenías. No se repite: se abre la de antes.
 - [x] **7** 🤖 Toca la imagen, corrige una palabra y pulsa «Listo». Añade otra vez la misma captura: no se repite y conserva tu corrección.
 - [x] **50 ★** 🤖✋ La insignia de una cuenta verificada sale en los tres estilos: junto al nombre en Clásico, y junto al usuario en Póster y Mono. Azul, dorada y gris. Si cambias el nombre o el usuario, se quita.

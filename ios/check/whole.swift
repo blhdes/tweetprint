@@ -22,12 +22,12 @@ func page(_ body: ((String, CGFloat, CGFloat, CGFloat, NSFont.Weight, NSColor) -
 }
 
 /// `next`: the post below, as in the timeline.
-func post(_ lines: [String], next: Bool) -> CGImage {
+func post(_ lines: [String], next: Bool, by handle: String = "ejemplo1") -> CGImage {
     page { text in
         func face(_ y: CGFloat) { NSColor(srgbRed: 0.2, green: 0.4, blue: 0.42, alpha: 1).setFill(); NSBezierPath(ovalIn: NSRect(x: 16, y: y, width: 40, height: 40)).fill() }
         face(70)
         text("Nombre de ejemplo", 64, 71, 16, .bold, ink)
-        text(next ? "@ejemplo1 · 2 h" : "@ejemplo1", next ? 218 : 64, next ? 71 : 91, next ? 16 : 15, .regular, dim)
+        text(next ? "@\(handle) · 2 h" : "@\(handle)", next ? 218 : 64, next ? 71 : 91, next ? 16 : 15, .regular, dim)
         let left: CGFloat = next ? 64 : 16
         var y: CGFloat = next ? 93 : 124
         for line in lines { if !line.isEmpty { text(line, left, y, 17, .regular, line.hasPrefix("#") ? blue : ink) }; y += 23 }
@@ -102,6 +102,46 @@ func post(_ lines: [String], next: Bool) -> CGImage {
         for (text, isHalf) in [("'Hola. No sé quéi", true), ("\"Hola\"", false), ("¿Hola", true), ("¿Hola?", false), ("¡Vamos!", false), ("iPhone nuevo", false), ("iSometimes", true), ("I'm fine, it's ok", false), ("'Hola' dijo", false), ("«Hola", true), ("#Hola", false)] where PostParser.isHalfQuoted([text]) != isHalf {
             bad += 1
             print("MAL", text, "is it half a quote?", !isHalf)
+        }
+        // A "_" can be read as a gap, or as the end of the handle, and what follows go missing
+        // or be another line. On the iPhone it does, now and then; here, it's pretended.
+        for handle in ["karu_tabun", "ana_okuremasu", "ejemplo_3_2", "_ejemplo_5", "a_ejemplo", "ejemplo_"] {
+            for next in [false, true] {
+                let image = post(["Hoy he salido a andar", "sin el móvil y sin prisa."], next: next, by: handle), map = PixelMap(image)!
+                let lines = try ScreenshotReader.lines(of: image, map, 0..<map.height, cpuOnly: true)
+                for (what, change) in [("as it's read", { $0 }), ("with gaps", { $0.replacing("_", with: " ") }), ("cut", { text in
+                    let end = text.firstRange(of: "ejemplo_").map(\.upperBound) ?? text.firstRange(of: "_").map(\.upperBound) ?? text.endIndex
+                    return String(text[..<end].dropLast()) + (next && end < text.endIndex ? " · 2 h" : "")
+                })] as [(String, (String) -> String)] {
+                    guard what == "as it's read" || !handle.hasPrefix("_") else { continue }
+                    let changed = lines.map { line in
+                        var line = line
+                        guard line.text.contains("@" + handle.prefix(4)) else { return line }
+                        line.text = change(line.text)
+                        return line
+                    }
+                    let r = try PostParser(image: image, map: map, lines: changed) { try ScreenshotReader.recognize($0, cpuOnly: true, corrected: false) }.parse()
+                    if r.handle == handle { continue }
+                    bad += 1
+                    print("MAL", next ? "timeline" : "post", handle, what, "→", r.handle)
+                }
+            }
+        }
+        // One that X cuts, when the name is long, stays as it is.
+        for handle in ["ejemplo…", "ejemplo_3…"] {
+            let r = try ScreenshotReader.read(post(["Hoy he salido a andar"], next: true, by: handle), cpuOnly: true)
+            if r.handle != String(handle.dropLast()) { bad += 1; print("MAL", handle, "→", r.handle) }
+        }
+        // The same with a number at the end of a mention, that passes for a letter.
+        do {
+            let image = post(["Hoy he salido a andar con", "@ejemplo8 y sin prisa."], next: false), map = PixelMap(image)!
+            let lines = try ScreenshotReader.lines(of: image, map, 0..<map.height, cpuOnly: true).map { line in
+                var line = line
+                line.text = line.text.replacing("@ejemplo8", with: "@ejemplos")
+                return line
+            }
+            let r = try PostParser(image: image, map: map, lines: lines) { try ScreenshotReader.recognize($0, cpuOnly: true, corrected: false) }.parse()
+            if !r.text.contains("@ejemplo8 y") { bad += 1; print("MAL", "@ejemplo8 →", r.text.debugDescription) }
         }
         // The one that closed the app: a "+" cut by the right edge, under an "@".
         for (symbol, x) in [("+", 388.0), ("+", 392), ("+", 396), ("›", 392), ("•", 394), ("+.", 390)] {

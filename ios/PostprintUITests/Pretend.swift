@@ -53,6 +53,11 @@ enum Pretend {
     /// Between quotes, that in a whole screen pass for something else. Only with `LAST=cita`.
     static let quotation = one("cita", third, "\"A veces lo que más miedo da es que salga bien, porque entonces ya no queda excusa.\" — Mi abuela")
 
+    /// On the iPhone, once, a user like this one lost everything after the "_".
+    static let lowLine = one("guion", ("かる", "ejemplo_tabun"), "火曜日のパンはいつもよりおいしい気がする。たぶん。")
+    /// The number at the end can pass for a letter: «@ejemplos».
+    static let mention = one("mencion", first, "Hoy ha venido @ejemplo8 a por pan y se ha llevado tres barras.")
+
     /// With «Mostrar traducción» over the words, and a photo that hides the date.
     static let foreign = one("traducir", abroad, "The bread is better on Tuesdays and nobody here can tell you why.")
     static let tall = one("alta", second, "Desde el faro, justo antes de la lluvia.", photo: true)

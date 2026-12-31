@@ -150,7 +150,7 @@ nonisolated struct InstagramParser {
 
     private func caption(of post: InstagramPage.Post, by user: String?) throws -> Caption? {
         guard post.words.height > 12 * pt else { return nil }
-        let found = try lines(Int(post.words.minY)..<Int(post.words.maxY)) { authorsLines($0, by: user) }.map(withNumbers), left = 9 * pt
+        let found = try lines(Int(post.words.minY)..<Int(post.words.maxY)) { authorsLines($0, by: user) }.map(PostParser(image: image, map: page.map, lines: [], read: read).withNumbers), left = 9 * pt
         let parser = PostParser(image: image, map: page.map, lines: found, read: read)
         let usual = found.map(\.box.height).sorted().dropFirst(found.count / 2).first ?? 0
         let read = parser.rows(found)
@@ -180,28 +180,6 @@ nonisolated struct InstagramParser {
         let isWhole = !isCut && (end != nil || !post.isCutBelow || isShort || post.words.maxY - last.box.maxY > usual * 4)
         if isCut { text = text.replacing(#/\s*(?:…|\.\s?\.|・・)[\s.…・]*[^.…]*$/#, with: "") }
         return Caption(users: [again, writer].compactMap { $0 }, text: isWhole ? LinkCleaner.clean(PostParser.inOneAlphabet(text)) : text, rows: rows, isWhole: isWhole)
-    }
-
-    /// With the numbers of who it mentions. Helped by the language, the last one can pass
-    /// for a letter that makes a word: «@ejemplo8», «@ejemplos». Read again as it is, only
-    /// the numbers are taken: for the rest, that help is right more often.
-    private func withNumbers(_ line: Line) throws -> Line {
-        let mentions = line.text.matches(of: PostParser.handle)
-        let place = line.box.insetBy(dx: -6 * pt, dy: -3 * pt).intersection(CGRect(x: 0, y: 0, width: width, height: CGFloat(page.map.height))).integral
-        guard !mentions.isEmpty, let picture = image.cropping(to: place) else { return line }
-        let again = try read(picture).flatMap { $0.text.matches(of: PostParser.handle).map { String($0.1) } }
-        var better = line
-        // As long as before, so where each word is doesn't change.
-        for mention in mentions.reversed() {
-            guard let user = again.first(where: { Self.isSame(String(mention.1), but: $0) }) else { continue }
-            better.text.replaceSubrange(mention.1.startIndex..<mention.1.endIndex, with: user)
-        }
-        return better
-    }
-
-    /// The same letters, except for some that were a number.
-    static func isSame(_ user: String, but numbers: String) -> Bool {
-        user != numbers && user.count == numbers.count && zip(user, numbers).allSatisfy { $0 == $1 || $0.isLetter && ("0"..."9").contains($1) }
     }
 
     /// The author's own lines. With Instagram in Japanese, who liked it and how long ago

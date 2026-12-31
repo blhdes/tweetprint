@@ -19,6 +19,7 @@ nonisolated struct SandboxCapture: Sendable {
         static let third = Author(name: "Ángela Muñoz", handle: "ejemplo3", hue: 0.75)
         static let camera = Author(name: "Alguien con cámara", handle: "ejemplo4", hue: 0.3)
         static let abroad = Author(name: "Alguien de fuera", handle: "_ejemplo_5", hue: 0.62)
+        static let low = Author(name: "かる", handle: "ejemplo_tabun", hue: 0.9)
         static let all = [first, second, third, camera]
     }
 
@@ -87,6 +88,8 @@ nonisolated struct SandboxCapture: Sendable {
     /// Not among the photos unless it's asked for as the last one: `SANDBOX_LAST=cita`.
     static let extra: [(id: String, capture: SandboxCapture)] = [
         ("cita", .init(author: .third, text: "“A veces lo que más miedo da es que salga bien, porque entonces ya no queda excusa.”\n\n— Mi abuela")),
+        ("guion", .init(author: .low, text: "火曜日のパンはいつもよりおいしい気がする。たぶん。")),
+        ("mencion", .init(author: .first, text: "Hoy ha venido @ejemplo8 a por pan y se ha llevado tres barras.")),
     ]
 
     static let others: [(id: String, capture: SandboxCapture)] = [

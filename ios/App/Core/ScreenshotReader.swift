@@ -79,7 +79,7 @@ nonisolated enum ScreenshotReader {
 
     /// What's written in these rows. `own` leaves only the lines that say in which language
     /// it's read: what the app writes around them can be in another.
-    private static func lines(of image: CGImage, _ map: PixelMap, _ rows: Range<Int>, cpuOnly: Bool, inTheLanguageOf own: ([Line]) -> [Line] = { $0 }) throws -> [Line] {
+    static func lines(of image: CGImage, _ map: PixelMap, _ rows: Range<Int>, cpuOnly: Bool, inTheLanguageOf own: ([Line]) -> [Line] = { $0 }) throws -> [Line] {
         // Vision skips whole lines in a tall image, so it reads it in strips.
         // One that came through a chat has tiny letters: bigger, it misses less.
         let strips = map.strips(of: rows), small = image.width < 900
@@ -145,7 +145,7 @@ nonisolated enum ScreenshotReader {
     }
 
     /// Names are read as they are: correcting them turns "IA" into "lA".
-    private static func recognize(_ image: CGImage, scale: Int = 1, cpuOnly: Bool, corrected: Bool = true, languages: [String]? = nil) throws -> [Line] {
+    static func recognize(_ image: CGImage, scale: Int = 1, cpuOnly: Bool, corrected: Bool = true, languages: [String]? = nil) throws -> [Line] {
         let picture = scale == 1 ? image : enlarged(image, scale)
         let found = try Patience.recognize(picture, cpuOnly: cpuOnly) { request in
             request.recognitionLevel = .accurate

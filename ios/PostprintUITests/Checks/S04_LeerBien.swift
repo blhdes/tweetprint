@@ -126,6 +126,16 @@ final class S04_LeerBien: SandboxCase {
         try read("5.15", Pretend.quotation)
     }
 
+    func test10_lowLinesAndNumbers() throws {
+        covers("5.16")
+        for capture in [Pretend.lowLine, Pretend.mention] {
+            try open(orders: ["LAST": capture.id])
+            try waitForWall()
+            try read("5.16", capture)
+            app.terminate()
+        }
+    }
+
     func test5_oneThatWasThere() throws {
         covers("6")
         try open()

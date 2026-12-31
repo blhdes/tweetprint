@@ -40,7 +40,7 @@ nonisolated struct PostParser {
         }
 
         let photo = findPhoto(below: author.bottom).flatMap { belongs($0, to: author) ? $0 : nil }
-        let body = try withQuotes(bodyRows(of: author, photo: photo))
+        let body = try withQuotes(bodyRows(of: author, photo: photo).map(withNumbers))
         reading.text = LinkCleaner.clean(Self.inOneAlphabet(withQuote(join(body))))
         // Links fade away with the rest.
         for (i, row) in body.enumerated() {

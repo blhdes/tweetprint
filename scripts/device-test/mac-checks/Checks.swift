@@ -168,6 +168,10 @@ struct MacChecks {
         await quotation.read(PhotosPickerItem(id: "cita"))
         let words = quotation.captures.first?.reading.text ?? ""
         check("Reading «cita»: the quote opens and closes", words.hasPrefix("\"A veces") && words.contains("excusa.\"") && words.hasSuffix("— Mi abuela"), words.debugDescription)
+        for id in ["guion", "mencion"] {
+            let read = try ScreenshotReader.read(SandboxWorld.capture(id).image().cgImage!), capture = SandboxWorld.capture(id)
+            check("Reading «\(id)»: the user whole, and the number", read.handle == capture.author.handle && plain(read.text) == plain(capture.text), "@\(read.handle): \(read.text.debugDescription)")
+        }
         SandboxWorld.refresh()
         check("All of them stay on the wall", SandboxWorld.report.postCount == SandboxCapture.named.count, "\(SandboxWorld.report.postCount)")
 

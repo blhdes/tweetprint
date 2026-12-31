@@ -14,7 +14,7 @@ enum Instagram {
         let numbers = "Con @ejemplo8, @ejemplo5 y @ejemplo0.\nTambién estuvo @ejemplo_1, y la foto es de @ejemplos."
         for id in ["ig-pie", "ig-noche-pie"] { try await read("\(id), with numbers", SandboxWorld.capture(id).inLanguage(.spanish, saying: numbers)) }
         let pairs = [("ejemplos", "ejemplo8", true), ("ejemplo8", "ejemplos", false), ("ejemplos", "ejemplo", false), ("ejemplos", "ejempla8", false), ("ejemplos", "ejemplos", false)]
-        MacChecks.check("Only the numbers of a mention change", pairs.allSatisfy { InstagramParser.isSame($0.0, but: $0.1) == $0.2 })
+        MacChecks.check("Only the numbers of a mention change", pairs.allSatisfy { PostParser.isSame($0.0, but: $0.1) == $0.2 })
         // A post in Japanese is still read as one, whatever the language of Instagram.
         let japanese = "火曜日のパンはいつもよりおいしいです。\nその理由を知っている人は村に一人もいません。"
         let chinese = "村里的面包星期二最好吃。\n没有人知道这是为什么。", korean = "화요일의 빵은 언제나 더 맛있습니다.\n마을 사람 아무도 그 이유를 모릅니다."
