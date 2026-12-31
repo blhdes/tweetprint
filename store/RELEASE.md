@@ -28,7 +28,7 @@
 
 - 2026-12-23: the app is called **Postprint** (the user). Project, identifiers and texts changed. The repo and the console version are still `tweetprint`.
 - 2026-12-23: the app says "post" too, in its 8 languages, like the listing.
-- 2026-12-23: only X for now, no other networks (the user).
+- 2026-12-23: only X for now, no other networks (the user). Changed on 2026-12-30: photo posts from Instagram too, in the next version
 - 2026-12-28: a logo only for the services our apps already work with (the user). The rest, in words, as a possible future integration. So on the website, X with its official logo, and Instagram only mentioned
 - 2026-12-23: no "tweet" or "Twitter" in the listing: it says "post", and names X once, in the description, with "not affiliated".
 
@@ -77,13 +77,24 @@
 - ➖ TestFlight: skipped, as in Warket (2026-12-28, your OK)
 - ✅ Review notes, contact and an invented post as an example (`ios/check/captures/post.png`) sent (2026-12-28, your OK)
 - ✅ Submitted for review on 2026-12-28 at 23:05, manual release (your OK). Submission `9bf63d99-3f49-408d-9d1e-ae3a1b3e9827`
-- ⬜ Released: `store/publish.sh release --go`, only when the user says
+- ✅ Approved and out: on the App Store since 2026-12-30, 21:30 (seen on 2026-12-31 in the public store of es and us: 1.0, `READY_FOR_SALE`)
+
+## 6. Next version (1.1): Instagram, strips, quotes and the "_"
+
+In the branch `feat/instagram`, not merged into `main`. Nothing sent to Apple, nothing on the website. The number 1.1 is Claude's proposal.
+
+- ✅ Code done, tested by the robot and installed on the iPhone 13 (2026-12-31)
+- ✅ Texts written on 2026-12-31: `store/metadata/version/1.1/` (8 languages, with What's New; `asc metadata validate`: 0 errors), `store/review-notes.txt` and `store/site/`. The 6 languages besides en and es were not checked by a native speaker. The app itself never said "only X": nothing to change there
+- ⬜ 👉 Instagram's official logo for the website, next to X's. Meta's brand page doesn't let itself be read automatically: the user downloads it, and its rules are read that day. Until then it says "Instagram" in words. Not in the App Store listing, and not in the keywords (it's someone else's trademark)
+- ⬜ Decide whether a picture of the listing shows Instagram or the strips. Today's nine only show posts from X
+- ⬜ The day it goes out, each with the user's yes: merge into `main` · `MARKETING_VERSION` 1.1 and a new build number in `ios/project.yml` · the version in App Store Connect, and its id in `store/publish.sh` · texts, build and notes · **the website last, once 1.1 is out**: copy `store/site/` to `~/Claude/postprint` and push. Before that it would announce what the app doesn't do yet
+- ⬜ In the README of `blhdes/postprint`, "not affiliated" has to name Meta too
 
 ## Risks and open questions
 
 - **Name.** Why not Tweetprint: TWEET is a registered trademark of X Corp. (US 4338963, live according to a third-party tracker; a cancellation is being disputed since December 2025). Postprint, Separata and Quoteprint were free in the App Store search of us, es, de and jp on 2026-12-23. Trademark registers: the user looked at TMview and says it's clear (told 2026-12-28).
 - **Third-party content (5.2.2 and the rights question).** The app has no content of its own: the person brings screenshots they took. The author always shows. Screenshots of the listing use invented posts.
-- **A username cut short (seen 2026-12-28, not fixed).** On the iPhone, in Japanese, `@karu_tabun` lost everything after the `_`, in the two posts that have it. The same picture is read right on the Mac, so the cause isn't known. It can be corrected by hand by tapping the image.
+- **A username cut short (seen 2026-12-28; fixed for 1.1 in `e23a184`, 1.0 still has it).** On the iPhone, in Japanese, `@karu_tabun` lost everything after the `_`, in the two posts that have it. The same picture is read right on the Mac, so the cause isn't known. It can be corrected by hand by tapping the image.
 - **China mainland (asked by the user on 2026-12-28).** Out for now. It doesn't hold back the first version: a country can be added later without a new build. What's known:
   - Apple asks every app sold there for two declarations, in App Store Connect → App Compliance: AI-generated content, and security assessment. An app without AI and without encrypted chat answers «No» to both. Apps already on sale there have until 2027-01-31 ([Apple](https://developer.apple.com/help/app-store-connect/manage-compliance-information/view-china-mainland-compliance-information/)).
   - China's filing number (ICP): Apple says «some apps» need it, without saying which. A company or a partner in China has to ask for it. Consultants say an app that never uses the internet is exempt; nothing official found that says so.
@@ -100,3 +111,4 @@
 - 2026-12-28: MIT licence, everything merged to `main`. Screenshots start on `feat/postprint-capturas`, with the user's changes: realistic posts, meme pictures, the Home Screen widget, a minimalist style with strong captions, and Apple's frame. The new posts showed a fault of the app, fixed: in German and French, a line could start with the closing quotation mark of the one before.
 - 2026-12-28: the nine pictures, composed in the 8 languages. Taking them showed two faults of the app, fixed: the search skipped some posts (the quick look didn't see small gray words: now it looks by thirds, 0 missed of 1,680 on the Mac), and some names lost their last letter, taken for a company's logo ("nuria", "佐藤"). With the user's 60 real screenshots, 45 of 50 perfect, before 43. **Not checked on the iPhone yet**, nor is the app installed there up to date.
 - 2026-12-28: website live, app record, texts, 72 pictures, review notes and build 1.0 (1) sent to App Store Connect, each with the user's yes. Sent for review at 23:05, with manual release. Next: Apple's answer, and then the user decides when it goes out.
+- 2026-12-31: texts of the next version written in `feat/instagram`, nothing sent or published (section 6). Seen that day: 1.0 is on the App Store since the 30th.

@@ -1,17 +1,18 @@
-Postprint has no accounts and no sign-in, and it never uses the internet. It turns the screenshot of a post from X into a clean image: the words, the photo and who wrote them.
+Postprint has no accounts and no sign-in, and it never uses the internet. It turns the screenshot of a post from X, or of a photo post from Instagram, into a clean image: the words, the photo and who wrote them.
 
 The app starts empty, because it only works with the person's own screenshots. To try it:
-1. Take a screenshot of any post on X, on its own page. Or open the attached example (an invented post) full screen and take a screenshot of it.
+1. Take a screenshot of any post on X, on its own page. Or of a photo post on Instagram, with the whole photo in it. Or open the attached example (an invented post) full screen and take a screenshot of it.
 2. Open Postprint and tap "Pick a screenshot". The image appears in a few seconds. The first reading after installing takes longer, because the app gets ready once.
 3. Swipe sideways to change the style: Classic, Poster and Mono. Tap the image to fix a word. Tap "Share" for the sizes, light or dark, and the video.
-4. Go back: the post is on the wall. Touch and hold it for "Select several" (a carousel, or A4 pages to print) and "Delete".
+4. Go back: the post is on the wall. Touch and hold it for "Select several" (a carousel, or A4 pages to print, in a grid or in strips) and "Delete".
+5. Instagram cuts long captions short, and then only the photo is kept. With the caption open, take a second screenshot and add it: the app puts the two together.
 
 Also from other places: share a screenshot from Photos to Postprint, use the Control Center button or the Action button, or say "Clean the last screenshot with Postprint" to Siri. The Home Screen widget shows the saved posts that fit whole.
 
 Photos access is optional. "Find posts in my screenshots", in Settings, asks for it, reads only screenshots, on the iPhone, and saves only what the person keeps. The app never deletes a screenshot by itself: the person asks for it, and iOS asks again.
 
-Content: the app comes with no posts of anyone. It doesn't connect to X, use its API or download anything. The person brings screenshots they took, and the author's name, username and picture always stay in the image. There is no public feed and no way to see what other people saved.
+Content: the app comes with no posts of anyone. It doesn't connect to X or Instagram, use their APIs or download anything. The person brings screenshots they took, and who posted it always stays in the image. There is no public feed and no way to see what other people saved.
 
-The blue, gold and gray badges appear only when the account in the screenshot has one, to show it as it is. The posts in the App Store screenshots are invented, with invented people. Postprint is not affiliated with or endorsed by X Corp.
+The blue, gold and gray badges appear only when the X account in the screenshot has one, to show it as it is. The posts in the App Store screenshots are invented, with invented people. Postprint is not affiliated with or endorsed by X Corp. or Meta Platforms, Inc.
 
 Data: nothing is collected. No server, no analytics, no ads, no tracking.
