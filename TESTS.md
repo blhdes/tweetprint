@@ -70,7 +70,7 @@ Además:
   - [x] 🤖✋ con «Mostrar traducción» encima del texto: el botón no entra
   - [x] 🤖✋ con una foto tan alta que tapa la fecha: sale entera y sin la caja de responder
   - [ ] 🤖✋ una cita entre comillas: salen las dos comillas, y el punto del final
-  - [ ] 🤖 un usuario con «_» y una mención que acaba en número: salen enteros
+  - [x] 🤖 un usuario con «_» y una mención que acaba en número: salen enteros
 - [x] **6** 🤖 Añade una captura que ya tenías. No se repite: se abre la de antes.
 - [x] **7** 🤖 Toca la imagen, corrige una palabra y pulsa «Listo». Añade otra vez la misma captura: no se repite y conserva tu corrección.
 - [x] **50 ★** 🤖✋ La insignia de una cuenta verificada sale en los tres estilos: junto al nombre en Clásico, y junto al usuario en Póster y Mono. Azul, dorada y gris. Si cambias el nombre o el usuario, se quita.
@@ -204,5 +204,7 @@ Solo posts de foto y pie. Reels, historias y comentarios, más adelante.
 | 31/12/2026 | iPhone 13, a mano | Ale, con la app real instalada el 30/12 a las 23:26: no falta ningún post, y la hoja para imprimir se ve bien. Marcada la 58. No dijo nada aparte del orden ni del estilo, ni si la hoja la vio en papel o en pantalla. Sin probar en la app real: Instagram |
 | 31/12/2026 | Mac | Una cita entre comillas podía salir a medias: «feliz.”» se leía «felizi». Arreglado, y entra la 5.15. En las 60 capturas reales de X solo cambia una, a mejor; las de Instagram, iguales. De M1, `test`, `keep`, `find`, `whole`, `wall` y `screens` (a la segunda): OK. M3 y las pruebas de la app que leen capturas, bien. Los pies de Instagram no llevan el arreglo |
 | 31/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: la cita inventada de la 5.15, bien; falta la mitad a mano. Y en la app real, con el sí de Ale: dos capturas de un post de foto de Instagram, una con el pie abierto, se limpian y se juntan solas en un post, con la foto entera, el usuario y el pie. Los 33 posts que había siguen igual y en su orden |
+| 31/12/2026 | Mac | Un usuario podía quedarse en su primer «_», y la cifra final de una mención pasar por letra. Arreglado, y entra la 5.16. Las 60 capturas reales de X y las 51 de Instagram se leen igual que antes. De M1, `test`, `keep`, `whole`, `wall` y `badges`: OK; `find` a la segunda y `screens` a la tercera. Las pruebas de la app: 261 bien y 2 mal, la búsqueda que sigue y el post compartido, porque el lector de Apple dejó de contestar con el Mac sin memoria. Repetidas solas, bien. Sin pasar: `emojis`, M2 y vídeo |
+| 31/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: la sección 4 entera, sin fallos. Marcada la 5.16. Instalada en la app real a las 12:21, sin abrirla |
 
 Después de esto vienen TestFlight y la tienda: [`store/RELEASE.md`](store/RELEASE.md).
