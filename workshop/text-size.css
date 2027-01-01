@@ -1,0 +1,43 @@
+/* Workshop of the size of the text. Page, controls and iPhone come from app.css, and the
+   image from instagram.css. */
+.pairs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pairs .page, .three .page { width: 100%; }
+.pairs p { margin: 8px 0 0; font-size: 14px; color: var(--soft); }
+
+/* Settings and Share, as they are in the app, with what's new in them. */
+.phone .sheet.settings { padding: calc(34 * var(--pt)) calc(28 * var(--pt)) calc(24 * var(--pt)); display: grid; gap: calc(28 * var(--pt)); }
+.phone .sheet.share { padding: calc(24 * var(--pt)) calc(28 * var(--pt)) calc(14 * var(--pt)); }
+.sheet p { margin: 0; }
+.sheet .say { height: calc(104 * var(--pt)); line-height: 1.25; overflow: hidden; }
+.sheet .label { color: var(--dim); }
+.sheet .note { color: var(--dim); font-size: calc(13 * var(--pt)); }
+.sheet .names { display: grid; grid-template-columns: 1fr 1fr; font-size: calc(19 * var(--pt)); }
+.sheet .names span { min-height: calc(44 * var(--pt)); display: flex; align-items: center; }
+.sheet .names span:first-child { font-weight: 700; }
+.sheet .inks { display: grid; grid-template-columns: repeat(6, 1fr); justify-items: center; row-gap: calc(10 * var(--pt)); margin-top: calc(12 * var(--pt)); }
+.sheet .inks i { width: calc(34 * var(--pt)); height: calc(34 * var(--pt)); border-radius: 50%; display: block; }
+.sheet .inks i::before { content: none; }
+.sheet .small { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(12 * var(--pt)); text-align: center; font-size: calc(15 * var(--pt)); }
+.sheet .small .page { width: 100%; border-radius: calc(8 * var(--pt)); margin-bottom: calc(8 * var(--pt)); }
+.sheet .small div:not(:first-child) > .page { opacity: .45; }
+.sheet .line { display: flex; align-items: center; justify-content: space-between; min-height: calc(48 * var(--pt)); }
+.sheet .line b { font-weight: 600; }
+.sheet .line span { color: var(--dim); margin-left: calc(20 * var(--pt)); }
+.sheet .file { display: flex; align-items: center; gap: calc(16 * var(--pt)); min-height: calc(50 * var(--pt)); }
+
+/* What changes the size: three steps or a slider. */
+.phone .steps { display: flex; gap: calc(22 * var(--pt)); }
+.phone .steps button { width: auto; min-width: 0; min-height: calc(44 * var(--pt)); color: var(--dim); }
+.phone .steps button[aria-pressed=true] { color: var(--fg); font-weight: 600; }
+.phone .steps.letters { align-items: baseline; gap: calc(6 * var(--pt)); }
+.phone .steps.letters button { min-width: calc(36 * var(--pt)); justify-content: center; }
+.phone .slide-size { display: flex; align-items: center; gap: calc(14 * var(--pt)); min-height: calc(44 * var(--pt)); }
+.phone .slide-size input { flex: 1; accent-color: var(--fg); margin: 0; }
+.phone .share .slide-size { width: calc(180 * var(--pt)); }
+.a1 { font-size: calc(15 * var(--pt)); }
+.a2 { font-size: calc(20 * var(--pt)); }
+.a3 { font-size: calc(26 * var(--pt)); }
+
+/* Two fingers over the image. */
+.finger { position: absolute; z-index: 2; width: calc(46 * var(--pt)); height: calc(46 * var(--pt)); border-radius: 50%; background: color-mix(in srgb, var(--fg) 16%, transparent); pointer-events: none; }
+.pinch { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(100 * var(--pt)); display: flex; justify-content: center; }

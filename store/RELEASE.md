@@ -85,6 +85,7 @@ In the branch `feat/instagram`, not merged into `main`. Nothing sent to Apple, n
 
 - ✅ Code done, tested by the robot and installed on the iPhone 13 (2026-12-31)
 - ✅ Texts written on 2026-12-31: `store/metadata/version/1.1/` (8 languages, with What's New; `asc metadata validate`: 0 errors), `store/review-notes.txt` and `store/site/`. The 6 languages besides en and es were not checked by a native speaker. The app itself never said "only X": nothing to change there
+- ⏳ 👉 Size of the text, asked for on 2027-01-01: smaller by default, and it can be changed. Workshop made that day (`workshop/text-size.html`), waiting for the user's line. Not programmed yet. Once it is, What's New, the listing and `TESTS.md` have to mention it
 - ⬜ 👉 Instagram's official logo for the website, next to X's. Meta's brand page doesn't let itself be read automatically: the user downloads it, and its rules are read that day. Until then it says "Instagram" in words. Not in the App Store listing, and not in the keywords (it's someone else's trademark)
 - ⬜ Decide whether a picture of the listing shows Instagram or the strips. Today's nine only show posts from X
 - ⬜ The day it goes out, each with the user's yes: merge into `main` · `MARKETING_VERSION` 1.1 and a new build number in `ios/project.yml` · the version in App Store Connect, and its id in `store/publish.sh` · texts, build and notes · **the website last, once 1.1 is out**: copy `store/site/` to `~/Claude/postprint` and push. Before that it would announce what the app doesn't do yet

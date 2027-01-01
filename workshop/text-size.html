@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller del tamaño del texto</title>
+<meta name="claude:search" content="Taller interactivo para decidir el tamaño del texto en una app de iPhone que convierte capturas de posts en imágenes limpias. Compara el tamaño de hoy con otros más pequeños en tres estilos, a qué posts afecta y dónde se cambia, con pantallas de iPhone que se pueden tocar. Termina en una línea para copiar con los valores elegidos.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="instagram.css">
+<link rel="stylesheet" href="text-size.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taller del tamaño del texto</h1>
+    <p>Pulsa el nombre de lo que prefieras, ajusta con los controles y copia la línea. Los textos y las cuentas son inventados.</p>
+  </header>
+  <div class="cols">
+    <div class="stage">
+      <section><h2>El tamaño de partida</h2><div class="cards" id="sizes"></div></section>
+      <section><h2>A qué posts afecta</h2><div class="cards" id="reaches"></div></section>
+      <section><h2>Dónde se cambia</h2><div class="phones" id="places"></div></section>
+      <section><h2>El muro, hoy y después</h2><div class="phones" id="walls"></div></section>
+    </div>
+    <aside>
+      <h2>Ajustes</h2>
+      <div id="controls"></div>
+      <h2>Línea para pegar</h2>
+      <code id="line"></code>
+      <button id="copy" class="strong">Copiar</button> <span id="copied" role="status"></span>
+    </aside>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="text-size.js"></script>
+</body>
+</html>
