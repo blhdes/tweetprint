@@ -30,7 +30,7 @@ struct RescueView: View {
         .background(Color.wall(dark: dark))
         .buttonStyle(.plain)
         #if APP_SANDBOX
-        .statusBarHidden(SandboxStart.isForTheStore)
+        .withoutClockForTheStore()
         #endif
         .task { await rescue.start(saved: posts) }
         // A long search would stop when the screen turns off.

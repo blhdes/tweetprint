@@ -81,7 +81,7 @@ struct PinchedWall<Item: Identifiable, Tile: View, Picture: View>: View {
     }
 
     private func start(_ now: WallPinch.Fingers, _ plan: WallPlan, _ edges: EdgeInsets) -> WallPinch {
-        let finger = now.start
+        let finger = now.middle
         // The nearest of the ones on screen. It can't be worked out: in a long wall, iOS puts
         // each row some points away from where it would go.
         let far = { (place: CGRect) in max(place.minY - finger.y, finger.y - place.maxY, 0) + max(place.minX - finger.x, finger.x - place.maxX, 0) }

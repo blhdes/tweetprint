@@ -60,7 +60,7 @@ struct PhraseView: View {
         .presentationBackground(.clear)
         .ownLook(dark: post.dark)   // for the clock
         #if APP_SANDBOX
-        .statusBarHidden(SandboxStart.isForTheStore)
+        .withoutClockForTheStore()
         #endif
         .onAppear { withAnimation(.easeOut(duration: 0.3)) { stage = .choosing } }
     }

@@ -13,12 +13,38 @@ struct WallFingers: ViewModifier {
     let isOn: Bool
     let changed: (WallPinch.Fingers?) -> Void
 
-    @GestureState private var fingers: WallPinch.Fingers?
-
     func body(content: Content) -> some View {
-        content
-            .simultaneousGesture(MagnifyGesture(minimumScaleDelta: 0.01).updating($fingers) { now, fingers, _ in fingers = .init(start: now.startLocation, grown: now.magnification) }, isEnabled: isOn)
-            .onChange(of: fingers) { _, now in changed(now) }
+        content.gesture(TwoFingers(isOn: isOn, changed: changed))
+    }
+}
+
+/// The pinch of UIKit: it says that it goes along with the scroll, which also follows two
+/// fingers and could keep them. Once it begins, what's under them gets no taps.
+private struct TwoFingers: UIGestureRecognizerRepresentable {
+    let isOn: Bool
+    let changed: (WallPinch.Fingers?) -> Void
+
+    final class Together: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_ pinch: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { other is UIPanGestureRecognizer }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Together { Together() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPinchGestureRecognizer {
+        let pinch = UIPinchGestureRecognizer()
+        pinch.delegate = context.coordinator
+        pinch.isEnabled = isOn
+        return pinch
+    }
+
+    func updateUIGestureRecognizer(_ pinch: UIPinchGestureRecognizer, context: Context) {
+        if pinch.isEnabled != isOn { pinch.isEnabled = isOn }
+    }
+
+    func handleUIGestureRecognizerAction(_ pinch: UIPinchGestureRecognizer, context: Context) {
+        // With one finger left it goes on, but it's not a pinch any more.
+        let isPinching = (pinch.state == .began || pinch.state == .changed) && pinch.numberOfTouches > 1
+        changed(isPinching ? .init(middle: context.converter.localLocation, grown: pinch.scale) : nil)
     }
 }
 

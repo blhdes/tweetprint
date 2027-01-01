@@ -1,6 +1,5 @@
 #if APP_SANDBOX
-import Foundation
-import UIKit
+import SwiftUI
 
 /// Gets the test app ready before the app reads anything: `SandboxStart.run()`
 /// goes first in the app's `init()`, before its database opens.
@@ -81,6 +80,14 @@ enum SandboxStart {
                 }
             }
         }
+    }
+}
+
+extension View {
+    /// Only for the screenshots of the App Store. Saying «not hidden» the rest of the time kept
+    /// the clock there when a screen inside wanted it away.
+    @ViewBuilder func withoutClockForTheStore() -> some View {
+        if SandboxStart.isForTheStore { statusBarHidden() } else { self }
     }
 }
 #endif

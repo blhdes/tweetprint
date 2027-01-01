@@ -27,7 +27,7 @@ import SwiftUI
             if let container {
                 WallView().modelContainer(container)
                     #if APP_SANDBOX
-                    .statusBarHidden(SandboxStart.isForTheStore)
+                    .withoutClockForTheStore()
                     #endif
             } else {
                 CantOpen()

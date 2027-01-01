@@ -38,7 +38,7 @@ enum Pinching {
         // Less than a third of the way: back to where it was.
         let before = picture()
         for grown in [1, 1.06, 1.12] {
-            Hand.shared.fingers = .init(start: CGPoint(x: 120, y: 400), grown: grown)
+            Hand.shared.fingers = .init(middle: CGPoint(x: 120, y: 400), grown: grown)
             wait(0.1)
         }
         let moved = differences(before, picture())
@@ -87,14 +87,14 @@ enum Pinching {
         let start = Date()
         // Almost nothing, but it says which way it goes.
         let first: CGFloat = grown > 1 ? 1.01 : 0.99
-        Hand.shared.fingers = .init(start: hand, grown: first)
+        Hand.shared.fingers = .init(middle: hand, grown: first)
         wait(0.001)
         if ProcessInfo.processInfo.environment["PICTURES"] != nil { print("— \(name): \(Int(Date().timeIntervalSince(start) * 1000)) ms to begin") }
         wait(0.1)
         let touched = differences(still, picture())
         if touched > most(from) { save("\(place)-\(from)-\(wanted)-toca") }
         for i in 1...6 {
-            Hand.shared.fingers = .init(start: hand, grown: first * pow(grown, CGFloat(i) / 6))
+            Hand.shared.fingers = .init(middle: hand, grown: first * pow(grown, CGFloat(i) / 6))
             wait(0.03)
             if i == 3 { save("\(place)-\(from)-\(wanted)") }
         }

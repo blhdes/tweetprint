@@ -386,7 +386,10 @@ final class S08_VerBuscarCambiar: SandboxCase {
             step = "pinching the wall, from \(columns()) to \(wanted) columns"
             try stayInFront()
             let widths: [Int: CGFloat] = [1: 390, 2: 173.5, 3: 114.4, 5: 68.1], scale = widths[wanted]! / (widths[columns()] ?? 173.5)
-            app.scrollViews.firstMatch.pinch(withScale: scale, velocity: scale > 1 ? 1.5 : -1.5)
+            // On one image, the nearest to the middle: on the whole wall, one of the fingers
+            // lands on the button to add, and the wall gets only the other one.
+            guard scale != 1, let image = tiles().enumerated().min(by: { abs($0.element.frame.midY - screenSize.height * 0.45) < abs($1.element.frame.midY - screenSize.height * 0.45) }) else { return }
+            app.scrollViews.firstMatch.buttons.element(boundBy: image.offset).pinch(withScale: scale, velocity: scale > 1 ? 1.5 : -1.5)
             rest(1)
         }
         try open(startOver: "full", look: .light)

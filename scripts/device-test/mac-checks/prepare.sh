@@ -8,7 +8,7 @@ sips -s format png "$1/ios/App/Assets.xcassets/Example.imageset/Example.jpg" --o
 if [ -n "${PICTURES:-}" ]; then xcrun xcstringstool compile "$1/ios/App/Localizable.xcstrings" --output-directory "$1"; fi
 # A Mac program has no fingers: `Pinching` moves these.
 wall="$1/ios/App/Views/WallFingers.swift"
-sed -i '' 's/\.onChange(of: fingers)/.onChange(of: fingers ?? Hand.shared.fingers)/' "$wall"
+sed -i '' 's/content\.gesture(TwoFingers(isOn: isOn, changed: changed))/content.onChange(of: Hand.shared.fingers) { _, now in changed(now) }/' "$wall"
 grep -q 'Hand.shared.fingers' "$wall" || { echo "The fingers of WallFingers.swift aren't where they were: fix prepare.sh"; exit 1; }
 # The photos of the App Store screenshots, if this Mac has them: they aren't in the repo.
 photos="$(python3 -c 'import json, os, sys; print(os.path.expanduser(json.load(open(sys.argv[1])).get("store", {}).get("photos", "")))' "$(dirname "$0")/../device-test.json")"

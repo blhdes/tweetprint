@@ -3,7 +3,8 @@ import SwiftUI
 /// One pinch of the wall, from when the fingers touch until the wall is in its place.
 @Observable final class WallPinch {
     struct Fingers: Equatable {
-        let start: CGPoint
+        /// The point between them.
+        let middle: CGPoint
         /// How far apart they are now: 2 is twice as much as at the start.
         let grown: CGFloat
     }
