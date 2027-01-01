@@ -1,0 +1,40 @@
+/* Workshop of the wall. Page, controls and iPhone come from app.css, and the image from
+   instagram.css. */
+.try { display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: center; }
+.try > div:last-child { flex: 1 1 260px; max-width: 420px; }
+.try p { margin: 0 0 20px; color: var(--soft); }
+.try label, .scrub label { display: grid; gap: 4px; margin-bottom: 20px; }
+.try output { font-size: 22px; font-weight: 600; }
+.try input, .scrub input { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); }
+.scrub { display: flex; flex-wrap: wrap; gap: 0 32px; align-items: end; margin-bottom: 20px; font-size: 15px; color: var(--soft); }
+.scrub label { flex: 0 1 320px; margin: 0; }
+.scrub .strong { color: var(--ink); }
+
+/* The wall. Each post is laid out as wide as the iPhone, and then made smaller. */
+.phone .scroller { padding: 0; touch-action: pan-y; }
+.phone .scroller.still { overflow: hidden; }
+.phone .scroller.stops { scroll-snap-type: y mandatory; }
+.canvas { position: relative; overflow: hidden; }
+.layer { position: absolute; inset: 0; transform-origin: 0 0; }
+.item { position: absolute; left: 0; top: 0; overflow: hidden; display: grid; align-items: center; transform-origin: 0 0; }
+.item .page { width: 100%; }
+.stop { position: absolute; left: 0; width: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
+
+/* A post as tall as what it says. */
+.feed .inside { display: flex; flex-direction: column; justify-content: center; }
+.feed .words { flex: none; }
+.feed .pic { width: 100%; }
+
+/* Over the wall: the clock, the bar and two fingers. */
+.clock { position: absolute; z-index: 2; inset: 0 0 auto; height: calc(54 * var(--pt)); pointer-events: none; font-weight: 600; }
+.clock span { position: absolute; left: calc(52 * var(--pt)); top: calc(21 * var(--pt)); }
+.clock i { position: absolute; left: 50%; top: calc(13 * var(--pt)); width: calc(122 * var(--pt)); height: calc(36 * var(--pt)); margin-left: calc(-61 * var(--pt)); border-radius: 99px; background: #000; }
+/* In the feed, what goes under the clock gets blurred, so that the time can be read. */
+.soft .clock::before { content: ""; position: absolute; inset: 0 0 calc(-14 * var(--pt)); backdrop-filter: blur(calc(9 * var(--pt))); background: color-mix(in srgb, var(--wall) 62%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.wallbar { position: absolute; z-index: 2; left: calc(20 * var(--pt)); right: calc(20 * var(--pt)); bottom: calc(30 * var(--pt)); display: flex; gap: calc(12 * var(--pt)); transition: transform .3s, opacity .3s; pointer-events: none; }
+.wallbar.away { transform: translateY(calc(90 * var(--pt))); opacity: 0; }
+.wallbar .glass { width: calc(50 * var(--pt)); display: grid; place-items: center; }
+.wallbar b { margin-left: auto; display: flex; align-items: center; padding: 0 calc(20 * var(--pt)); border-radius: 99px; background: var(--fg); color: var(--wall); font-weight: 600; }
+.dark .clock i { background: #161616; }
+.finger { position: absolute; z-index: 3; width: calc(46 * var(--pt)); height: calc(46 * var(--pt)); margin: calc(-23 * var(--pt)); border-radius: 50%; background: #8888; box-shadow: 0 0 0 calc(1.5 * var(--pt)) #fff9; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .wallbar { transition: none; } }

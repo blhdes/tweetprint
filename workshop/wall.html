@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Taller del muro</title>
+<meta name="claude:search" content="Taller interactivo para decidir cómo se pellizca el muro de una app de iPhone que guarda posts como imágenes limpias. Hay un muro que se puede pellizcar para pasar de varias columnas a un post a todo el ancho, como en la galería de fotos, y variantes del feed, de las cuadrículas y del movimiento para comparar. Termina en una línea para copiar con los valores elegidos.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="instagram.css">
+<link rel="stylesheet" href="wall.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taller del muro</h1>
+    <p>Pellizca el muro, pulsa el nombre de lo que prefieras, ajusta con los controles y copia la línea. Los textos y las cuentas son inventados.</p>
+  </header>
+  <div class="cols">
+    <div class="stage">
+      <section class="try">
+        <div id="big"></div>
+        <div>
+          <h2>Pruébalo</h2>
+          <p>En el iPhone, con dos dedos. En el Mac, pellizcando en el trackpad. Con ratón, con esta barra.</p>
+          <label for="zoom"><output id="zoom-o"></output><input id="zoom" type="range" step="0.01" min="0"></label>
+          <p>Lleva los valores elegidos en esta página. El muro se abre con dos columnas, como hoy.</p>
+        </div>
+      </section>
+      <section><h2>De uno en uno</h2><div class="phones" id="feeds"></div></section>
+      <section>
+        <h2>El movimiento al pellizcar</h2>
+        <div class="scrub"><label for="scrub">De dos columnas a una<input id="scrub" type="range" min="0" max="1" step="0.01" value="0.5"></label><button id="play" class="strong">Ver el movimiento</button></div>
+        <div class="phones" id="effects"></div>
+      </section>
+      <section><h2>Qué cuadrículas hay, además de una y dos columnas</h2><div class="phones" id="grids"></div></section>
+    </div>
+    <aside>
+      <h2>Ajustes</h2>
+      <div id="controls"></div>
+      <h2>Línea para pegar</h2>
+      <code id="line"></code>
+      <button id="copy" class="strong">Copiar</button> <span id="copied" role="status"></span>
+    </aside>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="wall-posts.js"></script>
+<script src="wall-view.js"></script>
+<script src="wall.js"></script>
+</body>
+</html>
