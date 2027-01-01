@@ -82,14 +82,15 @@ enum Phrases {
         post.phrase = nil
         MacChecks.check("And the whole post comes back", post.content.text == capture.text)
         for (id, isLong) in [("largo", true), ("corto", false), ("foto", false), ("solofoto-a", false)] {
-            let size = letters(of: SandboxWorld.capture(id).reading)
+            // As the app does: with the large text, whichever is chosen.
+            let size = letters(of: SandboxWorld.capture(id).reading, .large)
             MacChecks.check("«\(id)» \(isLong ? "is long" : "isn't long")", (size < 20 / 3.9) == isLong, String(format: "%.1f points", size * 3.9))
         }
         store.delete(post)
         try store.save()
     }
 
-    private static func letters(of reading: Reading) -> CGFloat { PostCanvas(content: PostContent(reading), style: .classic, dark: false).letterSize ?? .infinity }
+    private static func letters(of reading: Reading, _ size: TextSize = .medium) -> CGFloat { PostCanvas(content: PostContent(reading), style: .classic, dark: false, look: Look(size: size)).letterSize ?? .infinity }
 
     /// The screen itself, as wide as an iPhone 13's: every word in its place, inside
     /// of it, and what a finger takes at each.

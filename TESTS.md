@@ -105,7 +105,7 @@ Además:
 ### Ver, buscar y cambiar
 
 - [x] **26** 🤖 Desliza un post hacia los lados: Clásico, Póster y Mono. Al volver a entrar, sigue el que dejaste.
-- [x] **27** 📸 En los ajustes de la app, cambia la fuente y el color. Cambian los hashtags y las menciones, y «Sin color» los deja como el resto. Mono conserva su fuente.
+- [ ] **27** 📸 En los ajustes de la app, cambia la fuente y el color. Cambian los hashtags y las menciones, y «Sin color» los deja como el resto. Mono conserva su fuente.
 - [x] **28** 📸 Pasa el iPhone a modo oscuro. La app cambia con él.
 - [x] **29** 🤖 Con 7 posts o más aparece la lupa. Tócala y busca una palabra sin tildes y un autor. La cruz devuelve los botones.
 - [x] **30** 🤖✋ Con el muro lleno, sube y baja deprisa. No se atasca. Posts: `___`
@@ -116,6 +116,7 @@ Además:
 - [x] **51** 🤖 Con un post abierto, arriba hay tres puntos: dicen en qué estilo estás, y al tocarlos cambias.
 - [x] **56 ★** 🤖✋ Con el iPhone en claro, pasa un post a «Oscuro» y vuelve al muro. Entra y sal otra vez. Solo cambia ese post: el muro no parpadea en ningún momento, y el reloj se lee siempre. Al revés, igual.
 - [x] **57 ★** ✋ Haz tres capturas seguidas de posts distintos y vuelve a la app enseguida, con la miniatura aún en pantalla. Al irse, sale la última. La limpias, y sale la siguiente.
+- [ ] **70 ★** 🤖 En los ajustes de la app, «Tamaño del texto»: Pequeño, Mediano (el de partida) y Grande (el de la 1.0). Cambian a la vez la frase de arriba y los posts cortos; los largos, que ya salen más pequeños, se quedan como estaban. Al cerrar y abrir la app sigue el que elegiste.
 
 ### Sacar las imágenes
 
@@ -137,10 +138,10 @@ Además:
 
 ### Letra grande, VoiceOver e idiomas
 
-- [x] **40 ★** 📸 Letra al máximo (Accesibilidad → Pantalla y tamaño del texto → Texto más grande). En «Compartir» no se corta nada y se puede deslizar. Mira también la bienvenida, los ajustes de la app, la búsqueda en tus capturas y «Frase» en un post largo.
+- [ ] **40 ★** 📸 Letra al máximo (Accesibilidad → Pantalla y tamaño del texto → Texto más grande). En «Compartir» no se corta nada y se puede deslizar. Mira también la bienvenida, los ajustes de la app, la búsqueda en tus capturas y «Frase» en un post largo.
 - [x] **41 ★** 🤖 VoiceOver. En el muro lee el texto, el autor y «Con una foto». Si solo hay foto, dice «Foto». Al abrir un post dice también el estilo.
 - [x] **42** ✋ «Reducir movimiento». La captura pasa a la imagen limpia sin la animación larga.
-- [x] **43** 📸 Pon la app en alemán y en japonés (Ajustes → Apps → Postprint → Idioma; si no sale, añade otro idioma en General → Idioma y región). No hay textos cortados ni en inglés.
+- [ ] **43** 📸 Pon la app en alemán y en japonés (Ajustes → Apps → Postprint → Idioma; si no sale, añade otro idioma en General → Idioma y región). No hay textos cortados ni en inglés.
 
 ### Actualizar
 
@@ -207,5 +208,6 @@ Solo posts de foto y pie. Reels, historias y comentarios, más adelante.
 | 31/12/2026 | Mac | Un usuario podía quedarse en su primer «_», y la cifra final de una mención pasar por letra. Arreglado, y entra la 5.16. Las 60 capturas reales de X y las 51 de Instagram se leen igual que antes. De M1, `test`, `keep`, `whole`, `wall` y `badges`: OK; `find` a la segunda y `screens` a la tercera. Las pruebas de la app: 261 bien y 2 mal, la búsqueda que sigue y el post compartido, porque el lector de Apple dejó de contestar con el Mac sin memoria. Repetidas solas, bien. Sin pasar: `emojis`, M2 y vídeo |
 | 31/12/2026 | iPhone 13, iOS 27.2.1 | Con el robot: la sección 4 entera, sin fallos. Marcada la 5.16. Instalada en la app real a las 12:21, sin abrirla |
 | 31/12/2026 | iPhone 13, a mano | Ale, con la app real instalada a las 12:21: salen todos los posts, y la cita que salía a medias, añadida otra vez, sale bien. Marcada la 5.15 |
+| 01/01/2027 | Mac | Tamaño del texto, en Ajustes: entra la 70, y pierden la marca la 27, la 40 y la 43, porque esa pantalla cambia. De M2, los dibujos: con «Grande», los 9 comparados salen iguales que antes, píxel a píxel; con «Mediano» bajan los cortos y los largos se ven igual; las tiras no cambian. Sin repetir los vídeos ni los widgets. M3, sin avisos. Las pruebas de la app en el Mac (`screens`, `store`, `front`, `updating` y `sharing`), bien: dos de `screens` medían «es largo» con el tamaño nuevo, y ahora lo hacen como la app. El robot compila. Sin pasar por el iPhone |
 
 Después de esto vienen TestFlight y la tienda: [`store/RELEASE.md`](store/RELEASE.md).

@@ -28,9 +28,11 @@ struct EditorView: View {
     /// Always by the first style, so it doesn't come and go when swiping.
     private var isLong: Bool {
         let content = post.content
+        // With the large text: a short post isn't long because a smaller one was chosen.
+        let large = Look(font: look.font, size: .large)
         // Under a photo from Instagram all the letters are smaller.
         let small = Self.small * (content.isInstagram && content.photo != nil ? PhotoFirst.letters : 1)
-        return PostCanvas(content: content, style: .classic, dark: dark, look: look).letterSize.map { $0 < small } ?? false
+        return PostCanvas(content: content, style: .classic, dark: dark, look: large).letterSize.map { $0 < small } ?? false
     }
 
     var body: some View {

@@ -52,8 +52,9 @@ nonisolated struct WordFitter {
         return FittedWords(size: size, lines: paragraphs.flatMap { isBalanced ? balanced($0, size) : lines($0, size, width) })
     }
 
-    /// The smallest letter that isn't hard to read.
-    private var readable: CGFloat { 3.2 * u }
+    /// The smallest letter that isn't hard to read, in u.
+    static let smallest: CGFloat = 3.2
+    private var readable: CGFloat { Self.smallest * u }
     /// What all the words take with it.
     var readableHeight: CGFloat { height(at: readable) }
 

@@ -11,7 +11,7 @@ struct PostCanvas: View {
     /// Height divided by width, when it isn't one of the formats: a piece of a sheet.
     var shape: CGFloat?
     let dark: Bool
-    /// The font, and the color of hashtags and mentions.
+    /// The font, the size of the words, and the color of hashtags and mentions.
     var look = Look()
 
     private var face: Typeface { style.face(look.font) }
@@ -114,7 +114,8 @@ struct PostCanvas: View {
         let tallest = isPhotoFirst ? PhotoFirst(fitter: fitter, space: space).photoHeight(ratio: photoRatio) : space * 0.6
         let photo = photoSize(maxHeight: tallest)
         let room = photo.height > 0 ? space - photo.height - photoGap : space
-        let words = fitter.fit(height: min(room, space * 0.62), room: room, max: style.maxSize * (isPhotoFirst ? PhotoFirst.letters : 1) * u)
+        let biggest = max(WordFitter.smallest, style.maxSize * (isPhotoFirst ? PhotoFirst.letters : 1) * look.size.scale)
+        let words = fitter.fit(height: min(room, space * 0.62), room: room, max: biggest * u)
         return (words, photo)
     }
 

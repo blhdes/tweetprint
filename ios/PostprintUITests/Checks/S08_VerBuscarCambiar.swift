@@ -333,6 +333,51 @@ final class S08_VerBuscarCambiar: SandboxCase {
         }
     }
 
+    /// The size is for all the images. The more black dots, the bigger the letters.
+    func test16_textSize() throws {
+        covers("70")
+        try open(startOver: "wall", look: .light)
+        func isMarked(_ size: String) -> Bool { app.buttons[t(size)].firstMatch.isSelected }
+        func letters(_ size: String) throws -> (short: Int, long: Int) {
+            try openFromWall(Pretend.colors.text)
+            rest(0.6)
+            let short = dots(of: [0, 0, 0])
+            snap("70", "short-\(size)")
+            check("70", "\(size): a short post doesn't offer «Frase»", !phraseButton.exists)
+            try backToWall()
+            try openLong(Pretend.long.text)
+            rest(0.6)
+            let long = dots(of: [0, 0, 0])
+            snap("70", "long-\(size)")
+            check("70", "\(size): a long one does", phraseButton.exists)
+            try backToWall()
+            return (short, long)
+        }
+        func choose(_ size: String) throws {
+            try openSettings()
+            try tap(app.buttons[t(size)].firstMatch, "«\(t(size))»")
+            rest(0.5)
+            check("70", "«\(size)» is marked, and only that one", ["Small", "Medium", "Large"].filter(isMarked) == [size])
+            snap("70", "settings-\(size)")
+            try closeSettings()
+        }
+        try openSettings()
+        check("70", "To begin with, it's the medium one", ["Small", "Medium", "Large"].filter(isMarked) == ["Medium"])
+        try closeSettings()
+        let medium = try letters("Medium")
+        try choose("Large")
+        let large = try letters("Large")
+        try choose("Small")
+        let small = try letters("Small")
+        snap("70", "wall-Small")
+        check("70", "A short post gets bigger and smaller", small.short < medium.short && medium.short < large.short, "\(small.short), \(medium.short) and \(large.short) dots")
+        check("70", "A long one stays as it was with the large one", abs(medium.long - large.long) < 300, "\(medium.long) and \(large.long) dots")
+        try open(startOver: nil, look: .light)
+        try waitForWall()
+        try openSettings()
+        check("70", "Closed and opened, it's still the last one", isMarked("Small"))
+    }
+
     /// After a post and its menu. The log says who closes each screen.
     func test13_settingsStays() throws {
         covers("27")

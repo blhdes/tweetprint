@@ -39,6 +39,13 @@ import UniformTypeIdentifiers
                 try Exporter.export(PostCanvas(content: cases[2].1, style: style, dark: false, look: Look(ink: Ink("#FF4500"), font: font)), to: URL(fileURLWithPath: "\(args[1])/fuente-\(style)-\(font).png"))
             }
         }
+        for size in TextSize.allCases {
+            for (name, content) in cases where ["corto", "insta", "largo"].contains(name) {
+                for style in PostStyle.allCases {
+                    try Exporter.export(PostCanvas(content: content, style: style, dark: false, look: Look(size: size)), to: URL(fileURLWithPath: "\(args[1])/letra-\(name)-\(style)-\(size).png"))
+                }
+            }
+        }
         // Alphabets that Inter and JetBrains Mono don't have, and long German words.
         let abroad = [
             ("ja", "火曜日のパンはいつもよりおいしいのに、その理由を知っている人は村に一人もいません。\n\n明日、@ejemplo2 に聞いてみます。#金曜日"),

@@ -22,6 +22,7 @@ struct MacChecks {
             if part == nil || part == "screens" {
                 try await recipes()
                 lines()
+                sizes()
                 try opening()
             }
             if part == nil || part == "front" { try FrontPage.screens() }
@@ -79,6 +80,25 @@ struct MacChecks {
             }
             check("No line starts with what closes the one before: \(text.prefix(24))…", wrong.isEmpty, wrong.first ?? "")
         }
+    }
+
+    /// The size chosen in Settings is as big as the words may get: what was smaller already
+    /// stays as it was, and nothing gets hard to read.
+    @MainActor static func sizes() {
+        var wrong: [String] = [], changed = 0
+        for (name, capture) in SandboxCapture.named where !capture.text.isEmpty {
+            for style in PostStyle.allCases {
+                let content = PostContent(capture.reading)
+                func letters(_ size: TextSize) -> CGFloat { PostCanvas(content: content, style: style, dark: false, look: Look(size: size)).letterSize ?? 0 }
+                let large = letters(.large), most = style.maxSize * (content.isInstagram && content.photo != nil ? PhotoFirst.letters : 1)
+                for size in [TextSize.small, .medium] {
+                    let (found, expected) = (letters(size), min(large, max(WordFitter.smallest, most * size.scale)))
+                    if abs(found - expected) > 0.06 { wrong.append("\(name), \(style), \(size): \(found), not \(expected)") }
+                    if found < large - 0.06 { changed += 1 }
+                }
+            }
+        }
+        check("The size of the text: only what's bigger than the one chosen changes", wrong.isEmpty && changed > 0, wrong.isEmpty ? "\(changed) images are smaller" : wrong.joined(separator: "\n      "))
     }
 
     // MARK: - The recipes

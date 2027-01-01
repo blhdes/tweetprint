@@ -1,32 +1,44 @@
 import SwiftUI
 
-/// The font and the color of hashtags and mentions, seen on a real sentence.
+/// The font, the size of the text and the color of hashtags and mentions, seen on a real
+/// sentence.
 struct SettingsView: View {
     let findTweets: () -> Void
 
     @AppStorage(Ink.key, store: .group) private var hex = ""
     @AppStorage(FontChoice.key, store: .group) private var font = FontChoice.original
+    @AppStorage(TextSize.key, store: .group) private var size = TextSize.medium
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric private var nameSize: CGFloat = 19
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 36) {
-                Text(Ink.paint(String(localized: "Missing the train and not minding. #friday with @example"), Ink(hex), dark: scheme == .dark))
-                    .font(Font(font.or(.sanFrancisco).font(24, .regular)))
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 28) {
+                ZStack(alignment: .topLeading) {
+                    // It leaves room for the large one, so nothing moves when it changes.
+                    sentence(.large).hidden()
+                    sentence(size)
+                }
                 fonts
+                sizes
                 colors
                 Button(action: findTweets) {
                     Text("Find posts in my screenshots").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect)
                 }
             }
             .padding(.horizontal, 28)
-            .padding(.vertical, 36)
+            .padding(.vertical, 28)
         }
         .buttonStyle(.plain)
-        .presentationDetents([.height(720), .large])
+        .presentationDetents([.height(772), .large])
+    }
+
+    /// As big as in a short post in Classic, on an iPhone 400 points wide.
+    private func sentence(_ size: TextSize) -> some View {
+        Text(Ink.paint(String(localized: "Missing the train and not minding. #friday with @example"), Ink(hex), dark: scheme == .dark))
+            .font(Font(font.or(.sanFrancisco).font(PostStyle.classic.maxSize * size.scale * 4, .regular)))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var fonts: some View {
@@ -44,6 +56,25 @@ struct SettingsView: View {
                 }
             }
             Text("Mono keeps its own font.").font(.footnote).foregroundStyle(Color.quiet)
+        }
+    }
+
+    private var sizes: some View {
+        let row = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 20))
+        return VStack(alignment: .leading, spacing: 4) {
+            Text("Text size").foregroundStyle(Color.quiet)
+            row {
+                ForEach(TextSize.allCases) { choice in
+                    Button { size = choice } label: {
+                        Text(choice.title)
+                            .fontWeight(size == choice ? .semibold : .regular)
+                            .foregroundStyle(size == choice ? Color.primary : .quiet)
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityAddTraits(size == choice ? .isSelected : [])
+                }
+            }
         }
     }
 

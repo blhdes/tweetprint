@@ -50,16 +50,38 @@ nonisolated private extension Typeface.Weight {
     }
 }
 
+/// How big the words of an image may get. Long posts are smaller already, and stay as they
+/// are. From the design workshop: text size=0.8 small=0.65 large=1 reach=cap place=settings
+/// control=steps
+nonisolated enum TextSize: String, CaseIterable, Identifiable {
+    case small, medium, large
+    static let key = "textSize"
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .small: "Small"
+        case .medium: "Medium"
+        case .large: "Large"
+        }
+    }
+
+    /// Of the biggest letter of each style.
+    var scale: CGFloat { switch self { case .small: 0.65; case .medium: 0.8; case .large: 1 } }
+}
+
 /// What the person chose in Settings, for every image in the app.
 nonisolated struct Look: Equatable {
     var ink: Ink?
     var font = FontChoice.original
+    var size = TextSize.medium
 }
 
 /// Reads the choice and redraws the view when it changes.
 @propertyWrapper struct SavedLook: DynamicProperty {
     @AppStorage(Ink.key, store: .group) private var hex = ""
     @AppStorage(FontChoice.key, store: .group) private var font = FontChoice.original
+    @AppStorage(TextSize.key, store: .group) private var size = TextSize.medium
 
-    var wrappedValue: Look { Look(ink: Ink(hex), font: font) }
+    var wrappedValue: Look { Look(ink: Ink(hex), font: font, size: size) }
 }
