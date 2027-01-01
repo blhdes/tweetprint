@@ -63,6 +63,13 @@ final class S11_LetraVozIdiomas: SandboxCase {
         try self.look(id, at: "wall", look)
         try openSettings()
         try self.look(id, at: "settings", look)
+        // With the largest text they're halfway: neither at the top nor at the end.
+        let largest = app.buttons[t("Large")].firstMatch
+        let isBelow = !largest.isHittable
+        if isBelow { try reveal(largest, "the sizes of the text") }
+        // Before the picture: what iOS looks at after it leaves the sheet back at the top.
+        check(id, "The three sizes of the text can be reached (\(look.name))", ["Small", "Medium", "Large"].allSatisfy { app.buttons[t($0)].firstMatch.isHittable })
+        if isBelow { try self.look(id, at: "settings-sizes", look) }
         let end = app.buttons.matching(NSPredicate(format: "label == %@", t("Find posts in my screenshots"))).firstMatch
         if !end.isHittable { try reveal(end, "the end of Settings") }
         try self.look(id, at: "settings-end", look)
@@ -75,6 +82,14 @@ final class S11_LetraVozIdiomas: SandboxCase {
         try need(row(t("Carousel")), "the menu for several")
         rest(0.8)
         try self.look(id, at: "share-several", look)
+        let widest = [row(t("Carousel"))] + ["No marks", "Dotted line", "Edge marks"].map { app.buttons[t($0)].firstMatch }
+        let edge = widest.map(\.frame.maxX).max() ?? 0
+        check(id, "The menu for several isn't wider than the screen (\(look.name))", widest.allSatisfy(\.exists) && edge <= screenSize.width - 20, "it ends at \(Int(edge)) of \(Int(screenSize.width))")
+        let mark = app.buttons[t("Edge marks")].firstMatch
+        if !mark.isHittable {
+            try reveal(mark, "the marks for cutting")
+            try self.look(id, at: "share-several-end", look)
+        }
         note(id, "Everything can be read and nothing is cut off (\(look.name))", .review, "Look at the pictures")
     }
 

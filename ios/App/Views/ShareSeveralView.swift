@@ -47,8 +47,8 @@ private struct CutMarks: View {
     var body: some View {
         // One under another where they don't fit: with big text.
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 18) { options }
-            VStack(alignment: .leading, spacing: 0) { options }
+            HStack(spacing: 18) { options(inOneLine: true) }
+            VStack(alignment: .leading, spacing: 0) { options(inOneLine: false) }
         }
         .font(.subheadline)
         // In line with the names of the rows.
@@ -57,13 +57,16 @@ private struct CutMarks: View {
         .accessibilityLabel(Text("Marks for cutting"))
     }
 
-    private var options: some View {
+    /// Each one in one line only side by side. One under another they can take two, or with
+    /// the largest text they made the whole menu wider than the screen.
+    private func options(inOneLine: Bool) -> some View {
         ForEach(CutMark.allCases) { mark in
             Button { cut = mark } label: {
                 Text(mark.title)
                     .fontWeight(cut == mark ? .semibold : .regular)
                     .foregroundStyle(cut == mark ? Color.primary : .quiet)
-                    .fixedSize()
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: inOneLine, vertical: true)
                     .frame(minHeight: 44)
                     .contentShape(.rect)
             }
