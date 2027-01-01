@@ -209,19 +209,27 @@ struct PostImage: View {
     var saysStyle = false
 
     var body: some View {
-        canvas
-            .scaleEffect(width / PostCanvas.width, anchor: .topLeading)
-            .frame(width: width, height: width * canvas.format.ratio, alignment: .topLeading)
-            .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: canvas.content.text.isEmpty ? String(localized: "Photo") : canvas.content.text))
-            .accessibilityValue(Text(verbatim: details))
+        canvas.scaled(to: width)
+            .says(canvas.content, style: saysStyle ? canvas.style : nil)
     }
+}
 
-    private var details: String {
-        let content = canvas.content, author = content.name.isEmpty ? content.handle : content.name
+extension PostCanvas {
+    func scaled(to width: CGFloat) -> some View {
+        scaleEffect(width / Self.width, anchor: .topLeading)
+            .frame(width: width, height: width * format.ratio, alignment: .topLeading)
+    }
+}
+
+extension View {
+    /// What VoiceOver reads of a post, however it's drawn.
+    func says(_ content: PostContent, style: PostStyle? = nil) -> some View {
+        let author = content.name.isEmpty ? content.handle : content.name
         let photo = content.photo != nil && !content.text.isEmpty ? String(localized: "With a photo") : ""
         let badge = content.badge != nil ? String(localized: "Verified account") : ""
-        return [author, badge, photo, saysStyle ? canvas.style.name : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        return accessibilityElement()
+            .accessibilityLabel(Text(verbatim: content.text.isEmpty ? String(localized: "Photo") : content.text))
+            .accessibilityValue(Text(verbatim: [author, badge, photo, style?.name ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")))
     }
 }
 

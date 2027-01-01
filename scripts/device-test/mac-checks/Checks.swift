@@ -19,6 +19,7 @@ struct MacChecks {
             let part = ProcessInfo.processInfo.environment["MAC_CHECKS"]
             // The first one: updated, the app opens the wall of 1.0 before any other.
             if part == nil || part == "updating" { try Instagram.updating() }
+            if part == nil || part == "pinching" { try Pinching.all() }
             if part == nil || part == "screens" {
                 try await recipes()
                 lines()

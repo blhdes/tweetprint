@@ -26,11 +26,17 @@ extension SandboxCase {
     }
 
     /// The posts of the wall that are on screen, in order, by their words.
-    func onScreen() -> [String] {
+    func onScreen() -> [String] { Array(tiles().prefix(8).map(\.words)) }
+
+    /// Their words and their places, read in one go.
+    func tiles() -> [(words: String, frame: CGRect)] {
         guard let wall = try? app.scrollViews.firstMatch.snapshot() else { return [] }
-        func buttons(in element: any XCUIElementSnapshot) -> [String] { element.elementType == .button ? [element.label] : element.children.flatMap(buttons) }
-        return Array(buttons(in: wall).prefix(8))
+        func buttons(in element: any XCUIElementSnapshot) -> [(words: String, frame: CGRect)] { element.elementType == .button ? [(element.label, element.frame)] : element.children.flatMap(buttons) }
+        return buttons(in: wall)
     }
+
+    /// How many go side by side: 1, 2, 3 or 5. By how wide they are.
+    func columns() -> Int { tiles().first.map { Int(screenSize.width / max(1, $0.frame.width)) } ?? 0 }
 
     /// A post full screen. With `text`, that one.
     func waitForPost(_ text: String? = nil, within seconds: TimeInterval = 15) throws {

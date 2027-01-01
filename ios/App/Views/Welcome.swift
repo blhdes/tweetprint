@@ -85,4 +85,9 @@ extension View {
     func away(while covered: Bool) -> some View {
         opacity(covered ? 0 : 1).animation(.easeOut(duration: 0.2), value: covered)
     }
+
+    /// Down and out of the screen, and back.
+    func stepsAside(while going: Bool) -> some View {
+        offset(y: going ? 90 : 0).opacity(going ? 0 : 1).animation(.easeOut(duration: 0.3), value: going)
+    }
 }

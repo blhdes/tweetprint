@@ -1,8 +1,9 @@
 import CoreText
 import Foundation
+import Synchronization
 
 /// How a style writes. Tracking and leading are in em (1 = the text size).
-nonisolated struct Typeface {
+nonisolated struct Typeface: Hashable {
     enum Weight: String { case regular = "Regular", medium = "Medium", semibold = "SemiBold", bold = "Bold" }
 
     /// Nil is JetBrains Mono, the one of the Mono style.
@@ -27,7 +28,7 @@ nonisolated struct FittedWords {
 }
 
 /// Same rules as `words` in templates/common.typ.
-nonisolated struct WordFitter {
+nonisolated struct WordFitter: Hashable {
     let text: String
     let face: Typeface
     let width: CGFloat
@@ -39,6 +40,26 @@ nonisolated struct WordFitter {
     /// As big as fits in `height`, up to `max`. If that is hard to read
     /// (a very long post), the words may use all of `room`.
     func fit(height: CGFloat, room: CGFloat, max: CGFloat, isBalanced: Bool = true) -> FittedWords {
+        let wanted = Wanted(fitter: self, height: height, room: room, max: max, isBalanced: isBalanced)
+        if let known = Self.known.withLock({ $0[wanted] }) { return known }
+        let found = measured(height: height, room: room, max: max, isBalanced: isBalanced)
+        Self.known.withLock { known in
+            if known.count >= 2_000 { known.removeAll() }
+            known[wanted] = found
+        }
+        return found
+    }
+
+    /// Up to 7 milliseconds for a long post, and pinching the wall draws eighty at once: the
+    /// same words in the same place are measured only once.
+    private struct Wanted: Hashable {
+        let fitter: WordFitter
+        let height: CGFloat, room: CGFloat, max: CGFloat
+        let isBalanced: Bool
+    }
+    private static let known = Mutex<[Wanted: FittedWords]>([:])
+
+    private func measured(height: CGFloat, room: CGFloat, max: CGFloat, isBalanced: Bool) -> FittedWords {
         // Measured again each time: San Francisco spaces its letters more when
         // it's smaller, so the width doesn't shrink as much as the size.
         var limit = max

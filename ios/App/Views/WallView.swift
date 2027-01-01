@@ -9,6 +9,8 @@ struct WallView: View {
     @Environment(\.modelContext) private var store
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
+    @SavedLook private var look
     @Query(sort: \Post.createdAt, order: .reverse) private var posts: [Post]
     @Namespace private var zoom
     @State private var path: [Post] = []
@@ -30,6 +32,8 @@ struct WallView: View {
     @State private var rescuing = false
     /// Waits for Settings to close: two screens can't open at once.
     @State private var rescueNext = false
+    @State private var track = WallTrack()
+    @State private var isGoingDown = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -39,7 +43,7 @@ struct WallView: View {
                 .overlay(alignment: .bottom) {
                     VStack(spacing: 12) {
                         if isReading { GettingReady(onGlass: true).multilineTextAlignment(.center) }
-                        if !isWelcome || isReading { bar.dynamicTypeSize(...DynamicTypeSize.overImage).away(while: settings) }
+                        if !isWelcome || isReading { bar.dynamicTypeSize(...DynamicTypeSize.overImage).stepsAside(while: isBarAside).away(while: settings) }
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 8)
@@ -146,12 +150,17 @@ struct WallView: View {
     private var isWelcome: Bool { posts.isEmpty && waitingToClean == nil }
 
     private var wall: some View {
-        WallGrid(items: (waitingToClean.map { [.waiting($0)] } ?? []) + shown.map(Tile.post)) { item, width in
+        PinchedWall(items: (waitingToClean.map { [.waiting($0)] } ?? []) + shown.map(Tile.post), canPinch: !cleaning && !isWelcome, track: track, isGoingDown: $isGoingDown, height: height, prepare: prepare) { item, plan in
             switch item {
-            case .waiting(let capture): waitingTile(capture, width)
-            case .post(let post): tile(post, width)
+            case .waiting(let capture): waitingTile(capture, plan)
+            case .post(let post): tile(post, plan)
             }
-        } header: { EmptyView() }
+        } picture: { item, plan in
+            switch item {
+            case .waiting(let capture): WaitingPicture(capture: capture, width: plan.width, height: height(item, plan))
+            case .post(let post): PostPicture(post: post, plan: plan, chosen: chosen)
+            }
+        }
             .animation(.easeOut(duration: 0.3), value: new.first?.id)
             .scrollDismissesKeyboard(.immediately)
             .overlay {
@@ -167,8 +176,25 @@ struct WallView: View {
         query.isEmpty ? posts : posts.filter { Search.matches(query, text: $0.text, name: $0.name, handle: $0.handle) }
     }
 
-    private func waitingTile(_ capture: Capture, _ width: CGFloat) -> some View {
-        WaitingTile(capture: capture, width: width) { cleaning = true } save: {
+    private func canvas(_ post: Post) -> FeedCanvas { FeedCanvas(content: post.content, style: post.style, dark: post.dark ?? (scheme == .dark), look: look) }
+
+    private func height(_ item: Tile, _ plan: WallPlan) -> CGFloat {
+        guard plan.isFeed else { return plan.height }
+        return switch item {
+        case .waiting: WaitingTile.feedHeight(plan.width)
+        case .post(let post): canvas(post).height(at: plan.width)
+        }
+    }
+
+    /// Without opening the photos only for this: the ones that lead have few words.
+    private func prepare(_ item: Tile) {
+        guard case .post(let post) = item, post.photo == nil else { return }
+        _ = canvas(post)
+        _ = PostCanvas(content: post.content, style: post.style, dark: false, look: look).letterSize
+    }
+
+    private func waitingTile(_ capture: Capture, _ plan: WallPlan) -> some View {
+        WaitingTile(capture: capture, width: plan.width, isFeed: plan.isFeed) { cleaning = true } save: {
             defer { cleaning = false }
             return adding.save(capture, in: store) != nil
         }
@@ -179,8 +205,9 @@ struct WallView: View {
             }
     }
 
-    private func tile(_ post: Post, _ width: CGFloat) -> some View {
-        PostTile(post: post, width: width, chosen: chosen) {
+    private func tile(_ post: Post, _ plan: WallPlan) -> some View {
+        PostTile(post: post, plan: plan, chosen: chosen) {
+            if track.isPinching { return }
             if chosen == nil { path = [post] } else { toggle(post) }
         } selectSeveral: {
             withAnimation { chosen = [post] }
@@ -211,6 +238,9 @@ struct WallView: View {
     }
 
     // MARK: The bar
+
+    /// In the feed, while going down. With VoiceOver it's always there.
+    private var isBarAside: Bool { isGoingDown && chosen == nil && !searching && !isReading && !isVoiceOverOn }
 
     /// While a screenshot covers the wall, there's nothing to search nor to choose.
     @ViewBuilder private var bar: some View {

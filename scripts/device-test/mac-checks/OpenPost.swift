@@ -303,9 +303,9 @@ enum OpenPost {
     }
 
     /// That part, as it is on screen at this moment: four numbers for each dot.
-    private static func dots(in place: CGRect, of window: UIWindow) -> [UInt8] {
+    static func dots(in place: CGRect, of window: UIWindow, scale: CGFloat = 1) -> [UInt8] {
         let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
+        format.scale = scale
         let picture = UIGraphicsImageRenderer(size: place.size, format: format).image {
             $0.cgContext.translateBy(x: -place.minX, y: -place.minY)
             (window.layer.presentation() ?? window.layer).render(in: $0.cgContext)

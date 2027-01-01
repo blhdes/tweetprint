@@ -79,14 +79,14 @@
 - ✅ Submitted for review on 2026-12-28 at 23:05, manual release (your OK). Submission `9bf63d99-3f49-408d-9d1e-ae3a1b3e9827`
 - ✅ Approved and out: on the App Store since 2026-12-30, 21:30 (seen on 2026-12-31 in the public store of es and us: 1.0, `READY_FOR_SALE`)
 
-## 6. Next version (1.1): Instagram, strips, quotes, the "_" and the size of the text
+## 6. Next version (1.1): Instagram, strips, quotes, the "_", the size of the text and pinching the wall
 
 In the branch `feat/instagram`, not merged into `main`. Nothing sent to Apple, nothing on the website. The number 1.1 is Claude's proposal.
 
 - ✅ Code done, tested by the robot and installed on the iPhone 13 (2026-12-31, and again on 2027-01-01 at 18:43 with the size of the text, commit `d68c22e`, with the user's OK)
 - ✅ Texts written on 2026-12-31: `store/metadata/version/1.1/` (8 languages, with What's New; `asc metadata validate`: 0 errors), `store/review-notes.txt` and `store/site/`. The 6 languages besides en and es were not checked by a native speaker. The app itself never said "only X": nothing to change there
 - ✅ Size of the text, asked for and chosen by the user on 2027-01-01: `text size=0.8 small=0.65 large=1 reach=cap place=settings control=steps` (`workshop/text-size.html`). Programmed and checked on the Mac that day. Whoever updates sees their short posts smaller, and «Large» gives exactly the images of 1.0. In What's New, the help and the privacy page, in every language. The robot went through sections 8 and 11 on the iPhone 13 that day: boxes 27, 40, 43 and 70 of `TESTS.md`
-- ⏳ Pinching the wall, asked for by the user on 2027-01-01: more columns, or one post at a time from edge to edge, as a feed. Workshop made (`workshop/wall.html`); waiting for the user's line. Nothing programmed
+- 🟡 Pinching the wall, asked for and chosen by the user on 2027-01-01: 5, 3, 2 or 1 columns, and with one, a feed from edge to edge. `wall levels=1,2,3,5 start=2 effect=follow feed=natural air=28 margin=24 line=none photo=bleed letters=same tone=own bar=hide top=soft remember=yes spacing=11` (`workshop/wall.html`). Programmed and checked on the Mac that day. In What's New, the help and the privacy page. Not on the iPhone yet: box 71 of `TESTS.md`, and the app that's installed doesn't have it
 - ⬜ 👉 Today's nine pictures of the listing have the text of 1.0, bigger, and the one of Settings doesn't have the new choice. Take them again (`device-test.sh shots --go`), or leave them
 - ⬜ 👉 Instagram's official logo for the website, next to X's. Meta's brand page doesn't let itself be read automatically: the user downloads it, and its rules are read that day. Until then it says "Instagram" in words. Not in the App Store listing, and not in the keywords (it's someone else's trademark)
 - ⬜ Decide whether a picture of the listing shows Instagram or the strips. Today's nine only show posts from X

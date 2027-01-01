@@ -378,6 +378,58 @@ final class S08_VerBuscarCambiar: SandboxCase {
         check("70", "Closed and opened, it's still the last one", isMarked("Small"))
     }
 
+    /// Two fingers over the wall: more columns, fewer, or only one, as a feed.
+    func test17_pinch() throws {
+        covers("71")
+        /// As much as an image grows or shrinks between both.
+        func pinch(to wanted: Int) throws {
+            step = "pinching the wall, from \(columns()) to \(wanted) columns"
+            try stayInFront()
+            let widths: [Int: CGFloat] = [1: 390, 2: 173.5, 3: 114.4, 5: 68.1], scale = widths[wanted]! / (widths[columns()] ?? 173.5)
+            app.scrollViews.firstMatch.pinch(withScale: scale, velocity: scale > 1 ? 1.5 : -1.5)
+            rest(1)
+        }
+        try open(startOver: "full", look: .light)
+        try waitForWall()
+        check("71", "The wall starts with two columns", columns() == 2, "\(columns())")
+        for _ in 0..<2 { try drag(from: CGPoint(x: 0.5, y: 0.75), to: CGPoint(x: 0.5, y: 0.25)) }
+        for wanted in [3, 5, 3, 2, 1] {
+            let before = Set(tiles().map(\.words))
+            try pinch(to: wanted)
+            let now = tiles()
+            check("71", "It goes to \(wanted)", columns() == wanted, "\(columns())")
+            check("71", "… at the same part of the wall", now.contains { before.contains($0.words) }, now.first?.words ?? "nothing")
+            snap("71", "columns-\(wanted)")
+        }
+        let feed = tiles().map(\.frame)
+        check("71", "As a feed, from edge to edge", feed.allSatisfy { abs($0.minX) < 1 && abs($0.width - screenSize.width) < 1 }, "\(feed.first ?? .zero)")
+        check("71", "… and one right after another", feed.count > 1 && zip(feed, feed.dropFirst()).allSatisfy { abs($0.maxY - $1.minY) < 1 }, "\(feed.map(\.minY))")
+
+        try drag(from: CGPoint(x: 0.5, y: 0.75), to: CGPoint(x: 0.5, y: 0.35))
+        check("71", "Going down, the buttons step aside", time(upTo: 3, until: { !plus.exists || !plus.isHittable }) != nil)
+        snap("71", "feed-down")
+        try drag(from: CGPoint(x: 0.5, y: 0.4), to: CGPoint(x: 0.5, y: 0.6))
+        check("71", "… and going up they come back", time(upTo: 3, until: { plus.exists && plus.isHittable }) != nil)
+        guard let post = tiles().first(where: { $0.frame.minY > 90 && $0.frame.minY < screenSize.height * 0.6 }) else { throw lost("No whole post in the feed") }
+        try openFromWall(post.words)
+        try backToWall()
+        check("71", "Back from a post, it's still a feed", columns() == 1, "\(columns())")
+        try open(startOver: nil, look: .light)
+        try waitForWall()
+        check("71", "Closed and opened, too", columns() == 1, "\(columns())")
+        try pinch(to: 2)
+        check("71", "… and it goes back to two", columns() == 2, "\(columns())")
+
+        // With photos and the three styles.
+        for look in [Look.light, .dark] {
+            try open(startOver: "wall", look: look)
+            try waitForWall()
+            try pinch(to: 1)
+            check("71", "The feed, in \(look)", columns() == 1, "\(columns())")
+            snap("71", "feed-\(look)")
+        }
+    }
+
     /// After a post and its menu. The log says who closes each screen.
     func test13_settingsStays() throws {
         covers("27")
