@@ -17,15 +17,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 app=6853333847              # Apple ID: asc apps list --bundle-id <bundle id>
-version=1.0                 # the one in the listing, like 1.0.0. It has to be MARKETING_VERSION
-versionID=98967a28-3066-4f23-92f7-4eaff8c026ac   # asc versions list --app <app>
+version=1.1                 # the one in the listing, like 1.0.0. It has to be MARKETING_VERSION
+versionID=DECIDE            # asc versions list --app <app>. Only once 1.1 is in the listing: TestFlight goes without it
 project=ios/Postprint.xcodeproj  # App.xcodeproj, from the repo
 scheme=Postprint
 archive="store/build/$scheme.xcarchive"
 
 stop() { echo "publish.sh: $1" >&2; exit 1; }
-for value in "$app" "$version" "$versionID" "$project" "$scheme"; do [ "$value" != DECIDE ] || stop "there are values to fill in, at the top"; done
+for value in "$app" "$version" "$project" "$scheme"; do [ "$value" != DECIDE ] || stop "there are values to fill in, at the top"; done
 step="${1:-}"; go=""; only=""
+case "$step" in review|submit|release) [ "$versionID" != DECIDE ] || stop "version $version isn't in the listing yet: create it and put its id at the top" ;; esac
 for word in "${@:2}"; do
   case "$word" in
     --go) go=1 ;;
